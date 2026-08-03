@@ -15,6 +15,7 @@
   --ok:#1c7c54; --ok-soft:#e3f3ec;
   --warn:#a4661a; --warn-soft:#fbf0dd;
   --key:#8a3ea8; --key-soft:#f5e9fa;
+  /* 图示配色（浅底） */
   --d1:#2f5fd0; --d1-fill:#dfe8fb;
   --d2:#1c7c54; --d2-fill:#dcefe6;
   --d3:#a4661a; --d3-fill:#f8ecd8;
@@ -59,7 +60,8 @@
 
 /* ============ 基础排版 ============ */
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
 body{
   margin:0; background:var(--bg); color:var(--fg);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
@@ -74,27 +76,57 @@ pre{background:var(--bg-sunk);border:1px solid var(--line);border-radius:10px;pa
 hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
 
 /* ============ 骨架 ============ */
-.wrap{max-width:calc(var(--maxw) + 300px); margin:0 auto; padding:0 20px 80px;
-      display:grid; grid-template-columns:1fr; gap:0 44px}
-header.top{grid-column:1/-1; padding:52px 0 22px; border-bottom:1px solid var(--line)}
-main{max-width:var(--maxw); min-width:0}
-@media (min-width:1080px){
-  .wrap{grid-template-columns:minmax(0,var(--maxw)) 240px}
-  aside.toc{display:block}
-}
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 20px 80px}
+/* 宽屏时把正文推离右侧导航栏，正文仍在剩余空间里视觉居中 */
+@media (min-width:1180px){ .wrap{margin-left:auto; margin-right:250px} }
+header.top{padding:52px 0 22px; border-bottom:1px solid var(--line)}
+main{min-width:0}
 
 .kicker{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--fg-dim);margin-bottom:14px}
 .kicker .tag{background:var(--bg-sunk);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
 h1{font-size:clamp(28px,4.4vw,40px); line-height:1.3; margin:0 0 14px; letter-spacing:-.01em}
 .oneliner{font-size:19px;line-height:1.7;color:var(--fg-soft);margin:0;max-width:64ch}
 
-aside.toc{display:none; position:sticky; top:0; align-self:start; padding-top:52px; font-size:14px}
-aside.toc .toc-title{color:var(--fg-dim);font-size:12px;letter-spacing:.12em;margin-bottom:10px}
-aside.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
-aside.toc li a{display:block;padding:5px 0 5px 14px;margin-left:-2px;border-left:2px solid transparent;
-  color:var(--fg-soft);text-decoration:none;line-height:1.5}
-aside.toc li a:hover{color:var(--fg)}
-aside.toc li a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+/* ============ 章节导航 · 可拖动的阅读进度轨道 ============ */
+.rail{position:fixed; top:0; right:0; height:100vh; width:34px; z-index:20;
+      display:flex; align-items:center; pointer-events:none}
+@media (min-width:1180px){ .rail{width:250px; padding-right:16px} }
+.rail-inner{position:relative; width:100%; height:min(74vh,640px)}
+.rail-track{position:absolute; right:0; top:0; width:2px; height:100%;
+            background:var(--line); border-radius:2px; pointer-events:auto; cursor:pointer}
+/* 看不见的加宽热区，手指也点得中 */
+.rail-track::before{content:""; position:absolute; right:-13px; top:-8px; width:28px; height:calc(100% + 16px)}
+.rail-fill{position:absolute; right:0; top:0; width:2px; height:0;
+           background:var(--accent); border-radius:2px}
+.rail-thumb{position:absolute; right:-4px; top:0; width:10px; height:10px; border-radius:50%;
+            background:var(--accent); box-shadow:0 0 0 3px var(--bg); transform:translateY(-50%);
+            cursor:grab; pointer-events:auto; touch-action:none}
+.rail-thumb:active{cursor:grabbing}
+.rail-thumb:focus-visible{outline:2px solid var(--accent); outline-offset:4px}
+.rail.dragging .rail-thumb{transform:translateY(-50%) scale(1.35)}
+
+.rail-item{position:absolute; right:-3px; transform:translateY(-50%);
+           display:flex; flex-direction:row-reverse; align-items:center; gap:10px;
+           text-decoration:none; pointer-events:auto; white-space:nowrap}
+.rail-item .dot{width:8px; height:8px; border-radius:50%; flex:none;
+                background:var(--bg); box-shadow:inset 0 0 0 2px var(--line);
+                transition:box-shadow .15s, background .15s}
+.rail-item .lbl{font-size:12.5px; line-height:1.5; color:var(--fg-dim);
+                opacity:0; transform:translateX(8px); transition:opacity .18s, transform .18s, color .15s;
+                background:var(--bg-soft); border:1px solid var(--line); border-radius:7px;
+                padding:3px 9px; box-shadow:var(--shadow)}
+.rail-item:hover .dot{box-shadow:inset 0 0 0 2px var(--fg-dim)}
+.rail-item.done .dot{box-shadow:inset 0 0 0 2px var(--accent)}
+.rail-item.active .dot{background:var(--accent); box-shadow:inset 0 0 0 2px var(--accent)}
+.rail-item.active .lbl{color:var(--accent); font-weight:600}
+/* 窄屏：标签平时收起，悬停或拖动时以气泡形式浮出 */
+.rail-item:hover .lbl, .rail-item:focus-visible .lbl,
+.rail.dragging .rail-item.active .lbl{opacity:1; transform:none}
+/* 宽屏：标签常驻，退化成朴素文字 */
+@media (min-width:1180px){
+  .rail-item .lbl{opacity:1; transform:none; background:none; border:0; box-shadow:none; padding:0}
+  .rail-item:hover .lbl{color:var(--fg)}
+}
 
 /* ============ 分节 ============ */
 section{padding-top:44px; scroll-margin-top:24px}
@@ -135,6 +167,8 @@ figure svg{display:block;width:100%;height:auto;
 figure svg text{font-family:inherit}
 figcaption{margin-top:10px;font-size:14px;color:var(--fg-dim);line-height:1.65;text-align:center}
 figcaption b{color:var(--fg-soft)}
+/* 图内小标题：把一张大图切成几块时用 */
+figure .fig-note{margin-top:6px;font-size:13px;color:var(--fg-dim);text-align:center}
 
 /* ============ 表格 ============ */
 .table-scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:var(--radius)}
@@ -154,17 +188,18 @@ tbody tr:last-child td{border-bottom:0}
 .quiz .ans > :last-child{margin-bottom:1em}
 
 /* ============ 页脚 ============ */
-footer{grid-column:1/-1;margin-top:64px;padding-top:22px;border-top:1px solid var(--line);
+footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--line);
   font-size:14px;color:var(--fg-dim);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
 footer a{color:var(--fg-soft)}
 
-.theme-btn{position:fixed;right:16px;bottom:16px;z-index:9;width:40px;height:40px;border-radius:50%;
+.theme-btn{position:fixed;left:16px;bottom:16px;z-index:21;width:40px;height:40px;border-radius:50%;
   border:1px solid var(--line);background:var(--bg-soft);color:var(--fg-soft);cursor:pointer;
   box-shadow:var(--shadow);font-size:16px;line-height:1}
 .theme-btn:hover{color:var(--fg)}
 
 @media print{
-  .theme-btn,aside.toc{display:none}
+  .theme-btn,.rail{display:none}
+  .wrap{margin:0 auto;max-width:none}
   body{background:#fff;font-size:12pt}
   .quiz[open] .ans,.quiz .ans{display:block}
   section{page-break-inside:avoid}
@@ -634,29 +669,35 @@ footer a{color:var(--fg-soft)}
 
   </main>
 
-  <aside class="toc" aria-label="目录">
-    <div class="toc-title">目录</div>
-    <ol>
-      <li><a href="#s1">一句话讲清</a></li>
-      <li><a href="#s2">为什么会有它</a></li>
-      <li><a href="#s3">先建立直觉</a></li>
-      <li><a href="#s4">它到底怎么运作</a></li>
-      <li><a href="#s5">走一个具体例子</a></li>
-      <li><a href="#s6">边界与常见误解</a></li>
-      <li><a href="#s7">和哪些概念挨着</a></li>
-      <li><a href="#s8">回顾与自测</a></li>
-      <li><a href="#s9">想再深入</a></li>
-    </ol>
-  </aside>
-
   <footer>
     <span>原始提问见同目录 <a href="./input.md">input.md</a>，纯文本版见 <a href="./output.md">output.md</a></span>
     <span><a href="../index.html">← 领域索引</a> · <a href="../../index.html">总索引</a></span>
   </footer>
 </div>
 
+<!-- 章节导航：轨道即阅读进度条，可点可拖 -->
+<nav class="rail" id="rail" aria-label="章节导航与阅读进度">
+  <div class="rail-inner">
+    <div class="rail-track" id="railTrack">
+      <div class="rail-fill" id="railFill"></div>
+      <div class="rail-thumb" id="railThumb" tabindex="0" role="slider"
+           aria-label="阅读进度，可拖动定位" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+    </div>
+    <a class="rail-item" href="#s1"><span class="dot"></span><span class="lbl">一句话讲清</span></a>
+    <a class="rail-item" href="#s2"><span class="dot"></span><span class="lbl">为什么会有它</span></a>
+    <a class="rail-item" href="#s3"><span class="dot"></span><span class="lbl">先建立直觉</span></a>
+    <a class="rail-item" href="#s4"><span class="dot"></span><span class="lbl">它到底怎么运作</span></a>
+    <a class="rail-item" href="#s5"><span class="dot"></span><span class="lbl">走一个具体例子</span></a>
+    <a class="rail-item" href="#s6"><span class="dot"></span><span class="lbl">边界与常见误解</span></a>
+    <a class="rail-item" href="#s7"><span class="dot"></span><span class="lbl">和哪些概念挨着</span></a>
+    <a class="rail-item" href="#s8"><span class="dot"></span><span class="lbl">回顾与自测</span></a>
+    <a class="rail-item" href="#s9"><span class="dot"></span><span class="lbl">想再深入</span></a>
+  </div>
+</nav>
+
 <button class="theme-btn" id="themeBtn" title="切换主题" aria-label="切换深浅色主题">◐</button>
 <script>
+/* 主题切换 */
 (function(){
   var root=document.documentElement, btn=document.getElementById('themeBtn');
   var saved=null; try{saved=localStorage.getItem('kg-theme')}catch(e){}
@@ -670,19 +711,93 @@ footer a{color:var(--fg-soft)}
     root.setAttribute('data-theme',next);
     try{localStorage.setItem('kg-theme',next)}catch(e){}
   });
-  var links=[].slice.call(document.querySelectorAll('aside.toc a'));
-  var map={}; links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
-  if('IntersectionObserver' in window){
-    var io=new IntersectionObserver(function(es){
-      es.forEach(function(e){
-        if(e.isIntersecting){
-          links.forEach(function(a){a.classList.remove('active')});
-          if(map[e.target.id]) map[e.target.id].classList.add('active');
-        }
-      });
-    },{rootMargin:'-10% 0px -75% 0px'});
-    document.querySelectorAll('main section').forEach(function(s){io.observe(s)});
+})();
+
+/* 章节导航轨道：进度显示 + 点击跳转 + 拖动定位 + 键盘操作 */
+(function(){
+  var rail=document.getElementById('rail');
+  if(!rail) return;
+  var track=document.getElementById('railTrack'),
+      fill=document.getElementById('railFill'),
+      thumb=document.getElementById('railThumb'),
+      items=[].slice.call(rail.querySelectorAll('.rail-item')),
+      secs=items.map(function(a){return document.getElementById(a.getAttribute('href').slice(1))});
+
+  function docH(){return Math.max(1,document.documentElement.scrollHeight-window.innerHeight)}
+  function topOf(el){return el.getBoundingClientRect().top+window.scrollY}
+
+  function layout(){
+    var H=docH();
+    items.forEach(function(a,i){
+      if(!secs[i]) return;
+      a.style.top=(Math.min(1,Math.max(0,topOf(secs[i])/H))*100)+'%';
+    });
+    update();
   }
+
+  var ticking=0;
+  function update(){
+    var H=docH(), p=Math.min(1,Math.max(0,window.scrollY/H));
+    fill.style.height=(p*100)+'%';
+    thumb.style.top=(p*100)+'%';
+    thumb.setAttribute('aria-valuenow',Math.round(p*100));
+    var act=0, edge=window.innerHeight*0.34;
+    for(var i=0;i<secs.length;i++){
+      if(secs[i]&&secs[i].getBoundingClientRect().top<=edge) act=i;
+    }
+    items.forEach(function(a,i){
+      a.classList.toggle('active',i===act);
+      a.classList.toggle('done',i<act);
+      if(i===act){a.setAttribute('aria-current','true')}else{a.removeAttribute('aria-current')}
+    });
+    if(items[act]) thumb.setAttribute('aria-valuetext',items[act].textContent.trim());
+  }
+
+  addEventListener('scroll',function(){
+    if(!ticking) ticking=requestAnimationFrame(function(){ticking=0;update()});
+  },{passive:true});
+  addEventListener('resize',layout);
+  addEventListener('load',layout);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(layout);
+
+  /* 拖动定位 */
+  var dragging=false;
+  function scrubTo(y){
+    var r=track.getBoundingClientRect();
+    window.scrollTo(0,Math.min(1,Math.max(0,(y-r.top)/r.height))*docH());
+  }
+  function down(e){
+    dragging=true; rail.classList.add('dragging');
+    if(e.pointerId!==undefined&&e.currentTarget.setPointerCapture){
+      try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}
+    }
+    scrubTo(e.clientY); e.preventDefault();
+  }
+  track.addEventListener('pointerdown',down);
+  thumb.addEventListener('pointerdown',down);
+  addEventListener('pointermove',function(e){if(dragging){scrubTo(e.clientY);e.preventDefault()}});
+  ['pointerup','pointercancel'].forEach(function(ev){
+    addEventListener(ev,function(){dragging=false;rail.classList.remove('dragging')});
+  });
+
+  /* 键盘：方向键微调，PageUp/Down 跳章节，Home/End 到首尾 */
+  thumb.addEventListener('keydown',function(e){
+    var H=docH(), y=window.scrollY, step=H*0.05, k=e.key, cur=0, i;
+    if(k==='PageDown'||k==='PageUp'){
+      for(i=0;i<secs.length;i++) if(secs[i]&&topOf(secs[i])<=window.scrollY+4) cur=i;
+      var t=secs[Math.min(secs.length-1,Math.max(0,cur+(k==='PageDown'?1:-1)))];
+      if(t){t.scrollIntoView({behavior:'smooth'}); e.preventDefault()}
+      return;
+    }
+    if(k==='ArrowDown'||k==='ArrowRight') y+=step;
+    else if(k==='ArrowUp'||k==='ArrowLeft') y-=step;
+    else if(k==='Home') y=0;
+    else if(k==='End') y=H;
+    else return;
+    window.scrollTo(0,Math.min(H,Math.max(0,y))); e.preventDefault();
+  });
+
+  layout();
 })();
 </script>
 </body>

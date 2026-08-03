@@ -87,13 +87,22 @@ def check_html(path, add):
     secs = re.findall(r'<section id="(s\d+)">', s)
     if secs != [f"s{i}" for i in range(1, len(secs) + 1)]:
         add(f"小节 id 不连续：{secs}")
-    toc = re.search(r'<aside class="toc".*?</aside>', s, re.S)
-    if not toc:
-        add("缺少侧栏目录")
+
+    rail = re.search(r'<nav class="rail".*?</nav>', s, re.S)
+    if not rail:
+        add("缺少章节导航轨道 <nav class=\"rail\">")
     else:
-        toc_ids = re.findall(r'href="#(s\d+)"', toc.group(0))
-        if toc_ids != secs:
-            add(f"侧栏目录与小节不一致：目录 {toc_ids} vs 小节 {secs}")
+        r = rail.group(0)
+        for part in ('id="railTrack"', 'id="railFill"', 'id="railThumb"'):
+            if part not in r:
+                add(f"导航轨道缺少 {part}，进度显示或拖动会失效")
+        rail_ids = re.findall(r'class="rail-item" href="#(s\d+)"', r)
+        if rail_ids != secs:
+            add(f"导航轨道与小节不一致：轨道 {rail_ids} vs 小节 {secs}")
+        for sid, name in re.findall(r'href="#(s\d+)"><span class="dot"></span>'
+                                    r'<span class="lbl">([^<]*)</span>', r):
+            if not name.strip():
+                add(f"导航轨道里 {sid} 没有标签文字")
 
     if s.count("<table") != s.count('class="table-scroll"'):
         add(f"有表格没放进 .table-scroll，窄屏会横向溢出"

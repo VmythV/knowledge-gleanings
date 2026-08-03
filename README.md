@@ -44,7 +44,7 @@ python3 .claude/skills/knowledge-card/scripts/reindex.py          # 重建四份
 python3 .claude/skills/knowledge-card/scripts/reindex.py --check  # 只校验
 ```
 
-`check_entry.py` 查的是能被程序判断的事：模板占位符残留、HTML 标签配对、有没有引外部资源、SVG 是否只用 CSS 变量配色、侧栏目录与小节是否对齐、表格有没有放进滚动容器、站内相对链接是否死链、`meta.json` 字段是否齐全。两个脚本都挂在 GitHub Actions 上，push 时自动跑一遍。
+`check_entry.py` 查的是能被程序判断的事：模板占位符残留、HTML 标签配对、有没有引外部资源、SVG 是否只用 CSS 变量配色、章节导航与小节是否对齐、表格有没有放进滚动容器、站内相对链接是否死链、`meta.json` 字段是否齐全。两个脚本都挂在 GitHub Actions 上，push 时自动跑一遍。
 
 ## 站点
 
@@ -102,9 +102,25 @@ _算法、分布式系统、网络、编程语言与工程实践中的概念与�
 .claude/skills/knowledge-card/
 ├── SKILL.md                      产出流程与自查清单
 ├── references/methodology.md     九节的教学职责、深度裁剪、语言规范
-├── references/svg-guide.md       SVG 配色/尺寸/无障碍规则与可抄骨架
+├── references/diagrams.md        图示选型 + Mermaid/PlantUML 渲染管线
+├── references/svg-guide.md       手写 SVG 规范与按用途分类的图形词汇表
 ├── assets/template.html          页面模板（明暗主题、响应式、零外部依赖）
 ├── scripts/check_entry.py        条目结构检查
+├── scripts/render_diagrams.py    代码画图 → 主题自适应内联 SVG
 └── scripts/reindex.py            索引重建（四份索引一起出）
-.github/workflows/check.yml       push 时自动跑上面两个脚本
+.github/workflows/check.yml       push 时自动跑检查与索引校验
 ```
+
+**画图有两条路**。位置本身有语义的图（对比、象限、坐标谱系、类比场景）手写 SVG；只是"谁连着谁"的图（时序、状态机、类图、多分支流程、依赖图）交给 Mermaid / PlantUML / Graphviz / D2：
+
+```bash
+python3 .claude/skills/knowledge-card/scripts/render_diagrams.py docs/<领域>/<条目>
+```
+
+渲染在**写卡片时**完成，产物内联进 HTML，读者端仍然零依赖零网络。工具吐出的 SVG 颜色是写死的，深色模式会瞎，所以脚本让渲染器先输出一组哨兵颜色，再机械替换成本项目的 CSS 变量——确定性替换，不猜；映射不上的会报警。
+
+## 页面上有什么
+
+- **可拖动的章节导航**：右侧那条竖轨既是阅读进度条也是目录。点圆点跳章节，按住轨道上下拖可快速定位，键盘上下键微调、PageUp/PageDown 跳章节。宽屏显示章节名，窄屏收成气泡。
+- **明暗主题**：跟随系统，左下角按钮可手动切换，选择记在 localStorage。
+- **零外部依赖**：CSS、JS、SVG 全部内联，断网可读，打印样式也调过。
