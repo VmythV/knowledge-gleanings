@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harness 工程 · 知识拾遗</title>
+<meta name="description" content="与其等模型变聪明，不如改造它周围的环境，让同一个错误结构性地犯不出来。">
+<style>
+/* ============ 设计令牌 ============ */
+:root{
+  --bg:#fbfaf8; --bg-soft:#ffffff; --bg-sunk:#f2f0ec;
+  --fg:#1c1b19; --fg-soft:#57534e; --fg-dim:#8b857e;
+  --line:#e3e0da; --line-soft:#eeece7;
+  --accent:#2f5fd0; --accent-soft:#e8eefc;
+  --ok:#1c7c54; --ok-soft:#e3f3ec;
+  --warn:#a4661a; --warn-soft:#fbf0dd;
+  --key:#8a3ea8; --key-soft:#f5e9fa;
+  --d1:#2f5fd0; --d1-fill:#dfe8fb;
+  --d2:#1c7c54; --d2-fill:#dcefe6;
+  --d3:#a4661a; --d3-fill:#f8ecd8;
+  --d4:#8a3ea8; --d4-fill:#f1e4f7;
+  --d5:#5b6470; --d5-fill:#e7e9ec;
+  --shadow:0 1px 2px rgba(20,18,15,.05), 0 8px 24px rgba(20,18,15,.05);
+  --radius:14px;
+  --maxw:820px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14151a; --bg-soft:#1b1d23; --bg-sunk:#101115;
+    --fg:#e9e7e3; --fg-soft:#b3b0aa; --fg-dim:#807d77;
+    --line:#2c2f37; --line-soft:#23262c;
+    --accent:#88aaff; --accent-soft:#1d2436;
+    --ok:#6fcfa0; --ok-soft:#152a22;
+    --warn:#e0a962; --warn-soft:#2d2417;
+    --key:#cd9bea; --key-soft:#26192d;
+    --d1:#88aaff; --d1-fill:#1e2740;
+    --d2:#6fcfa0; --d2-fill:#162a23;
+    --d3:#e0a962; --d3-fill:#2c2418;
+    --d4:#cd9bea; --d4-fill:#271a2e;
+    --d5:#98a0ac; --d5-fill:#222630;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.30);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14151a; --bg-soft:#1b1d23; --bg-sunk:#101115;
+  --fg:#e9e7e3; --fg-soft:#b3b0aa; --fg-dim:#807d77;
+  --line:#2c2f37; --line-soft:#23262c;
+  --accent:#88aaff; --accent-soft:#1d2436;
+  --ok:#6fcfa0; --ok-soft:#152a22;
+  --warn:#e0a962; --warn-soft:#2d2417;
+  --key:#cd9bea; --key-soft:#26192d;
+  --d1:#88aaff; --d1-fill:#1e2740;
+  --d2:#6fcfa0; --d2-fill:#162a23;
+  --d3:#e0a962; --d3-fill:#2c2418;
+  --d4:#cd9bea; --d4-fill:#271a2e;
+  --d5:#98a0ac; --d5-fill:#222630;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.30);
+}
+
+/* ============ 基础排版 ============ */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  font-size:17px; line-height:1.85;
+  text-rendering:optimizeLegibility;
+}
+p{margin:0 0 1em}
+a{color:var(--accent); text-underline-offset:3px}
+code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:.88em}
+:not(pre)>code{background:var(--bg-sunk);border:1px solid var(--line-soft);border-radius:5px;padding:.1em .38em}
+pre{background:var(--bg-sunk);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.6}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ============ 骨架 ============ */
+.wrap{max-width:calc(var(--maxw) + 300px); margin:0 auto; padding:0 20px 80px;
+      display:grid; grid-template-columns:1fr; gap:0 44px}
+header.top{grid-column:1/-1; padding:52px 0 22px; border-bottom:1px solid var(--line)}
+main{max-width:var(--maxw); min-width:0}
+@media (min-width:1080px){
+  .wrap{grid-template-columns:minmax(0,var(--maxw)) 240px}
+  aside.toc{display:block}
+}
+
+.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--fg-dim);margin-bottom:14px}
+.kicker .tag{background:var(--bg-sunk);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+h1{font-size:clamp(28px,4.4vw,40px); line-height:1.3; margin:0 0 14px; letter-spacing:-.01em}
+.oneliner{font-size:19px;line-height:1.7;color:var(--fg-soft);margin:0;max-width:64ch}
+
+aside.toc{display:none; position:sticky; top:0; align-self:start; padding-top:52px; font-size:14px}
+aside.toc .toc-title{color:var(--fg-dim);font-size:12px;letter-spacing:.12em;margin-bottom:10px}
+aside.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+aside.toc li a{display:block;padding:5px 0 5px 14px;margin-left:-2px;border-left:2px solid transparent;
+  color:var(--fg-soft);text-decoration:none;line-height:1.5}
+aside.toc li a:hover{color:var(--fg)}
+aside.toc li a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+
+/* ============ 分节 ============ */
+section{padding-top:44px; scroll-margin-top:24px}
+section > h2{
+  font-size:24px; line-height:1.4; margin:0 0 6px; letter-spacing:-.005em;
+  display:flex; align-items:baseline; gap:12px;
+}
+section > h2 .num{
+  flex:none; font-size:13px; font-variant-numeric:tabular-nums; color:var(--accent);
+  background:var(--accent-soft); border-radius:8px; padding:2px 9px; font-weight:600;
+}
+.sec-goal{margin:0 0 18px; color:var(--fg-dim); font-size:14.5px}
+h3{font-size:18px;margin:1.8em 0 .5em}
+ul,ol{padding-left:1.35em;margin:0 0 1em}
+li{margin:.3em 0}
+li::marker{color:var(--fg-dim)}
+
+/* ============ 卡片 / 提示块 ============ */
+.card{background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
+      padding:20px 22px;box-shadow:var(--shadow);margin:18px 0}
+.card > :last-child{margin-bottom:0}
+.callout{border-radius:var(--radius);padding:16px 20px;margin:18px 0;border:1px solid;font-size:16px}
+.callout > :last-child{margin-bottom:0}
+.callout .lbl{display:block;font-size:12px;letter-spacing:.1em;font-weight:700;margin-bottom:6px;opacity:.95}
+.callout.tldr{background:var(--accent-soft);border-color:transparent;color:var(--fg)}
+.callout.tldr .lbl{color:var(--accent)}
+.callout.key {background:var(--key-soft); border-color:transparent}
+.callout.key .lbl{color:var(--key)}
+.callout.warn{background:var(--warn-soft);border-color:transparent}
+.callout.warn .lbl{color:var(--warn)}
+.callout.ok  {background:var(--ok-soft);  border-color:transparent}
+.callout.ok .lbl{color:var(--ok)}
+
+/* ============ 图示 ============ */
+figure{margin:24px 0;padding:0}
+figure svg{display:block;width:100%;height:auto;
+  background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius)}
+figure svg text{font-family:inherit}
+figcaption{margin-top:10px;font-size:14px;color:var(--fg-dim);line-height:1.65;text-align:center}
+figcaption b{color:var(--fg-soft)}
+
+/* ============ 表格 ============ */
+.table-scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:var(--radius)}
+table{border-collapse:collapse;width:100%;font-size:15.5px;min-width:460px}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line-soft);vertical-align:top}
+thead th{background:var(--bg-sunk);font-size:13.5px;letter-spacing:.02em;color:var(--fg-soft);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+
+/* ============ 自测 ============ */
+.quiz{border:1px solid var(--line);border-radius:12px;background:var(--bg-soft);margin:12px 0;overflow:hidden}
+.quiz summary{cursor:pointer;padding:13px 18px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:flex-start}
+.quiz summary::-webkit-details-marker{display:none}
+.quiz summary::before{content:"?";flex:none;width:22px;height:22px;border-radius:6px;background:var(--accent-soft);
+  color:var(--accent);font-size:13px;display:grid;place-items:center;margin-top:3px}
+.quiz[open] summary{border-bottom:1px solid var(--line-soft)}
+.quiz .ans{padding:14px 18px 4px;color:var(--fg-soft)}
+.quiz .ans > :last-child{margin-bottom:1em}
+
+/* ============ 页脚 ============ */
+footer{grid-column:1/-1;margin-top:64px;padding-top:22px;border-top:1px solid var(--line);
+  font-size:14px;color:var(--fg-dim);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+footer a{color:var(--fg-soft)}
+
+.theme-btn{position:fixed;right:16px;bottom:16px;z-index:9;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--bg-soft);color:var(--fg-soft);cursor:pointer;
+  box-shadow:var(--shadow);font-size:16px;line-height:1}
+.theme-btn:hover{color:var(--fg)}
+
+@media print{
+  .theme-btn,aside.toc{display:none}
+  body{background:#fff;font-size:12pt}
+  .quiz[open] .ans,.quiz .ans{display:block}
+  section{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="kicker">
+      <span class="tag">计算机科学</span>
+      <span class="tag">AI 智能体</span>
+      <span class="tag">工程实践</span>
+      <span>2026-08-02</span>
+    </div>
+    <h1>Harness 工程</h1>
+    <p class="oneliner">与其等模型变聪明，不如改造模型周围的环境，让同一个错误结构性地犯不出来。</p>
+  </header>
+
+  <main>
+
+    <section id="s1">
+      <h2><span class="num">01</span>一句话讲清</h2>
+      <p class="sec-goal">目标：30 秒建立最粗的正确认知。</p>
+      <div class="callout tldr">
+        <span class="lbl">TL;DR</span>
+        <p>一个 AI 智能体 = 模型 + 包在模型外面的那一整套东西（提示、工具、文件系统、沙箱、检查器、权限、日志）。后面这一整套就叫 <b>harness</b>。Harness 工程就是把工夫花在这一套上：智能体每犯一次错，你就改一次它所处的环境，让这个错下次<b>结构性地犯不出来</b>，而不是每次都靠嘴上提醒。</p>
+      </div>
+      <ul>
+        <li><b>是什么</b>：一门关于“模型之外的所有东西”的工程实践。<code>Agent = Model + Harness</code> 是它的口号式定义。</li>
+        <li><b>解决什么</b>：模型能力你改不动，环境你改得动。LangChain 报告过：一个模型都不换、只改 harness，Claude Code 在 Terminal Bench 2.0 上从 30 名开外进到了前 5。</li>
+        <li><b>代价是什么</b>：harness 是资产也是负债——要维护、会随模型升级过时、会挤占上下文；而且它<b>治不了</b>“任务本身就理解错了”这类最要命的错误。</li>
+      </ul>
+      <p><b>词的来历</b>：借自测试领域的 test harness（测试夹具）——那个把被测代码架起来、喂输入、收输出的壳子。这里被架起来的东西换成了模型。</p>
+    </section>
+
+    <section id="s2">
+      <h2><span class="num">02</span>为什么会有它</h2>
+      <p class="sec-goal">目标：先感受到问题，概念才有落点。</p>
+      <p>你让智能体改 Python 代码。它改完了，但没跑格式化工具，diff 里混进一堆无关的空白改动。你在对话里说：“记得跑一下 formatter。”它照办了。</p>
+      <p>第二天，新开一个会话，同样的事又发生了。你又说了一遍。第三天，第四天……到第二十次的时候，你意识到一件事：<b>这句话不该说给模型听，它该被写进环境里。</b></p>
+      <figure>
+        <svg viewBox="0 0 720 300" role="img" aria-label="修复同一个错误的三种方式：口头提醒只管一次，写进提示词只是提高概率，加入自动检查才是结构性解决">
+          <g stroke-width="1.5">
+            <rect x="25"  y="52" width="205" height="168" rx="8" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <rect x="257" y="52" width="205" height="168" rx="8" fill="var(--d3-fill)" stroke="var(--d3)"/>
+            <rect x="489" y="52" width="205" height="168" rx="8" fill="var(--d2-fill)" stroke="var(--d2)"/>
+          </g>
+          <g font-size="16" text-anchor="middle" dominant-baseline="middle" font-weight="600">
+            <text x="127" y="32" fill="var(--d5)">一次性</text>
+            <text x="359" y="32" fill="var(--d3)">概率性</text>
+            <text x="591" y="32" fill="var(--d2)">结构性</text>
+          </g>
+          <g font-size="15" fill="var(--fg)" text-anchor="middle" dominant-baseline="middle">
+            <text x="127" y="84">在对话里说一句</text>
+            <text x="359" y="84">写进系统提示</text>
+            <text x="591" y="84">加一条自动检查</text>
+          </g>
+          <g font-size="13" fill="var(--fg-soft)" text-anchor="middle" dominant-baseline="middle">
+            <text x="127" y="118">「记得跑 formatter」</text>
+            <text x="127" y="142">新开会话</text>
+            <text x="127" y="166">全部归零</text>
+            <text x="359" y="118">提示词越写越长</text>
+            <text x="359" y="142">占用上下文</text>
+            <text x="359" y="166">仍然是概率问题</text>
+            <text x="591" y="118">格式没过就失败</text>
+            <text x="591" y="142">错误当场可见</text>
+            <text x="591" y="166">与会话无关</text>
+          </g>
+          <g font-size="14.5" text-anchor="middle" dominant-baseline="middle" font-weight="600">
+            <text x="127" y="200" fill="var(--d5)">✗ 下次重来</text>
+            <text x="359" y="200" fill="var(--d3)">△ 大概率生效</text>
+            <text x="591" y="200" fill="var(--d2)">✓ 犯不出来</text>
+          </g>
+          <g font-size="14" fill="var(--fg-dim)" text-anchor="middle">
+            <text x="360" y="256">往右一列，投入变大，但收益从「这一次」变成「所有会话、所有人、永久」</text>
+            <text x="360" y="282">Harness 工程就是有意识地、反复地把问题往右边推</text>
+          </g>
+        </svg>
+        <figcaption><b>图 1 · </b>同一个毛病有三种修法，只有最右边那种是一次投入、永久生效。</figcaption>
+      </figure>
+      <p>2026 年 2 月，Mitchell Hashimoto 把这个习惯写了出来：每当发现智能体犯错，就花时间做一个工程改动，让它<b>再也犯不了这个错</b>。他管这叫 engineering the harness。几周之内 OpenAI 和 Anthropic 都发文展开，这个词就立住了。</p>
+      <p>它之所以能立住，是因为它回答了一个很实际的困惑：<b>模型不归你管，但失败率归你管。</b></p>
+    </section>
+
+    <section id="s3">
+      <h2><span class="num">03</span>先建立直觉</h2>
+      <p class="sec-goal">目标：用一个熟悉的事物做锚点。</p>
+      <div class="callout key">
+        <span class="lbl">打个比方</span>
+        <p>新人入职第一天，你不会指望靠每天口头叮嘱把他带出来。你会做三件事：给他一份<b>上手清单和代码规范</b>（动手前就知道该怎么做）；把他接进 <b>CI 和 code review</b>（做完了立刻知道对不对）；给他一个<b>删不掉生产库的账号</b>（错也错不到要命的地方）。</p>
+        <p>Harness 就是你给模型配的这套“工位”。</p>
+      </div>
+      <figure>
+        <svg viewBox="0 0 720 300" role="img" aria-label="工位类比：事前的规范清单、事后的持续集成检查、以及受限的账号权限，共同构成智能体的工作环境">
+          <defs>
+            <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--d5)"/>
+            </marker>
+          </defs>
+          <g stroke-width="1.5">
+            <rect x="25"  y="72" width="165" height="96" rx="8" fill="var(--d1-fill)" stroke="var(--d1)"/>
+            <rect x="255" y="62" width="210" height="116" rx="8" fill="var(--bg-sunk)" stroke="var(--d5)" stroke-width="2.5"/>
+            <rect x="530" y="72" width="165" height="96" rx="8" fill="var(--d2-fill)" stroke="var(--d2)"/>
+            <rect x="255" y="222" width="210" height="56" rx="8" fill="var(--d4-fill)" stroke="var(--d4)"/>
+            <line x1="190" y1="120" x2="248" y2="120" stroke="var(--d5)" marker-end="url(#arrA)"/>
+            <line x1="465" y1="102" x2="523" y2="102" stroke="var(--d5)" marker-end="url(#arrA)"/>
+            <path d="M612,168 L612,200 L360,200 L360,185" fill="none" stroke="var(--d2)" stroke-dasharray="5 4" marker-end="url(#arrA)"/>
+            <line x1="360" y1="218" x2="360" y2="186" stroke="var(--d4)" marker-end="url(#arrA)"/>
+          </g>
+          <g font-size="15.5" text-anchor="middle" dominant-baseline="middle" font-weight="600">
+            <text x="107" y="98" fill="var(--d1)">上手清单 · 规范</text>
+            <text x="612" y="98" fill="var(--d2)">CI · code review</text>
+            <text x="360" y="240" fill="var(--d4)">受限的账号权限</text>
+          </g>
+          <g font-size="13" fill="var(--fg-soft)" text-anchor="middle" dominant-baseline="middle">
+            <text x="107" y="126">动手前就知道</text>
+            <text x="107" y="148">该往哪走</text>
+            <text x="612" y="126">做完立刻知道</text>
+            <text x="612" y="148">对不对</text>
+            <text x="360" y="262">错也错不到要命的地方</text>
+          </g>
+          <g font-size="17" fill="var(--fg)" text-anchor="middle" dominant-baseline="middle" font-weight="600">
+            <text x="360" y="110">模型</text>
+          </g>
+          <g font-size="13" fill="var(--fg-dim)" text-anchor="middle" dominant-baseline="middle">
+            <text x="360" y="140">能力固定，不归你改</text>
+          </g>
+          <g font-size="12.5" fill="var(--fg-dim)" text-anchor="middle">
+            <text x="219" y="112">前馈</text>
+            <text x="494" y="94">反馈</text>
+            <text x="466" y="196">自我纠正</text>
+          </g>
+        </svg>
+        <figcaption><b>图 2 · </b>中间那块你改不了，能改的全在外圈——而外圈决定了产出。</figcaption>
+      </figure>
+      <div class="callout warn">
+        <span class="lbl">这个比方在哪里会失效</span>
+        <p>新人会<b>记住</b>，模型不会。人被叮嘱三次就内化了，模型每开一个新会话都是第一天上班。这个差别让 harness 的地位比对人高得多：它不是“辅助手段”，它是这套系统里<b>唯一的长期记忆载体</b>。你没写进 harness 的东西，等于没有发生过。</p>
+      </div>
+    </section>
+
+    <section id="s4">
+      <h2><span class="num">04</span>它到底怎么运作</h2>
+      <p class="sec-goal">目标：从直觉过渡到准确表述，逐层拆开。</p>
+
+      <h3>骨架：一个控制回路</h3>
+      <p>Birgitta Böckeler 在 martinfowler.com 上给了目前流传最广的拆法。把智能体看成一个<b>被控系统</b>，harness 就是围着它的控制器，由两类元件组成：</p>
+      <ul>
+        <li><b>Guides（前馈控制，feedforward）</b>——在智能体动手<b>之前</b>施加影响，提高一次做对的概率。</li>
+        <li><b>Sensors（反馈控制，feedback）</b>——在智能体动手<b>之后</b>观察结果，让它自我纠正。</li>
+      </ul>
+      <p>这两类各自又分成<b>计算型</b>（确定性程序：脚本、linter、测试）和<b>推理型</b>（喂给模型读的自然语言，或另一个模型来判断）。两两交叉就是下面四个格子——这张图基本可以当选型清单用。</p>
+      <figure>
+        <svg viewBox="0 0 720 392" role="img" aria-label="四象限矩阵：前馈与反馈分别乘以计算型与推理型，共四类 harness 元件及其典型例子">
+          <g stroke-width="1.5">
+            <rect x="152" y="72"  width="270" height="138" rx="8" fill="var(--d1-fill)" stroke="var(--d1)"/>
+            <rect x="428" y="72"  width="266" height="138" rx="8" fill="var(--d1-fill)" stroke="var(--d1)" stroke-dasharray="6 5"/>
+            <rect x="152" y="218" width="270" height="138" rx="8" fill="var(--d2-fill)" stroke="var(--d2)"/>
+            <rect x="428" y="218" width="266" height="138" rx="8" fill="var(--d2-fill)" stroke="var(--d2)" stroke-dasharray="6 5"/>
+          </g>
+          <g font-size="15" text-anchor="middle" dominant-baseline="middle" font-weight="600" fill="var(--fg)">
+            <text x="287" y="50">计算型</text>
+            <text x="561" y="50">推理型</text>
+          </g>
+          <g font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--fg-dim)">
+            <text x="287" y="28">确定 · 快 · 可靠</text>
+            <text x="561" y="28">语义丰富 · 慢 · 贵 · 不确定</text>
+          </g>
+          <g font-size="15" text-anchor="middle" dominant-baseline="middle" font-weight="600">
+            <text x="76" y="132" fill="var(--d1)">Guides</text>
+            <text x="76" y="264" fill="var(--d2)">Sensors</text>
+          </g>
+          <g font-size="12.5" text-anchor="middle" dominant-baseline="middle" fill="var(--fg-dim)">
+            <text x="76" y="154">前馈 · 事前</text>
+            <text x="76" y="286">反馈 · 事后</text>
+          </g>
+          <g font-size="14" fill="var(--fg)" dominant-baseline="middle">
+            <text x="176" y="104">项目脚手架 · 代码模板</text>
+            <text x="176" y="132">启动脚本 · 一键环境</text>
+            <text x="176" y="160">codemod · 自动重构</text>
+            <text x="176" y="188">强类型 · 明确的模块边界</text>
+            <text x="452" y="104">AGENTS.md · CLAUDE.md</text>
+            <text x="452" y="132">技能文档 · SKILL.md</text>
+            <text x="452" y="160">编码规范 · 架构说明</text>
+            <text x="452" y="188">示例与反例</text>
+            <text x="176" y="250">linter · 类型检查</text>
+            <text x="176" y="278">单元测试 · 覆盖率</text>
+            <text x="176" y="306">静态分析 · 依赖扫描</text>
+            <text x="176" y="334">脚本退出码 · 编译报错</text>
+            <text x="452" y="250">代码审查 agent</text>
+            <text x="452" y="278">LLM-as-judge</text>
+            <text x="452" y="306">架构审查技能</text>
+            <text x="452" y="334">人工验收</text>
+          </g>
+          <g font-size="13" fill="var(--fg-dim)" text-anchor="middle">
+            <text x="360" y="380">优先把东西往左边搬：能用退出码表达的，就别写成一段说明文字</text>
+          </g>
+        </svg>
+        <figcaption><b>图 3 · </b>左列便宜可靠、右列覆盖面广；成熟的 harness 两列都有，但重心在左。</figcaption>
+      </figure>
+
+      <h3>具体由什么零件构成</h3>
+      <p>换个角度，从工程实现上看，一个编码智能体的 harness 通常包含这些（LangChain 的拆法）：</p>
+      <ol>
+        <li><b>系统提示 + 工具 / 技能 / MCP 定义</b>——以及这些定义的措辞本身，它决定模型知不知道该在什么时候用什么。</li>
+        <li><b>文件系统</b>——跨会话持久化与协作的核心原语，会话结束了状态还在。</li>
+        <li><b>代码执行</b>——bash 和脚本，让模型能自己验证而不是猜。</li>
+        <li><b>沙箱</b>——预装运行时、Git、浏览器的隔离环境，兼顾能力与安全。</li>
+        <li><b>记忆与检索</b>——<code>AGENTS.md</code> 之类的约定文件、检索与搜索工具。</li>
+        <li><b>上下文管理</b>——压缩、把大段工具输出卸载到文件、技能按需渐进披露，对抗上下文腐坏（context rot）。</li>
+        <li><b>长任务支持</b>——计划、自验证、循环执行。</li>
+      </ol>
+
+      <h3>什么时候检查：把反馈左移</h3>
+      <p>同一个 sensor 放在不同位置，成本差一个数量级。Böckeler 建议分三档铺开：</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>时机</th><th>放什么</th><th>特点</th></tr></thead>
+          <tbody>
+            <tr><td><b>提交前</b></td><td>LSP、快速 linter、架构文档、轻量审查</td><td>最快最便宜，智能体还在上下文里，改起来顺手</td></tr>
+            <tr><td><b>集成前后</b></td><td>测试、semgrep、覆盖率门槛、架构审查技能</td><td>中等成本，能抓到跨文件的问题</td></tr>
+            <tr><td><b>持续监控</b></td><td>死代码检测、依赖扫描、SLO、日志异常</td><td>贯穿全生命周期，抓的是慢性漂移</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout key">
+        <span class="lbl">一条被低估的原则：可驾驭性（harnessability）</span>
+        <p>不是所有代码库都同样好驾驭。强类型、清晰的模块边界、成熟框架、统一的拓扑结构，都会让 harness 更容易做——因为它们<b>缩小了模型可以生成的东西的空间</b>。Böckeler 引了控制论里的 Ashby 必要多样性定律：调节器的多样性必须不低于被调节的系统。你没法给一个怎么写都行的代码库做出有效的 harness；<b>先减少系统的多样性，再谈调节它。</b></p>
+      </div>
+    </section>
+
+    <section id="s5">
+      <h2><span class="num">05</span>走一个具体例子</h2>
+      <p class="sec-goal">目标：把抽象规则套到真实文件上看一遍。</p>
+      <p>不用找远的——<b>你现在读的这张卡片，就是一个 harness 生产出来的</b>。这个项目里的 <code>.claude/skills/knowledge-card/</code> 正好是个小而完整的例子，把它拆开对照上面的四象限：</p>
+      <figure>
+        <svg viewBox="0 0 720 330" role="img" aria-label="knowledge-card 技能的 harness 拆解：左侧三项事前指引，中间是写卡片的智能体，右侧三项事后检查">
+          <defs>
+            <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--d5)"/>
+            </marker>
+          </defs>
+          <g stroke-width="1.5">
+            <rect x="20"  y="56"  width="196" height="58" rx="8" fill="var(--d1-fill)" stroke="var(--d1)" stroke-dasharray="6 5"/>
+            <rect x="20"  y="126" width="196" height="58" rx="8" fill="var(--d1-fill)" stroke="var(--d1)" stroke-dasharray="6 5"/>
+            <rect x="20"  y="196" width="196" height="58" rx="8" fill="var(--d1-fill)" stroke="var(--d1)"/>
+            <rect x="262" y="86"  width="196" height="138" rx="8" fill="var(--bg-sunk)" stroke="var(--d5)" stroke-width="2.5"/>
+            <rect x="504" y="56"  width="196" height="58" rx="8" fill="var(--d2-fill)" stroke="var(--d2)"/>
+            <rect x="504" y="126" width="196" height="58" rx="8" fill="var(--d2-fill)" stroke="var(--d2)"/>
+            <rect x="504" y="196" width="196" height="58" rx="8" fill="var(--d2-fill)" stroke="var(--d2)" stroke-dasharray="6 5"/>
+            <path d="M216,85  L239,85  L239,140 L256,140" fill="none" stroke="var(--d1)" marker-end="url(#arrB)"/>
+            <path d="M216,155 L256,155" fill="none" stroke="var(--d1)" marker-end="url(#arrB)"/>
+            <path d="M216,225 L239,225 L239,170 L256,170" fill="none" stroke="var(--d1)" marker-end="url(#arrB)"/>
+            <path d="M458,140 L481,140 L481,85  L498,85"  fill="none" stroke="var(--d2)" marker-end="url(#arrB)"/>
+            <path d="M458,155 L498,155" fill="none" stroke="var(--d2)" marker-end="url(#arrB)"/>
+            <path d="M458,170 L481,170 L481,225 L498,225" fill="none" stroke="var(--d2)" marker-end="url(#arrB)"/>
+            <path d="M700,254 L700,292 L360,292 L360,230" fill="none" stroke="var(--d2)" stroke-dasharray="5 4" marker-end="url(#arrB)"/>
+          </g>
+          <g font-size="14.5" text-anchor="middle" dominant-baseline="middle" font-weight="600" fill="var(--fg)">
+            <text x="118" y="78">SKILL.md</text>
+            <text x="118" y="148">methodology.md</text>
+            <text x="118" y="218">template.html</text>
+            <text x="602" y="78">reindex.py --check</text>
+            <text x="602" y="148">结构检查脚本</text>
+            <text x="602" y="218">SKILL.md 自查清单</text>
+          </g>
+          <g font-size="12.5" fill="var(--fg-soft)" text-anchor="middle" dominant-baseline="middle">
+            <text x="118" y="99">流程 · 命名 · 目录约定</text>
+            <text x="118" y="169">教学结构与语言规范</text>
+            <text x="118" y="239">页面骨架，不必重新发明</text>
+            <text x="602" y="99">索引没同步就退出码 1</text>
+            <text x="602" y="169">占位符 · 标签 · 外部资源</text>
+            <text x="602" y="239">模型自己逐条核对</text>
+          </g>
+          <g font-size="16" fill="var(--fg)" text-anchor="middle" dominant-baseline="middle" font-weight="600">
+            <text x="360" y="143">写卡片的智能体</text>
+          </g>
+          <g font-size="12.5" fill="var(--fg-dim)" text-anchor="middle" dominant-baseline="middle">
+            <text x="360" y="170">每次都是第一天上班</text>
+          </g>
+          <g font-size="12.5" fill="var(--fg-dim)" text-anchor="middle">
+            <text x="118" y="42">Guides · 前馈</text>
+            <text x="602" y="42">Sensors · 反馈</text>
+            <text x="360" y="286">发现问题 → 回去改</text>
+          </g>
+          <g font-size="13" fill="var(--fg-dim)" text-anchor="middle">
+            <text x="360" y="318">虚线框 = 推理型元件：覆盖面最广，也最不可靠</text>
+          </g>
+        </svg>
+        <figcaption><b>图 4 · </b>把技能目录按四象限摊开，缺口一眼就看得见。</figcaption>
+      </figure>
+      <div class="card">
+        <p><b>逐个对号入座</b></p>
+        <ul>
+          <li><b>推理型 guide</b>：<code>SKILL.md</code> 固化了流程、领域命名、slug 规则；<code>references/methodology.md</code> 提供教学结构这块领域知识。都是自然语言，靠模型读懂。</li>
+          <li><b>计算型 guide</b>：<code>assets/template.html</code>。它不靠说服模型，而是<b>直接把页面骨架给出来</b>——模型不必每次重新发明 CSS 和主题切换逻辑，可生成的空间被大幅缩小了。这正是可驾驭性那一段说的事。</li>
+          <li><b>计算型 sensor</b>：<code>reindex.py --check</code> 和 <code>check_entry.py</code>。前者在索引与 <code>docs/</code> 不一致时返回退出码 1，后者检查占位符残留、标签配对、外部资源引用、SVG 硬编码颜色、目录与小节是否对齐。确定性的：不需要任何人判断，对就是对，错就是错。</li>
+          <li><b>推理型 sensor</b>：<code>SKILL.md</code> 末尾那份自查清单，由模型自己逐条核对。它覆盖了“类比有没有标失效边界”这种程序判断不了的东西，代价是模型可能糊弄自己。</li>
+        </ul>
+      </div>
+      <div class="callout ok">
+        <span class="lbl">这个 harness 的一次真实演进</span>
+        <p>这张卡片刚写完的时候，图里那个“结构检查脚本”还<b>不存在</b>——占位符残留、标签配对、外部资源那几项检查，只是每次写完卡片临时敲的一段代码。也就是说它停在图 1 的“一次性”那一列：换个人、换个会话就未必会跑。</p>
+        <p>后来它被固化成了 <code>scripts/check_entry.py</code>，又挂进 GitHub Actions，每次 push 自动执行。同一件事于是走完了整条路径：<b>一次性 → 结构性 → 左移到提交时</b>。</p>
+        <p>这就是 harness 工程日常的样子：<b>不是一次搭好，而是每发现一次漏网，就把对应的检查往左移、往自动化推一格。</b>留着这段记录，是因为过程本身比结论更能说明问题。</p>
+      </div>
+    </section>
+
+    <section id="s6">
+      <h2><span class="num">06</span>边界与常见误解</h2>
+      <p class="sec-goal">目标：划出适用范围，拆掉容易踩的坑。</p>
+      <div class="callout warn">
+        <span class="lbl">误解 1 · 最常见</span>
+        <p><b>误解：</b>“harness 工程就是把提示词写长写细。”<br>
+        <b>实际：</b>提示词只是四个格子里<b>右上角</b>那一个。真正撑起可靠性的是左边那一列——linter、测试、退出码。它们确定、快、不消耗上下文，而且换了模型照样有效。只往提示词里堆规则，通常是把 harness 做反了。</p>
+      </div>
+      <div class="callout warn">
+        <span class="lbl">误解 2</span>
+        <p><b>误解：</b>“harness 工程取代了 context engineering。”<br>
+        <b>实际：</b>是<b>包含</b>不是取代。Böckeler 的原话是：context engineering 提供了把 guides 和 sensors 送到智能体面前的手段，构建 harness 是 context engineering 的一种具体形式。前者是运货的方式，后者是决定运什么、为什么运。</p>
+      </div>
+      <div class="callout warn">
+        <span class="lbl">误解 3</span>
+        <p><b>误解：</b>“harness 越厚越好，规则越多越安全。”<br>
+        <b>实际：</b>每条规则都要人维护，会和模型升级冲突（新模型本来就会做对的事，你的旧 guide 反而在拖后腿），也会挤占上下文预算。更麻烦的是：目前<b>还没有类似代码覆盖率、变异测试那样的 harness 质量度量方法</b>，你很难说清自己的 harness 到底有多少是有效的。这是 Böckeler 自己列出的开放问题之一。</p>
+      </div>
+      <div class="callout warn">
+        <span class="lbl">误解 4</span>
+        <p><b>误解：</b>“harness 做好了就不需要人看了。”<br>
+        <b>实际：</b>人自带一份隐性 harness——经验、对组织的理解、审美判断、承担后果的意愿，这些复制不了。好 harness 的目标不是消除人的输入，而是<b>把人的注意力引导到最要紧的地方</b>。</p>
+      </div>
+      <div class="callout warn">
+        <span class="lbl">误解 5 · 最需要记住的边界</span>
+        <p><b>误解：</b>“有了 harness，智能体的错误就都能兜住。”<br>
+        <b>实际：</b>兜不住。可维护性维度最成熟（重复代码、圈复杂度、风格违规都抓得到）；架构适应度维度靠适应度函数勉强能做；<b>行为 / 功能维度是目前最弱的一环</b>，它高度依赖 AI 生成的测试本身的质量。而误诊问题、过度设计、把需求理解偏了这类<b>影响最大</b>的错误，计算型传感器基本抓不到——它们只知道代码合不合规，不知道你是不是在解决错误的问题。</p>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>场景</th><th>值得投入 harness 吗</th><th>原因</th></tr></thead>
+          <tbody>
+            <tr><td>同一类错误已经重复出现 ≥3 次</td><td>✅</td><td>投入立刻回本，教科书式的适用场景</td></tr>
+            <tr><td>长期维护、多人协作的代码库</td><td>✅</td><td>收益随使用次数线性累积</td></tr>
+            <tr><td>一次性脚本、探索性实验</td><td>❌</td><td>没有第二次，投入收不回来</td></tr>
+            <tr><td>怎么写都行、缺乏统一约定的代码库</td><td>⚠️</td><td>先降低系统多样性（定拓扑、加类型），否则 harness 做不有效</td></tr>
+            <tr><td>用来兜住“需求理解错了”</td><td>❌</td><td>这是 harness 当前的能力盲区，只能靠人和规格评审</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="s7">
+      <h2><span class="num">07</span>和哪些概念挨着</h2>
+      <p class="sec-goal">目标：接进已有知识网络，避免孤立记忆。</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>概念</th><th>关系</th><th>关键区别</th></tr></thead>
+          <tbody>
+            <tr><td><b>Prompt engineering</b></td><td>被包含的更小范畴</td><td>单轮、事务性地雕一段话；harness 关心跨会话、环境级的东西</td></tr>
+            <tr><td><b>Context engineering</b></td><td>harness 的实现手段</td><td>解决“怎么把信息送到模型眼前”；harness 解决“该送什么、以及事后怎么查”</td></tr>
+            <tr><td><b>Evals / 可观测性</b></td><td>sensors 的一种</td><td>evals 多为离线批量评估；harness 里的 sensor 更强调在回路中当场生效</td></tr>
+            <tr><td><b>适应度函数</b><br><span style="color:var(--fg-dim);font-size:13.5px">fitness function</span></td><td>直接被借用</td><td>演进式架构的老概念，架构适应度 harness 就是把它接到智能体回路上</td></tr>
+            <tr><td><b>CI / DevOps</b></td><td>基础设施大量复用</td><td>受众从人换成了智能体：反馈要更快、输出要机器可读、失败信息要能自解释</td></tr>
+            <tr><td><b>Ashby 必要多样性定律</b></td><td>理论依据</td><td>解释了为什么“先约束代码库形态”比“再加一条规则”更有效</td></tr>
+            <tr><td><b>Test harness</b></td><td>词源</td><td>测试夹具架起被测代码；这里架起的是模型</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout key">
+        <span class="lbl">同名撞车，别搞混</span>
+        <p>搜 “Harness” 会撞上另外两个完全无关的东西：<b>Harness.io</b>——一家做 CI/CD 与软件交付平台的公司；<b>wiring harness</b>——汽车、航空里的线束（一捆包好的电线）。本页说的 harness 工程和这两者没有关系。</p>
+      </div>
+    </section>
+
+    <section id="s8">
+      <h2><span class="num">08</span>回顾与自测</h2>
+      <p class="sec-goal">目标：主动回忆一次，记忆才留得住。</p>
+      <div class="callout ok">
+        <span class="lbl">一页速查</span>
+        <ul style="margin:0">
+          <li><code>Agent = Model + Harness</code>。模型你改不动，harness 你改得动。</li>
+          <li>两类元件：<b>Guides</b>（事前前馈）+ <b>Sensors</b>（事后反馈）。</li>
+          <li>各分<b>计算型</b>（确定、快、可靠）与<b>推理型</b>（语义丰富、慢、不确定）。<b>优先往计算型搬。</b></li>
+          <li>核心动作：每犯一次错，就把修复从“说一句”推到“加一条检查”。</li>
+          <li>反馈要左移：提交前 &gt; 集成前后 &gt; 持续监控。</li>
+          <li>可驾驭性优先：先缩小代码库的可能形态，harness 才好做。</li>
+          <li>盲区：行为 / 功能维度最弱；“需求理解错了”这类错误 harness 兜不住。</li>
+        </ul>
+      </div>
+      <details class="quiz">
+        <summary>为什么“每次都在对话里提醒智能体”不算 harness 工程？</summary>
+        <div class="ans">
+          <p>因为它的作用范围是<b>这一次会话</b>。智能体没有跨会话记忆，新开一个窗口，所有口头约定归零。Harness 工程的定义性特征是把修复<b>沉淀进环境</b>——写进配置文件、加进检查脚本、改成模板——从而对所有未来会话、所有协作者永久生效。一次投入 vs 每次投入，这是分水岭。</p>
+        </div>
+      </details>
+      <details class="quiz">
+        <summary>什么时候该优先选计算型传感器而不是推理型？为什么？</summary>
+        <div class="ans">
+          <p>只要判据能被程序表达，就优先计算型。三个理由：一是<b>确定</b>，同样的输入永远同样的结论，不会这次放过下次拦住；二是<b>便宜且快</b>，linter 毫秒级、不烧 token、不占上下文；三是<b>反馈可自解释</b>，一个非零退出码加一行报错，智能体能直接据此修复，不需要再来一轮推理。推理型留给程序判断不了的语义问题：架构是否合理、有没有过度设计、类比是否恰当。</p>
+        </div>
+      </details>
+      <details class="quiz">
+        <summary>什么情况下加 harness 反而是有害的？</summary>
+        <div class="ans">
+          <p>至少三种。第一，<b>一次性任务</b>——没有第二次，维护成本永远收不回。第二，<b>规则过时</b>——新模型本来就能做对的事，你的旧 guide 还在按老模型的毛病约束它，既占上下文又误导。第三，<b>在一个缺乏统一约定的代码库上硬堆规则</b>——系统的多样性远超调节器，规则之间还会互相冲突；此时正确的动作是先收敛代码库形态（加类型、定模块边界、统一拓扑），而不是再写一条规范。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="s9">
+      <h2><span class="num">09</span>想再深入</h2>
+      <p class="sec-goal">目标：给出下一步的确定路径。</p>
+      <ul>
+        <li><a href="https://martinfowler.com/articles/harness-engineering.html">Birgitta Böckeler, <i>Harness engineering for coding agent users</i>（martinfowler.com）</a> — 目前最系统的一篇，guides / sensors 四象限、三个规制维度、可驾驭性都出自这里。只读一篇就读它。</li>
+        <li><a href="https://mitchellh.com/writing/my-ai-adoption-journey">Mitchell Hashimoto, <i>My AI Adoption Journey</i>（2026-02）</a> — “engineering the harness” 这个说法的出处，实践者视角，读起来最快。</li>
+        <li><a href="https://www.langchain.com/blog/the-anatomy-of-an-agent-harness">LangChain, <i>The Anatomy of an Agent Harness</i></a> — 从工程实现拆零件：文件系统、沙箱、上下文管理、长任务；只换 harness 冲进 Terminal Bench 2.0 前 5 的数据出自这里。</li>
+        <li><a href="https://www.databricks.com/blog/ai-harness">Databricks, <i>What is an AI Agent Harness?</i></a> — 偏平台与生命周期视角的补充读物。</li>
+        <li><a href="https://github.com/ai-boost/awesome-harness-engineering">awesome-harness-engineering（GitHub）</a> — 工具、模式、评估、记忆、MCP、权限、可观测性的清单，适合按需查。</li>
+      </ul>
+      <p style="color:var(--fg-dim);font-size:14.5px">注：这是 2026 年才成形的术语，各方拆法尚未完全统一，本页主要采用 Böckeler 的框架。上述链接为 2026-08-02 联网检索所得。</p>
+    </section>
+
+  </main>
+
+  <aside class="toc" aria-label="目录">
+    <div class="toc-title">目录</div>
+    <ol>
+      <li><a href="#s1">一句话讲清</a></li>
+      <li><a href="#s2">为什么会有它</a></li>
+      <li><a href="#s3">先建立直觉</a></li>
+      <li><a href="#s4">它到底怎么运作</a></li>
+      <li><a href="#s5">走一个具体例子</a></li>
+      <li><a href="#s6">边界与常见误解</a></li>
+      <li><a href="#s7">和哪些概念挨着</a></li>
+      <li><a href="#s8">回顾与自测</a></li>
+      <li><a href="#s9">想再深入</a></li>
+    </ol>
+  </aside>
+
+  <footer>
+    <span>原始提问见同目录 <a href="./input.md">input.md</a>，纯文本版见 <a href="./output.md">output.md</a></span>
+    <span><a href="../index.html">← 领域索引</a> · <a href="../../index.html">总索引</a></span>
+  </footer>
+</div>
+
+<button class="theme-btn" id="themeBtn" title="切换主题" aria-label="切换深浅色主题">◐</button>
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById('themeBtn');
+  var saved=null; try{saved=localStorage.getItem('kg-theme')}catch(e){}
+  if(saved){root.setAttribute('data-theme',saved)}
+  btn.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme');
+    if(cur!=='dark'&&cur!=='light'){
+      cur=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+    }
+    var next=cur==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('kg-theme',next)}catch(e){}
+  });
+  var links=[].slice.call(document.querySelectorAll('aside.toc a'));
+  var map={}; links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){
+          links.forEach(function(a){a.classList.remove('active')});
+          if(map[e.target.id]) map[e.target.id].classList.add('active');
+        }
+      });
+    },{rootMargin:'-10% 0px -75% 0px'});
+    document.querySelectorAll('main section').forEach(function(s){io.observe(s)});
+  }
+})();
+</script>
+</body>
+</html>

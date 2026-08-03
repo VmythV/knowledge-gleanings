@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多 Agent 协作与编排 · 知识拾遗</title>
+<meta name="description" content="多 Agent 的本质是拿上下文一致性换并行度，只在读多写少、子结果可加的任务上划算。">
+<style>
+/* ============ 设计令牌 ============ */
+:root{
+  --bg:#fbfaf8; --bg-soft:#ffffff; --bg-sunk:#f2f0ec;
+  --fg:#1c1b19; --fg-soft:#57534e; --fg-dim:#8b857e;
+  --line:#e3e0da; --line-soft:#eeece7;
+  --accent:#2f5fd0; --accent-soft:#e8eefc;
+  --ok:#1c7c54; --ok-soft:#e3f3ec;
+  --warn:#a4661a; --warn-soft:#fbf0dd;
+  --key:#8a3ea8; --key-soft:#f5e9fa;
+  --d1:#2f5fd0; --d1-fill:#dfe8fb;
+  --d2:#1c7c54; --d2-fill:#dcefe6;
+  --d3:#a4661a; --d3-fill:#f8ecd8;
+  --d4:#8a3ea8; --d4-fill:#f1e4f7;
+  --d5:#5b6470; --d5-fill:#e7e9ec;
+  --shadow:0 1px 2px rgba(20,18,15,.05), 0 8px 24px rgba(20,18,15,.05);
+  --radius:14px;
+  --maxw:820px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14151a; --bg-soft:#1b1d23; --bg-sunk:#101115;
+    --fg:#e9e7e3; --fg-soft:#b3b0aa; --fg-dim:#807d77;
+    --line:#2c2f37; --line-soft:#23262c;
+    --accent:#88aaff; --accent-soft:#1d2436;
+    --ok:#6fcfa0; --ok-soft:#152a22;
+    --warn:#e0a962; --warn-soft:#2d2417;
+    --key:#cd9bea; --key-soft:#26192d;
+    --d1:#88aaff; --d1-fill:#1e2740;
+    --d2:#6fcfa0; --d2-fill:#162a23;
+    --d3:#e0a962; --d3-fill:#2c2418;
+    --d4:#cd9bea; --d4-fill:#271a2e;
+    --d5:#98a0ac; --d5-fill:#222630;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.30);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14151a; --bg-soft:#1b1d23; --bg-sunk:#101115;
+  --fg:#e9e7e3; --fg-soft:#b3b0aa; --fg-dim:#807d77;
+  --line:#2c2f37; --line-soft:#23262c;
+  --accent:#88aaff; --accent-soft:#1d2436;
+  --ok:#6fcfa0; --ok-soft:#152a22;
+  --warn:#e0a962; --warn-soft:#2d2417;
+  --key:#cd9bea; --key-soft:#26192d;
+  --d1:#88aaff; --d1-fill:#1e2740;
+  --d2:#6fcfa0; --d2-fill:#162a23;
+  --d3:#e0a962; --d3-fill:#2c2418;
+  --d4:#cd9bea; --d4-fill:#271a2e;
+  --d5:#98a0ac; --d5-fill:#222630;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.30);
+}
+
+/* ============ 基础排版 ============ */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  font-size:17px; line-height:1.85;
+  text-rendering:optimizeLegibility;
+}
+p{margin:0 0 1em}
+a{color:var(--accent); text-underline-offset:3px}
+code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:.88em}
+:not(pre)>code{background:var(--bg-sunk);border:1px solid var(--line-soft);border-radius:5px;padding:.1em .38em}
+pre{background:var(--bg-sunk);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.6}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ============ 骨架 ============ */
+.wrap{max-width:calc(var(--maxw) + 300px); margin:0 auto; padding:0 20px 80px;
+      display:grid; grid-template-columns:1fr; gap:0 44px}
+header.top{grid-column:1/-1; padding:52px 0 22px; border-bottom:1px solid var(--line)}
+main{max-width:var(--maxw); min-width:0}
+@media (min-width:1080px){
+  .wrap{grid-template-columns:minmax(0,var(--maxw)) 240px}
+  aside.toc{display:block}
+}
+
+.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--fg-dim);margin-bottom:14px}
+.kicker .tag{background:var(--bg-sunk);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+h1{font-size:clamp(28px,4.4vw,40px); line-height:1.3; margin:0 0 14px; letter-spacing:-.01em}
+.oneliner{font-size:19px;line-height:1.7;color:var(--fg-soft);margin:0;max-width:64ch}
+
+aside.toc{display:none; position:sticky; top:0; align-self:start; padding-top:52px; font-size:14px}
+aside.toc .toc-title{color:var(--fg-dim);font-size:12px;letter-spacing:.12em;margin-bottom:10px}
+aside.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+aside.toc li a{display:block;padding:5px 0 5px 14px;margin-left:-2px;border-left:2px solid transparent;
+  color:var(--fg-soft);text-decoration:none;line-height:1.5}
+aside.toc li a:hover{color:var(--fg)}
+aside.toc li a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+
+/* ============ 分节 ============ */
+section{padding-top:44px; scroll-margin-top:24px}
+section > h2{
+  font-size:24px; line-height:1.4; margin:0 0 6px; letter-spacing:-.005em;
+  display:flex; align-items:baseline; gap:12px;
+}
+section > h2 .num{
+  flex:none; font-size:13px; font-variant-numeric:tabular-nums; color:var(--accent);
+  background:var(--accent-soft); border-radius:8px; padding:2px 9px; font-weight:600;
+}
+.sec-goal{margin:0 0 18px; color:var(--fg-dim); font-size:14.5px}
+h3{font-size:18px;margin:1.8em 0 .5em}
+ul,ol{padding-left:1.35em;margin:0 0 1em}
+li{margin:.3em 0}
+li::marker{color:var(--fg-dim)}
+
+/* ============ 卡片 / 提示块 ============ */
+.card{background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
+      padding:20px 22px;box-shadow:var(--shadow);margin:18px 0}
+.card > :last-child{margin-bottom:0}
+.callout{border-radius:var(--radius);padding:16px 20px;margin:18px 0;border:1px solid;font-size:16px}
+.callout > :last-child{margin-bottom:0}
+.callout .lbl{display:block;font-size:12px;letter-spacing:.1em;font-weight:700;margin-bottom:6px;opacity:.95}
+.callout.tldr{background:var(--accent-soft);border-color:transparent;color:var(--fg)}
+.callout.tldr .lbl{color:var(--accent)}
+.callout.key {background:var(--key-soft); border-color:transparent}
+.callout.key .lbl{color:var(--key)}
+.callout.warn{background:var(--warn-soft);border-color:transparent}
+.callout.warn .lbl{color:var(--warn)}
+.callout.ok  {background:var(--ok-soft);  border-color:transparent}
+.callout.ok .lbl{color:var(--ok)}
+
+/* ============ 图示 ============ */
+figure{margin:24px 0;padding:0}
+figure svg{display:block;width:100%;height:auto;
+  background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius)}
+figure svg text{font-family:inherit}
+figcaption{margin-top:10px;font-size:14px;color:var(--fg-dim);line-height:1.65;text-align:center}
+figcaption b{color:var(--fg-soft)}
+
+/* ============ 表格 ============ */
+.table-scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:var(--radius)}
+table{border-collapse:collapse;width:100%;font-size:15.5px;min-width:460px}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line-soft);vertical-align:top}
+thead th{background:var(--bg-sunk);font-size:13.5px;letter-spacing:.02em;color:var(--fg-soft);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+
+/* ============ 自测 ============ */
+.quiz{border:1px solid var(--line);border-radius:12px;background:var(--bg-soft);margin:12px 0;overflow:hidden}
+.quiz summary{cursor:pointer;padding:13px 18px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:flex-start}
+.quiz summary::-webkit-details-marker{display:none}
+.quiz summary::before{content:"?";flex:none;width:22px;height:22px;border-radius:6px;background:var(--accent-soft);
+  color:var(--accent);font-size:13px;display:grid;place-items:center;margin-top:3px}
+.quiz[open] summary{border-bottom:1px solid var(--line-soft)}
+.quiz .ans{padding:14px 18px 4px;color:var(--fg-soft)}
+.quiz .ans > :last-child{margin-bottom:1em}
+
+/* ============ 页脚 ============ */
+footer{grid-column:1/-1;margin-top:64px;padding-top:22px;border-top:1px solid var(--line);
+  font-size:14px;color:var(--fg-dim);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+footer a{color:var(--fg-soft)}
+
+.theme-btn{position:fixed;right:16px;bottom:16px;z-index:9;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--bg-soft);color:var(--fg-soft);cursor:pointer;
+  box-shadow:var(--shadow);font-size:16px;line-height:1}
+.theme-btn:hover{color:var(--fg)}
+
+@media print{
+  .theme-btn,aside.toc{display:none}
+  body{background:#fff;font-size:12pt}
+  .quiz[open] .ans,.quiz .ans{display:block}
+  section{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="kicker">
+      <span class="tag">计算机科学</span>
+      <span class="tag">AI 智能体</span>
+      <span class="tag">系统设计</span>
+      <span>2026-08-02</span>
+    </div>
+    <h1>多 Agent 协作与编排</h1>
+    <p class="oneliner">多 Agent 的本质是拿上下文一致性换并行度——只有当子结果“可加”而不是“必须互相咬合”时，这笔交易才划算。</p>
+  </header>
+
+  <main>
+
+    <section id="s1">
+      <h2><span class="num">01</span>一句话讲清</h2>
+      <p class="sec-goal">目标：30 秒建立最粗的正确认知。</p>
+      <div class="callout tldr">
+        <span class="lbl">TL;DR</span>
+        <p>把一个任务拆给几个 AI 分头做，换来的是<b>能同时做多少事</b>，付出的是<b>它们看到的东西不再一致</b>。每个 agent 只看得见分给自己的那一份信息，于是各自补全出互相冲突的假设。所谓编排机制——谁指挥谁、消息怎么传、什么时候合并——全都是在管理这一个矛盾。</p>
+      </div>
+      <ul>
+        <li><b>是什么</b>：一组分工的 agent，外加一套规定“谁在什么时候看到什么、做什么”的规则。规则本身就是编排。</li>
+        <li><b>解决什么</b>：单个上下文窗口装不下、而且子任务真能独立跑的活。典型是广度优先的资料检索。</li>
+        <li><b>代价是什么</b>：token 消耗上一个数量级（Anthropic 实测约为普通对话的 15 倍）、调试难度剧增、结果一致性会碎。</li>
+      </ul>
+      <p><b>先说结论</b>：多 Agent 不是升级版单 Agent，它是另一种权衡。默认答案应该是单 Agent；要上多 Agent，得先能说清楚你的子任务为什么互不依赖。</p>
+    </section>
+
+    <section id="s2">
+      <h2><span class="num">02</span>为什么会有它</h2>
+      <p class="sec-goal">目标：先感受到问题，概念才有落点。</p>
+      <p>给一个 agent 派这样的活：<b>“列出标普 500 信息技术板块里所有公司的董事会成员。”</b></p>
+      <p>它开始一家一家搜。搜到第几十家的时候，两堵墙同时撞上来：前面读进来的内容把上下文窗口占满了，早期的信息开始被挤掉；而且它是一家接一家串行地搜，时间线性增长。Anthropic 在自己的 Research 系统里就拿这个例子做过对照——单 agent 顺序搜索失败了，拆成多个 agent 分头搜才做出来。</p>
+      <figure>
+        <svg viewBox="0 0 720 360" role="img" aria-label="上半部分单 agent 串行读取导致上下文不断增长并超出窗口上限，下半部分多 agent 并行分头读取后汇总">
+          <defs>
+            <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--d5)"/>
+            </marker>
+          </defs>
+          <g font-size="15" font-weight="600">
+            <text x="18" y="26" fill="var(--d5)">单 agent · 串行</text>
+            <text x="18" y="208" fill="var(--d1)">多 agent · 并行</text>
+          </g>
+          <g stroke-width="1.5">
+            <rect x="18"  y="44" width="94" height="34" rx="7" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <rect x="140" y="44" width="86" height="34" rx="7" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <rect x="238" y="44" width="86" height="34" rx="7" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <rect x="336" y="44" width="86" height="34" rx="7" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <rect x="434" y="44" width="86" height="34" rx="7" fill="var(--d3-fill)" stroke="var(--d3)" stroke-dasharray="5 4"/>
+            <rect x="532" y="44" width="86" height="34" rx="7" fill="var(--d3-fill)" stroke="var(--d3)" stroke-dasharray="5 4"/>
+            <line x1="112" y1="61" x2="136" y2="61" stroke="var(--d5)" marker-end="url(#arrA)"/>
+            <line x1="226" y1="61" x2="234" y2="61" stroke="var(--d5)" marker-end="url(#arrA)"/>
+            <line x1="324" y1="61" x2="332" y2="61" stroke="var(--d5)" marker-end="url(#arrA)"/>
+            <line x1="422" y1="61" x2="430" y2="61" stroke="var(--d5)" marker-end="url(#arrA)"/>
+            <line x1="520" y1="61" x2="528" y2="61" stroke="var(--d5)" marker-end="url(#arrA)"/>
+            <line x1="140" y1="112" x2="702" y2="112" stroke="var(--d3)" stroke-dasharray="4 5"/>
+          </g>
+          <g font-size="13" fill="var(--fg)" text-anchor="middle" dominant-baseline="middle">
+            <text x="65"  y="61">agent</text>
+            <text x="183" y="61">来源 1</text>
+            <text x="281" y="61">来源 2</text>
+            <text x="379" y="61">来源 3</text>
+          </g>
+          <g font-size="13" fill="var(--d3)" text-anchor="middle" dominant-baseline="middle">
+            <text x="477" y="61">来源 4</text>
+            <text x="575" y="61">来源 5</text>
+          </g>
+          <g fill="var(--d5)">
+            <rect x="152" y="146" width="62" height="18" rx="3"/>
+            <rect x="250" y="136" width="62" height="28" rx="3"/>
+            <rect x="348" y="124" width="62" height="40" rx="3"/>
+          </g>
+          <g fill="var(--d3)">
+            <rect x="446" y="106" width="62" height="58" rx="3"/>
+            <rect x="544" y="92"  width="62" height="72" rx="3"/>
+          </g>
+          <g font-size="12.5" fill="var(--fg-dim)">
+            <text x="628" y="116">上下文窗口上限</text>
+            <text x="152" y="182">上下文单调增长，越往后读，越早的东西越先被挤掉</text>
+          </g>
+          <g stroke-width="1.5">
+            <rect x="18"  y="248" width="98"  height="72" rx="8" fill="var(--d1-fill)" stroke="var(--d1)"/>
+            <rect x="158" y="228" width="118" height="34" rx="7" fill="var(--d1-fill)" stroke="var(--d1)"/>
+            <rect x="158" y="268" width="118" height="34" rx="7" fill="var(--d1-fill)" stroke="var(--d1)"/>
+            <rect x="158" y="308" width="118" height="34" rx="7" fill="var(--d1-fill)" stroke="var(--d1)"/>
+            <rect x="300" y="228" width="76" height="34" rx="7" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <rect x="300" y="268" width="76" height="34" rx="7" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <rect x="300" y="308" width="76" height="34" rx="7" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <rect x="388" y="228" width="76" height="34" rx="7" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <rect x="388" y="268" width="76" height="34" rx="7" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <rect x="388" y="308" width="76" height="34" rx="7" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <rect x="536" y="248" width="166" height="72" rx="8" fill="var(--d2-fill)" stroke="var(--d2)"/>
+            <path d="M116,270 L137,270 L137,245 L154,245" fill="none" stroke="var(--d1)" marker-end="url(#arrA)"/>
+            <path d="M116,284 L154,284" fill="none" stroke="var(--d1)" marker-end="url(#arrA)"/>
+            <path d="M116,298 L137,298 L137,325 L154,325" fill="none" stroke="var(--d1)" marker-end="url(#arrA)"/>
+            <line x1="276" y1="245" x2="296" y2="245" stroke="var(--d5)" marker-end="url(#arrA)"/>
+            <line x1="276" y1="285" x2="296" y2="285" stroke="var(--d5)" marker-end="url(#arrA)"/>
+            <line x1="276" y1="325" x2="296" y2="325" stroke="var(--d5)" marker-end="url(#arrA)"/>
+            <path d="M464,245 L500,245 L500,270 L532,270" fill="none" stroke="var(--d2)" marker-end="url(#arrA)"/>
+            <path d="M464,285 L532,285" fill="none" stroke="var(--d2)" marker-end="url(#arrA)"/>
+            <path d="M464,325 L500,325 L500,300 L532,300" fill="none" stroke="var(--d2)" marker-end="url(#arrA)"/>
+          </g>
+          <g font-size="13.5" fill="var(--fg)" text-anchor="middle" dominant-baseline="middle">
+            <text x="67"  y="276">主 agent</text>
+            <text x="217" y="245">子 agent 1</text>
+            <text x="217" y="285">子 agent 2</text>
+            <text x="217" y="325">子 agent 3</text>
+            <text x="619" y="270">合并结论</text>
+          </g>
+          <g font-size="12" fill="var(--fg-dim)" text-anchor="middle" dominant-baseline="middle">
+            <text x="67"  y="298">只做分派与汇总</text>
+            <text x="619" y="296">各自的上下文都很小</text>
+          </g>
+        </svg>
+        <figcaption><b>图 1 · </b>并行不是为了“更快”，是为了让每条链的上下文都装得下。</figcaption>
+      </figure>
+      <p>所以多 Agent 的第一动机<b>不是速度，是上下文预算</b>。三条链各读三分之一的资料，谁都不会溢出。速度是顺带的。</p>
+      <p>但代价立刻出现：<b>这三个子 agent 互相看不见。</b>下面整页都在处理这一件事。</p>
+    </section>
+
+    <section id="s3">
+      <h2><span class="num">03</span>先建立直觉</h2>
+      <p class="sec-goal">目标：用一个熟悉的事物做锚点。</p>
+      <div class="callout key">
+        <span class="lbl">打个比方</span>
+        <p>你把一份活外包给三个远程的人。他们<b>彼此没有对方的联系方式</b>，也进不了你的脑子，手上只有你写的那份任务书。任务书上没写的东西，他们各自猜一个然后就动手了。</p>
+      </div>
+      <p>Cognition 举过一个很具体的例子。任务是“做一个 Flappy Bird”，拆给两个 agent：</p>
+      <figure>
+        <svg viewBox="0 0 720 292" role="img" aria-label="做 Flappy Bird 的任务拆给两个 agent，一个按超级马里奥风格做背景，另一个做出画风不搭的小鸟，合并后风格互斥">
+          <defs>
+            <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--d5)"/>
+            </marker>
+          </defs>
+          <g stroke-width="1.5">
+            <rect x="250" y="14" width="220" height="46" rx="8" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <path d="M360,60 L360,80 L175,80 L175,98" fill="none" stroke="var(--d5)" marker-end="url(#arrB)"/>
+            <path d="M360,60 L360,80 L545,80 L545,98" fill="none" stroke="var(--d5)" marker-end="url(#arrB)"/>
+            <rect x="35"  y="102" width="280" height="92" rx="8" fill="var(--d3-fill)" stroke="var(--d3)"/>
+            <rect x="405" y="102" width="280" height="92" rx="8" fill="var(--d4-fill)" stroke="var(--d4)"/>
+            <path d="M175,194 L175,214 L360,214 L360,232" fill="none" stroke="var(--d3)" marker-end="url(#arrB)"/>
+            <path d="M545,194 L545,214 L360,214 L360,232" fill="none" stroke="var(--d4)" marker-end="url(#arrB)"/>
+            <rect x="228" y="236" width="264" height="42" rx="8" fill="var(--warn-soft)" stroke="var(--d3)" stroke-dasharray="6 5"/>
+          </g>
+          <g font-size="16" fill="var(--fg)" text-anchor="middle" dominant-baseline="middle" font-weight="600">
+            <text x="360" y="37">「做一个 Flappy Bird」</text>
+          </g>
+          <g font-size="15" text-anchor="middle" dominant-baseline="middle" font-weight="600">
+            <text x="175" y="126" fill="var(--d3)">Agent 1 · 做背景</text>
+            <text x="545" y="126" fill="var(--d4)">Agent 2 · 做小鸟</text>
+          </g>
+          <g font-size="13" fill="var(--fg-soft)" text-anchor="middle" dominant-baseline="middle">
+            <text x="175" y="152">任务书没说画风</text>
+            <text x="175" y="176">自行补全：超级马里奥风</text>
+            <text x="545" y="152">任务书没说画风</text>
+            <text x="545" y="176">自行补全：另一种风格</text>
+          </g>
+          <g font-size="14.5" fill="var(--d3)" text-anchor="middle" dominant-baseline="middle" font-weight="600">
+            <text x="360" y="257">合并 → 风格互斥，整段返工</text>
+          </g>
+        </svg>
+        <figcaption><b>图 2 · </b>两个 agent 都没做错，它们只是各自补全了不同的假设。</figcaption>
+      </figure>
+      <div class="callout warn">
+        <span class="lbl">这个比方在哪里会失效</span>
+        <p>真人接到含糊的任务书会<b>回来问你</b>：“背景要什么画风？”——agent 基本不会。它会自信地补一个假设然后一路做下去，而且做得看起来很合理。所以人协作里那层靠常识兜住的<b>隐含共识</b>，在 agent 协作里必须<b>显式写进任务书</b>，否则它就是一个必然爆炸的雷。</p>
+      </div>
+    </section>
+
+    <section id="s4">
+      <h2><span class="num">04</span>它到底怎么运作</h2>
+      <p class="sec-goal">目标：从直觉过渡到准确表述，逐层拆开。</p>
+      <p>“多 Agent 编排”这个词底下其实压着三个<b>互相独立</b>的问题。大量讨论之所以变成鸡同鸭讲，是因为把它们混在一起谈了。分开看就清楚了：</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>维度</th><th>回答的问题</th><th>选项</th></tr></thead>
+          <tbody>
+            <tr><td><b>拓扑</b></td><td>谁指挥谁？</td><td>单 agent / 顺序流水线 / 编排者–工作者 / 层级 / 对等网络</td></tr>
+            <tr><td><b>通信</b></td><td>信息怎么流？</td><td>共享全量上下文 / 交接 handoff / 只回传结论 / 共享文件系统</td></tr>
+            <tr><td><b>协议</b></td><td>跨进程、跨厂商时说什么话？</td><td>MCP（对工具）/ A2A（对 agent）</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>维度一：拓扑</h3>
+      <p>常见的五种，按并行度从低到高排。<b>它们不是并列的备选项，而是一条斜坡</b>——每往上一格，你多买到一点并行度，同时多付一点一致性风险。</p>
+      <figure>
+        <svg viewBox="0 0 720 400" role="img" aria-label="五种编排拓扑沿一条对角线排列，横轴是并行度，纵轴是一致性风险，从单 agent 到对等网络风险递增">
+          <g stroke-width="1.5">
+            <line x1="108" y1="344" x2="700" y2="344" stroke="var(--line)"/>
+            <line x1="108" y1="344" x2="108" y2="52"  stroke="var(--line)"/>
+            <line x1="140" y1="322" x2="600" y2="76" stroke="var(--d5)" stroke-dasharray="6 6"/>
+          </g>
+          <g stroke-width="1.5">
+            <circle cx="150" cy="315" r="9" fill="var(--d2-fill)" stroke="var(--d2)"/>
+            <circle cx="255" cy="258" r="9" fill="var(--d2-fill)" stroke="var(--d2)"/>
+            <circle cx="360" cy="201" r="9" fill="var(--d1-fill)" stroke="var(--d1)"/>
+            <circle cx="465" cy="144" r="9" fill="var(--d3-fill)" stroke="var(--d3)"/>
+            <circle cx="570" cy="87"  r="9" fill="var(--d3-fill)" stroke="var(--d3)"/>
+          </g>
+          <g font-size="14" fill="var(--fg)" font-weight="600">
+            <text x="168" y="311">单 agent</text>
+            <text x="273" y="254">顺序流水线</text>
+            <text x="378" y="197">编排者–工作者</text>
+            <text x="483" y="140">层级编排</text>
+            <text x="588" y="83">对等网络</text>
+          </g>
+          <g font-size="12.5" fill="var(--fg-dim)">
+            <text x="168" y="330">默认基线</text>
+            <text x="273" y="273">阶段严格依赖</text>
+            <text x="378" y="216">生产里最常用</text>
+            <text x="483" y="159">编排者再分派</text>
+            <text x="588" y="102">少见 · 难调试</text>
+          </g>
+          <g font-size="13" fill="var(--fg-dim)">
+            <text x="116" y="44">一致性风险 ↑</text>
+            <text x="612" y="366">并行度 →</text>
+          </g>
+          <g font-size="13" font-weight="600">
+            <text x="128" y="300" fill="var(--d2)">先证明这里不够用</text>
+            <text x="404" y="70"  fill="var(--d3)">再往这边走</text>
+          </g>
+          <g font-size="13" fill="var(--fg-dim)" text-anchor="middle">
+            <text x="404" y="390">没有“更先进的拓扑”，只有“和任务匹配的拓扑”</text>
+          </g>
+        </svg>
+        <figcaption><b>图 3 · </b>往右上每走一步，都是在拿一致性换并行度——先证明你真的需要并行。</figcaption>
+      </figure>
+      <ul>
+        <li><b>顺序流水线</b>：A 做完交给 B。适合阶段边界清楚、后一步真的依赖前一步的活（抽取 → 校验 → 汇总）。没有并行收益，但上下文可以逐段丢弃。</li>
+        <li><b>编排者–工作者（supervisor）</b>：一个主 agent 拆任务、派活、收结果。<b>生产里绝大多数多 Agent 系统都是这个</b>。好处是有单一问责点；坏处是编排者本身成了单点——它分错了类，活就派错了人。</li>
+        <li><b>层级编排</b>：工作者自己又是编排者。规模上去了，但错误会逐层放大。</li>
+        <li><b>对等网络 / swarm</b>：agent 之间自由通信。通信路径随数量平方增长，几乎无法调试，生产中少见。</li>
+      </ul>
+
+      <h3>维度二：通信</h3>
+      <p>这是真正决定成败的一层。四种做法，代价各不相同：</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>方式</th><th>怎么做</th><th>代价</th></tr></thead>
+          <tbody>
+            <tr><td><b>共享全量上下文</b></td><td>所有人看同一份完整历史（含全部工具调用轨迹）</td><td>一致性最好；token 最贵，最容易溢出</td></tr>
+            <tr><td><b>交接 handoff</b></td><td>控制权转移，接手方拿到完整对话</td><td>同一时刻只有一个 agent 在跑，没有并行收益</td></tr>
+            <tr><td><b>只回传结论</b></td><td>子 agent 把结果摘要交回编排者</td><td>最便宜；但是典型的“传话游戏”，细节层层丢失</td></tr>
+            <tr><td><b>共享文件系统</b></td><td>子 agent 直接把产出写到文件，编排者只读指针</td><td>绕开了转述失真，也省 token；需要额外的存储与清理约定</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Anthropic 在 Research 系统里明确采用了最后一种：<b>让子 agent 直接输出到文件系统，而不是所有内容都经编排者转述一遍</b>，就是为了减少“传话游戏”式的信息损耗和 token 开销。</p>
+      <div class="callout key">
+        <span class="lbl">Cognition 的两条原则（值得原文记住）</span>
+        <p><b>1. Share context, and share full agent traces, not just individual messages.</b><br>
+        共享上下文，而且要共享<b>完整的行动轨迹</b>，不是只共享最后那几条消息。</p>
+        <p><b>2. Actions carry implicit decisions, and conflicting decisions carry bad results.</b><br>
+        每一个动作里都藏着隐含的决策；隐含决策一冲突，结果就坏掉。Flappy Bird 那个例子就是第二条的注脚。</p>
+      </div>
+
+      <h3>维度三：协议</h3>
+      <p>当 agent 跨进程、跨团队、跨厂商时，需要标准而不只是函数调用。目前是两个协议分工，<b>互补而不是竞争</b>：</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th></th><th>MCP</th><th>A2A</th></tr></thead>
+          <tbody>
+            <tr><td><b>连接谁</b></td><td>agent ↔ 工具 / 数据源</td><td>agent ↔ agent</td></tr>
+            <tr><td><b>来历</b></td><td>Anthropic，2024 年 11 月</td><td>Google，2025 年 4 月；2025-06-23 捐给 Linux 基金会</td></tr>
+            <tr><td><b>常见比喻</b></td><td>给单个 agent 的“USB-C 接口”</td><td>专家团队之间的“协作网络”</td></tr>
+            <tr><td><b>现状</b></td><td>事实标准，生态最广</td><td>2026-04-09 发布 v1.0，150+ 组织、22000+ GitHub star、5 种语言 SDK</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>典型组合是：你的助理 agent 用 <b>A2A</b> 找到并调用别人的专业 agent，每个专业 agent 再各自用 <b>MCP</b> 连自己的工具。</p>
+    </section>
+
+    <section id="s5">
+      <h2><span class="num">05</span>走一个具体例子</h2>
+      <p class="sec-goal">目标：把抽象规则套到两个真实系统上看一遍。</p>
+      <p>2025 到 2026 年间有两篇影响很大的工程文章，结论<b>正好相反</b>。把它们并排放，比任何抽象论述都说明问题。</p>
+      <figure>
+        <svg viewBox="0 0 720 316" role="img" aria-label="左侧 Anthropic 研究系统多 agent 取得成功，右侧 Cognition 编码 agent 多 agent 失败，差别在于子结果是否可加">
+          <g stroke-width="1.5">
+            <rect x="22"  y="56" width="322" height="212" rx="10" fill="var(--d2-fill)" stroke="var(--d2)"/>
+            <rect x="376" y="56" width="322" height="212" rx="10" fill="var(--d3-fill)" stroke="var(--d3)"/>
+          </g>
+          <g font-size="16" text-anchor="middle" dominant-baseline="middle" font-weight="600">
+            <text x="183" y="36" fill="var(--d2)">多 agent 赢</text>
+            <text x="537" y="36" fill="var(--d3)">多 agent 输</text>
+            <text x="183" y="82" fill="var(--fg)">Anthropic · 研究系统</text>
+            <text x="537" y="82" fill="var(--fg)">Cognition · 编码 agent</text>
+          </g>
+          <g font-size="13.5" fill="var(--fg-soft)">
+            <text x="46" y="120">任务：广度检索，读大量来源</text>
+            <text x="46" y="150">子结果：可加，并起来就是答案</text>
+            <text x="46" y="180">写操作：几乎没有</text>
+            <text x="400" y="120">任务：写一个能跑的程序</text>
+            <text x="400" y="150">子结果：必须互相咬合</text>
+            <text x="400" y="180">写操作：全是写，且互相牵连</text>
+          </g>
+          <g stroke-width="1.5">
+            <line x1="46" y1="200" x2="320" y2="200" stroke="var(--d2)" stroke-dasharray="4 5"/>
+            <line x1="400" y1="200" x2="674" y2="200" stroke="var(--d3)" stroke-dasharray="4 5"/>
+          </g>
+          <g font-size="14" font-weight="600">
+            <text x="46" y="226" fill="var(--d2)">结果：比单 agent 提升 90.2%</text>
+            <text x="400" y="226" fill="var(--d3)">结果：风格互斥，整段返工</text>
+          </g>
+          <g font-size="13" fill="var(--fg-dim)">
+            <text x="46" y="252">代价：token 约为普通对话的 15 倍</text>
+            <text x="400" y="252">结论：退回单线程 + 上下文压缩</text>
+          </g>
+          <g font-size="14.5" fill="var(--fg)" text-anchor="middle" font-weight="600">
+            <text x="360" y="298">题眼：子结果是「可加」还是「必须咬合」</text>
+          </g>
+        </svg>
+        <figcaption><b>图 4 · </b>同一个架构问题，两个相反的正确答案——差别不在技术水平，在任务性质。</figcaption>
+      </figure>
+
+      <div class="card">
+        <p><b>案例 A · Anthropic 的 Research 系统：多 Agent 成立</b></p>
+        <ul>
+          <li><b>结构</b>：主 agent 分析查询 → 制定策略 → 并行派出多个子 agent 各查一个方向。</li>
+          <li><b>效果</b>：相比单 agent 的 Claude Opus 4，性能提升 <b>90.2%</b>。</li>
+          <li><b>代价</b>：agent 相比普通对话约 <b>4 倍</b> token，多 agent 系统约 <b>15 倍</b>。而且 token 用量本身就解释了 BrowseComp 评测上 <b>80%</b> 的性能差异——很大一部分“聪明”其实是钱买来的。</li>
+          <li><b>分派粒度</b>：简单查询 1 个子 agent；对比类 2–4 个；复杂研究 10 个以上。</li>
+          <li><b>任务书必须写清四件事</b>：目标、输出格式、该用什么工具和来源、任务边界。早期他们只写“研究半导体短缺”这种含糊指令，结果几个子 agent 大量重复劳动。</li>
+          <li><b>踩过的坑</b>：主 agent 同步等待所有子 agent 完成，中途无法调整方向，一个慢的就拖住全局；上下文接近 20 万 token 上限时要把计划存进记忆才不丢。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <p><b>案例 B · Cognition 的编码 agent：多 Agent 不成立</b></p>
+        <ul>
+          <li><b>论点</b>：多 Agent 架构在当时仍然太脆弱，根因是<b>决策过于分散、agent 间上下文共享不充分</b>。</li>
+          <li><b>例子</b>：Flappy Bird 拆成两个子任务，一个做出马里奥风格的背景，另一个做出画风不搭的鸟，合并即报废（图 2）。</li>
+          <li><b>替代方案</b>：优先单线程线性 agent，保持连续上下文；上下文要溢出了，就引入一个<b>压缩模型</b>，把对话与行动历史压成关键细节和已做决策，再继续跑。</li>
+        </ul>
+      </div>
+
+      <div class="callout key">
+        <span class="lbl">为什么两边结论相反</span>
+        <p>调研任务是<b>读多写少</b>，子结果<b>可加</b>——三份资料并起来就是一份更全的资料，谁也不碍着谁。编码任务是<b>全是写</b>，子结果<b>必须互相咬合</b>——背景和小鸟得是同一个游戏。</p>
+        <p>所以判据不是“任务大不大”，而是：<b>把它切开以后，两半还能不能各自独立地正确？</b></p>
+      </div>
+    </section>
+
+    <section id="s6">
+      <h2><span class="num">06</span>边界与常见误解</h2>
+      <p class="sec-goal">目标：划出适用范围，拆掉容易踩的坑。</p>
+      <div class="callout warn">
+        <span class="lbl">误解 1 · 最常见</span>
+        <p><b>误解：</b>“agent 越多，系统越强。”<br>
+        <b>实际：</b>每加一个 agent，都是在加一处失败面。伯克利那篇《Why Do Multi-Agent LLM Systems Fail?》系统分析了 7 个主流框架、1600 多条标注轨迹，归纳出 <b>14 种失败模式</b>，集中在三类：<b>系统设计与规格问题、agent 间错位、任务验证不足</b>。另外，编排者会累积每个工作者回传的上下文，工作者一多就自己先溢出了。</p>
+      </div>
+      <div class="callout warn">
+        <span class="lbl">误解 2</span>
+        <p><b>误解：</b>“多 agent 一定更快。”<br>
+        <b>实际：</b>编排者通常<b>同步等待</b>最慢的那个子 agent，木桶效应照样成立；token 15 倍意味着成本和首字延迟都可能更差。只有子任务<b>真正独立</b>时，并行收益才存在——否则你只是把串行换成了“串行 + 协调开销”。</p>
+      </div>
+      <div class="callout warn">
+        <span class="lbl">误解 3 · 最需要记住的</span>
+        <p><b>误解：</b>“拆 agent 就是拆 prompt，把一个长指令拆成几个短的。”<br>
+        <b>实际：</b>你拆的是<b>上下文边界</b>。每切一刀，就制造一处“对方不知道我假设了什么”的裂缝。这正是 Cognition 第二条原则说的：动作里携带隐含决策，隐含决策一冲突，结果就坏。拆 prompt 是免费的，拆上下文不是。</p>
+      </div>
+      <div class="callout warn">
+        <span class="lbl">误解 4</span>
+        <p><b>误解：</b>“MCP 是多 agent 之间的通信协议。”<br>
+        <b>实际：</b>MCP 管的是 <b>agent 和工具</b>之间，A2A 管的才是 <b>agent 和 agent</b> 之间。两者互补：A2A 组队，MCP 干活。</p>
+      </div>
+      <div class="callout warn">
+        <span class="lbl">误解 5</span>
+        <p><b>误解：</b>“多 agent 效果差是因为模型还不够聪明，等下一代就好了。”<br>
+        <b>实际：</b>MAST 那篇论文的核心结论恰恰相反——收益主要来自<b>改进系统设计</b>，而不是单纯换更好的模型或调提示词。失败模式里很大一块是规格没写清、交接时丢信息、没人验证结果，这些换模型不会自动消失。</p>
+      </div>
+      <p>什么时候值得上多 Agent：</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>场景</th><th>值得吗</th><th>原因</th></tr></thead>
+          <tbody>
+            <tr><td>广度优先检索、竞品调研、尽调</td><td>✅</td><td>读多写少，子结果可加，是最经典的适用场景</td></tr>
+            <tr><td>资料量确定超出单个上下文窗口</td><td>✅</td><td>这是多 Agent 最硬的理由，不是速度</td></tr>
+            <tr><td>写一个模块之间强耦合的程序</td><td>❌</td><td>子结果必须互相咬合，切开就会打架</td></tr>
+            <tr><td>只是想让它“看起来更专业分工”</td><td>❌</td><td>加的是成本和失败面，不是能力</td></tr>
+            <tr><td>子任务边界说不清楚</td><td>⚠️</td><td>说不清边界就写不出任务书，子 agent 必然重复或冲突</td></tr>
+            <tr><td>需要跨团队 / 跨厂商调用别人的 agent</td><td>✅</td><td>此时多 Agent 是组织边界的产物，用 A2A 对接</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="s7">
+      <h2><span class="num">07</span>和哪些概念挨着</h2>
+      <p class="sec-goal">目标：接进已有知识网络，避免孤立记忆。</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>概念</th><th>关系</th><th>关键区别</th></tr></thead>
+          <tbody>
+            <tr><td><b>单 agent + 上下文压缩</b></td><td>最强的默认基线</td><td>永远是你要先打败的对照组，不是退而求其次的方案</td></tr>
+            <tr><td><b><a href="../harness-engineering/index.html">Harness 工程</a></b></td><td>上位实践</td><td>多 Agent 编排是 harness 的一部分；任务书、交接格式、验证器都是 harness 元件</td></tr>
+            <tr><td><b>MapReduce</b></td><td>拓扑同构</td><td>map 出去的是<b>确定性函数</b>；子 agent 是非确定性的，同样输入可能给出不同结果，reduce 阶段无法假设一致</td></tr>
+            <tr><td><b>微服务</b></td><td>架构隐喻相似</td><td>微服务的接口是严格类型、能被编译器检查；agent 的接口是自然语言，含糊之处只能靠运行时爆炸来发现</td></tr>
+            <tr><td><b>分布式共识</b></td><td>表面像</td><td>分布式系统有明确的一致性协议；多 Agent 之间<b>没有</b>，冲突基本靠某个 LLM“看着办”</td></tr>
+            <tr><td><b>集成 / 自洽性采样</b><br><span style="color:var(--fg-dim);font-size:13.5px">ensemble · self-consistency</span></td><td>常被误当成多 Agent</td><td>多次采样再投票，没有分工也没有通信，不涉及编排问题</td></tr>
+            <tr><td><b>LangGraph / OpenAI Agents SDK</b></td><td>落地工具</td><td>前者把编排建模成带条件边的状态图、控制力强、样板代码多；后者用 handoff 原语交接控制权，简单但编排粒度粗</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="s8">
+      <h2><span class="num">08</span>回顾与自测</h2>
+      <p class="sec-goal">目标：主动回忆一次，记忆才留得住。</p>
+      <div class="callout ok">
+        <span class="lbl">一页速查</span>
+        <ul style="margin:0">
+          <li>多 Agent 的第一动机是<b>上下文预算</b>，不是速度。</li>
+          <li>核心交易：<b>拿一致性换并行度</b>。判据是子结果“可加”还是“必须咬合”。</li>
+          <li>三个独立维度：<b>拓扑</b>（谁指挥谁）、<b>通信</b>（信息怎么流）、<b>协议</b>（MCP 对工具 / A2A 对 agent）。</li>
+          <li>默认拓扑用<b>编排者–工作者</b>；默认答案是<b>先别用多 Agent</b>。</li>
+          <li>子 agent 的任务书必须写清：目标、输出格式、可用工具与来源、任务边界。</li>
+          <li>能让子 agent <b>直接写文件</b>，就别让编排者转述一遍。</li>
+          <li>成本感：多 Agent 约为普通对话的 15 倍 token。</li>
+          <li>失败多来自<b>系统设计</b>，不是模型不够聪明。</li>
+        </ul>
+      </div>
+      <details class="quiz">
+        <summary>为什么广度检索适合多 Agent，而写代码通常不适合？</summary>
+        <div class="ans">
+          <p>因为子结果的<b>合并语义</b>不一样。检索是读多写少，三份资料并起来就是一份更全的资料，子任务之间没有相互约束，谁做错了也不会污染别人。写代码全是写操作，模块之间必须风格一致、接口对齐、假设相同——切开之后每个 agent 都会独立补全自己那套隐含决策，合并时必然冲突（Flappy Bird 的背景和小鸟）。判据不是任务大小，而是：切开以后两半还能不能各自独立地正确。</p>
+        </div>
+      </details>
+      <details class="quiz">
+        <summary>为什么说“拆 agent 不等于拆 prompt”？后果具体是什么？</summary>
+        <div class="ans">
+          <p>拆 prompt 只是把一段长指令分成几段，信息还在同一个上下文里。拆 agent 拆的是<b>上下文边界</b>：分出去之后，对方看不到你的历史、你的工具调用轨迹、你为什么这么选。后果是每个 agent 都会在没写明的地方<b>自行补全假设</b>，而这些假设互相冲突时不会报错，只会安静地产生互斥的产物，直到合并那一刻才暴露。这就是 Cognition 第一条原则要共享<b>完整轨迹</b>而不只是消息的原因——决策藏在动作里，不在结论里。</p>
+        </div>
+      </details>
+      <details class="quiz">
+        <summary>什么时候编排者–工作者结构会从优势退化成瓶颈？</summary>
+        <div class="ans">
+          <p>至少三种情况。一是<b>任务分类出错</b>：编排者是单一决策点，它把活派给了错的工作者，整条链就全废，而且规模越大误判越容易累积。二是<b>上下文溢出</b>：每个工作者回传的结果都堆进编排者的上下文，工作者数量一多，编排者自己先撑爆——这也是让子 agent 直接写文件、编排者只拿指针的原因。三是<b>同步等待</b>：编排者要等所有工作者返回才能继续，最慢的那个决定整体延迟，而且中途没法根据先返回的结果改变方向。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="s9">
+      <h2><span class="num">09</span>想再深入</h2>
+      <p class="sec-goal">目标：给出下一步的确定路径。</p>
+      <ul>
+        <li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic, <i>How we built our multi-agent research system</i></a> — 正方最扎实的一手材料：编排者–工作者的具体做法、任务书要写什么、90.2% 与 15 倍 token 的来源。</li>
+        <li><a href="https://cognition.com/blog/dont-build-multi-agents">Cognition, <i>Don't Build Multi-Agents</i></a> — 反方，两条原则值得背下来。和上一篇对着读，收获最大。</li>
+        <li><a href="https://arxiv.org/abs/2503.13657">Cemri 等, <i>Why Do Multi-Agent LLM Systems Fail?</i>（arXiv:2503.13657）</a> — MAST 失败分类法，7 个框架、1600+ 条标注轨迹、14 种失败模式。想系统排查问题就读它。</li>
+        <li><a href="https://a2a-protocol.org/latest/">A2A Protocol 官方站</a>（Linux 基金会治理，技术指导委员会含 AWS、Cisco、Google、IBM Research、Microsoft、Salesforce、SAP、ServiceNow）与 <a href="https://modelcontextprotocol.io/">Model Context Protocol 官方站</a> — 两个协议的规范入口。</li>
+        <li><a href="https://www.langchain.com/resources/ai-agent-frameworks">LangChain, <i>The best AI agent frameworks</i></a> — 编排框架横向对比，选型时用。</li>
+      </ul>
+      <p style="color:var(--fg-dim);font-size:14.5px">注：这是一个仍在快速演化、且存在真实分歧的领域，本页刻意保留了正反两方而没有强行调和。协议与框架部分的状态截至 2026-08-02 联网检索所得；A2A 的 v1.0、150+ 组织、22000+ star 等数据来自 Linux 基金会 2026-04-09 的一周年公告。</p>
+    </section>
+
+  </main>
+
+  <aside class="toc" aria-label="目录">
+    <div class="toc-title">目录</div>
+    <ol>
+      <li><a href="#s1">一句话讲清</a></li>
+      <li><a href="#s2">为什么会有它</a></li>
+      <li><a href="#s3">先建立直觉</a></li>
+      <li><a href="#s4">它到底怎么运作</a></li>
+      <li><a href="#s5">走一个具体例子</a></li>
+      <li><a href="#s6">边界与常见误解</a></li>
+      <li><a href="#s7">和哪些概念挨着</a></li>
+      <li><a href="#s8">回顾与自测</a></li>
+      <li><a href="#s9">想再深入</a></li>
+    </ol>
+  </aside>
+
+  <footer>
+    <span>原始提问见同目录 <a href="./input.md">input.md</a>，纯文本版见 <a href="./output.md">output.md</a></span>
+    <span><a href="../index.html">← 领域索引</a> · <a href="../../index.html">总索引</a></span>
+  </footer>
+</div>
+
+<button class="theme-btn" id="themeBtn" title="切换主题" aria-label="切换深浅色主题">◐</button>
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById('themeBtn');
+  var saved=null; try{saved=localStorage.getItem('kg-theme')}catch(e){}
+  if(saved){root.setAttribute('data-theme',saved)}
+  btn.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme');
+    if(cur!=='dark'&&cur!=='light'){
+      cur=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+    }
+    var next=cur==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('kg-theme',next)}catch(e){}
+  });
+  var links=[].slice.call(document.querySelectorAll('aside.toc a'));
+  var map={}; links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){
+          links.forEach(function(a){a.classList.remove('active')});
+          if(map[e.target.id]) map[e.target.id].classList.add('active');
+        }
+      });
+    },{rootMargin:'-10% 0px -75% 0px'});
+    document.querySelectorAll('main section').forEach(function(s){io.observe(s)});
+  }
+})();
+</script>
+</body>
+</html>

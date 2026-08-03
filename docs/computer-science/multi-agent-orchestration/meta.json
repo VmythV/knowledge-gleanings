@@ -1,0 +1,17 @@
+{
+  "title": "多 Agent 协作与编排",
+  "oneliner": "本质是拿上下文一致性换并行度，只在子结果“可加”时才划算。",
+  "tags": ["AI 智能体", "系统设计"],
+  "created": "2026-08-02",
+  "updated": "2026-08-02",
+  "mode": "search",
+  "sources": [
+    "https://www.anthropic.com/engineering/multi-agent-research-system",
+    "https://cognition.com/blog/dont-build-multi-agents",
+    "https://arxiv.org/abs/2503.13657",
+    "https://a2a-protocol.org/latest/",
+    "https://modelcontextprotocol.io/",
+    "https://www.linuxfoundation.org/press/a2a-protocol-surpasses-150-organizations-lands-in-major-cloud-platforms-and-sees-enterprise-production-use-in-first-year",
+    "https://www.langchain.com/resources/ai-agent-frameworks"
+  ]
+}

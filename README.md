@@ -1,0 +1,110 @@
+# 知识拾遗 · knowledge-gleanings
+
+把每一次"这个到底是什么"的提问，沉淀成一张能离线翻看的讲解卡片。
+
+**在线阅读 → <https://vmythv.github.io/knowledge-gleanings/>**
+
+一次提问 → 一个目录 → 一份 HTML 讲解页。页面用 SVG 图解、由浅入深地讲，开头永远有一句话概括，结尾永远有自测。每张卡片都是自包含的单文件 HTML：无 CDN、无外链字体、无外部图片，断网双击也能看。
+
+## 怎么用
+
+在本项目里对 Claude Code 说：
+
+```
+/knowledge-card 什么是 CAP 定理
+/knowledge-card 为什么 TCP 要三次握手
+/knowledge-card gRPC 和 REST 该怎么选
+```
+
+或者直接说"讲讲 X""解释一下 X，加到知识库"。产出落在 `docs/<领域>/<条目>/`，索引自动更新。
+
+看某一条：
+
+```bash
+open docs/computer-science/cap-theorem/index.html
+```
+
+## 目录怎么组织
+
+```
+docs/<领域>/<条目-slug>/
+├── index.html   讲解页（自包含，双击即可离线阅读）
+├── input.md     原始提问与产出设定
+├── output.md    正文的纯文本版，方便 grep 和 diff
+└── meta.json    索引数据源
+```
+
+索引分三层，一层比一层细：**总索引（领域总表）→ 领域索引（该领域全量列表）→ 条目页正文**。每层都有 markdown 和 HTML 两个版本——前者给 github.com 上浏览，后者给 Pages 站点。
+
+索引由脚本从 `meta.json` 推导，不手工维护：
+
+```bash
+python3 .claude/skills/knowledge-card/scripts/check_entry.py      # 条目结构检查
+python3 .claude/skills/knowledge-card/scripts/reindex.py          # 重建四份索引
+python3 .claude/skills/knowledge-card/scripts/reindex.py --check  # 只校验
+```
+
+`check_entry.py` 查的是能被程序判断的事：模板占位符残留、HTML 标签配对、有没有引外部资源、SVG 是否只用 CSS 变量配色、侧栏目录与小节是否对齐、表格有没有放进滚动容器、站内相对链接是否死链、`meta.json` 字段是否齐全。两个脚本都挂在 GitHub Actions 上，push 时自动跑一遍。
+
+## 站点
+
+GitHub Pages 的源目录是 `docs/`，所以站点地址不带 `/docs/` 这一层：
+
+```
+https://vmythv.github.io/knowledge-gleanings/computer-science/cap-theorem/
+```
+
+`docs/.nojekyll` 关掉了 Jekyll。这一步是必需的：Jekyll 会把 `.md` 转成 `.html`，而卡片页脚里 `./input.md`、`./output.md` 这些链接写在 HTML 文件里、不会被 Jekyll 重写，线上就会集体 404。关掉之后 `README.md` 不再被渲染成网页，所以站点首页由 `reindex.py` 生成为真正的 `docs/index.html`。
+
+## 索引
+
+<!-- INDEX:START -->
+
+<!-- 本区块由 reindex.py 自动生成，请勿手工编辑 -->
+
+共 **3** 条，分布在 **1** 个领域。
+
+| 领域 | 条数 | 最近更新 |
+| --- | --- | --- |
+| [计算机科学](docs/computer-science/README.md) | 3 | 2026-08-02 |
+
+### 计算机科学
+
+_算法、分布式系统、网络、编程语言与工程实践中的概念与原理。_
+
+- **[多 Agent 协作与编排](docs/computer-science/multi-agent-orchestration/index.html)** `AI 智能体` `系统设计` — 本质是拿上下文一致性换并行度，只在子结果“可加”时才划算。
+- **[Harness 工程](docs/computer-science/harness-engineering/index.html)** `AI 智能体` `工程实践` — 与其等模型变聪明，不如改造它周围的环境，让同一个错误犯不出来。
+- **[CAP 定理](docs/computer-science/cap-theorem/index.html)** `分布式` `一致性` — 网络一旦分区，系统只能在“继续可用”和“保证一致”之间选一个。
+
+<!-- INDEX:END -->
+
+## 卡片长什么样
+
+每张卡片按同一套教学结构组织，可按提问类型裁剪，但一句话概括、SVG 图解、边界与误解、自测四项恒在：
+
+| 节 | 负责什么 |
+| --- | --- |
+| 01 一句话讲清 | 先给钩子：是什么 / 解决什么 / 代价是什么 |
+| 02 为什么会有它 | 先讲没有它时的麻烦，概念才有落点 |
+| 03 先建立直觉 | 用日常类比锚定，并标出类比的失效边界 |
+| 04 它到底怎么运作 | 上准确定义，拆成步骤，配机制图 |
+| 05 走一个具体例子 | 抽象规则落到真实数字上跑一遍 |
+| 06 边界与常见误解 | 点名误解并反驳，划出适用范围 |
+| 07 和哪些概念挨着 | 接进已有知识网络，辨析易混淆项 |
+| 08 回顾与自测 | 主动回忆，折叠答案 |
+| 09 想再深入 | 带理由的延伸阅读 |
+
+结构背后的依据见 [`methodology.md`](.claude/skills/knowledge-card/references/methodology.md)。
+
+## 这个技能本身
+
+```
+.claude/skills/knowledge-card/
+├── SKILL.md                      产出流程与自查清单
+├── references/methodology.md     九节的教学职责、深度裁剪、语言规范
+├── references/svg-guide.md       SVG 配色/尺寸/无障碍规则与可抄骨架
+├── assets/template.html          页面模板（明暗主题、响应式、零外部依赖）
+├── scripts/check_entry.py        条目结构检查
+└── scripts/reindex.py            索引重建（四份索引一起出）
+.github/workflows/check.yml       push 时自动跑上面两个脚本
+```

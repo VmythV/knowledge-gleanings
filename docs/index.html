@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知识拾遗</title>
+<meta name="description" content="一句话概括 + SVG 图解 + 由浅入深的讲解卡片合集。">
+<style>
+:root{
+  --bg:#fbfaf8; --bg-soft:#ffffff; --bg-sunk:#f2f0ec;
+  --fg:#1c1b19; --fg-soft:#57534e; --fg-dim:#8b857e;
+  --line:#e3e0da; --line-soft:#eeece7;
+  --accent:#2f5fd0; --accent-soft:#e8eefc;
+  --shadow:0 1px 2px rgba(20,18,15,.05), 0 8px 24px rgba(20,18,15,.05);
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14151a; --bg-soft:#1b1d23; --bg-sunk:#101115;
+    --fg:#e9e7e3; --fg-soft:#b3b0aa; --fg-dim:#807d77;
+    --line:#2c2f37; --line-soft:#23262c;
+    --accent:#88aaff; --accent-soft:#1d2436;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.30);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14151a; --bg-soft:#1b1d23; --bg-sunk:#101115;
+  --fg:#e9e7e3; --fg-soft:#b3b0aa; --fg-dim:#807d77;
+  --line:#2c2f37; --line-soft:#23262c;
+  --accent:#88aaff; --accent-soft:#1d2436;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.30);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  font-size:17px;line-height:1.8;text-rendering:optimizeLegibility}
+.wrap{max-width:780px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--accent);text-underline-offset:3px}
+header.top{padding:64px 0 26px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.25;margin:0 0 14px;letter-spacing:-.015em}
+.sub{font-size:18px;color:var(--fg-soft);margin:0;max-width:60ch}
+.crumb{font-size:14px;color:var(--fg-dim);margin-bottom:16px}
+.crumb a{color:var(--fg-dim);text-decoration:none}
+.crumb a:hover{color:var(--fg)}
+.stat{margin:26px 0 0;font-size:14.5px;color:var(--fg-dim)}
+h2{font-size:22px;margin:52px 0 4px;letter-spacing:-.005em}
+h2 .cnt{font-size:13px;color:var(--fg-dim);font-weight:400;margin-left:8px}
+.dsc{margin:0 0 18px;color:var(--fg-dim);font-size:14.5px}
+ul.cards{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+ul.cards li{background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);transition:border-color .15s}
+ul.cards li:hover{border-color:var(--accent)}
+ul.cards a.hit{display:block;padding:18px 20px;text-decoration:none;color:inherit}
+.ttl{font-size:18px;font-weight:600;margin:0 0 6px;color:var(--fg)}
+.one{margin:0;color:var(--fg-soft);font-size:15.5px;line-height:1.7}
+.metaline{margin:10px 0 0;font-size:12.5px;color:var(--fg-dim);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.tag{background:var(--bg-sunk);border:1px solid var(--line-soft);border-radius:999px;padding:1px 9px}
+.more{margin:12px 0 0;font-size:14.5px}
+footer{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);
+  font-size:14px;color:var(--fg-dim);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+footer a{color:var(--fg-soft)}
+.theme-btn{position:fixed;right:16px;bottom:16px;z-index:9;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--bg-soft);color:var(--fg-soft);cursor:pointer;
+  box-shadow:var(--shadow);font-size:16px;line-height:1}
+.theme-btn:hover{color:var(--fg)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>知识拾遗</h1>
+    <p class="sub">把每一次“这个到底是什么”的提问，沉淀成一张能离线翻看的讲解卡片。开头永远有一句话概括，中间有 SVG 图解，结尾有自测。</p>
+    <p class="stat">共 3 条，分布在 1 个领域。</p>
+  </header>
+  <h2>计算机科学<span class="cnt">3 条</span></h2>
+  <p class="dsc">算法、分布式系统、网络、编程语言与工程实践中的概念与原理。</p>
+  <ul class="cards">
+    <li><a class="hit" href="computer-science/multi-agent-orchestration/">
+      <p class="ttl">多 Agent 协作与编排</p>
+      <p class="one">本质是拿上下文一致性换并行度，只在子结果“可加”时才划算。</p>
+      <p class="metaline"><span class="tag">AI 智能体</span><span class="tag">系统设计</span><span>2026-08-02</span></p>
+    </a></li>
+    <li><a class="hit" href="computer-science/harness-engineering/">
+      <p class="ttl">Harness 工程</p>
+      <p class="one">与其等模型变聪明，不如改造它周围的环境，让同一个错误犯不出来。</p>
+      <p class="metaline"><span class="tag">AI 智能体</span><span class="tag">工程实践</span><span>2026-08-02</span></p>
+    </a></li>
+    <li><a class="hit" href="computer-science/cap-theorem/">
+      <p class="ttl">CAP 定理</p>
+      <p class="one">网络一旦分区，系统只能在“继续可用”和“保证一致”之间选一个。</p>
+      <p class="metaline"><span class="tag">分布式</span><span class="tag">一致性</span><span>2026-08-02</span></p>
+    </a></li>
+  </ul>
+  <footer><span>索引由 reindex.py 从各条目的 meta.json 推导生成</span><span><a href="https://github.com/VmythV/knowledge-gleanings">GitHub 仓库</a></span></footer>
+</div>
+<button class="theme-btn" id="themeBtn" title="切换主题" aria-label="切换深浅色主题">◐</button>
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById('themeBtn');
+  var saved=null; try{saved=localStorage.getItem('kg-theme')}catch(e){}
+  if(saved){root.setAttribute('data-theme',saved)}
+  btn.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme');
+    if(cur!=='dark'&&cur!=='light'){
+      cur=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+    }
+    var next=cur==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('kg-theme',next)}catch(e){}
+  });
+})();
+</script>
+</body>
+</html>

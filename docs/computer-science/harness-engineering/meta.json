@@ -1,0 +1,15 @@
+{
+  "title": "Harness 工程",
+  "oneliner": "与其等模型变聪明，不如改造它周围的环境，让同一个错误犯不出来。",
+  "tags": ["AI 智能体", "工程实践"],
+  "created": "2026-08-02",
+  "updated": "2026-08-02",
+  "mode": "search",
+  "sources": [
+    "https://martinfowler.com/articles/harness-engineering.html",
+    "https://mitchellh.com/writing/my-ai-adoption-journey",
+    "https://www.langchain.com/blog/the-anatomy-of-an-agent-harness",
+    "https://www.databricks.com/blog/ai-harness",
+    "https://github.com/ai-boost/awesome-harness-engineering"
+  ]
+}

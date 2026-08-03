@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAP 定理 · 知识拾遗</title>
+<meta name="description" content="网络一旦分区，系统只能在“继续可用”和“保证一致”之间选一个。">
+<style>
+/* ============ 设计令牌 ============ */
+:root{
+  --bg:#fbfaf8; --bg-soft:#ffffff; --bg-sunk:#f2f0ec;
+  --fg:#1c1b19; --fg-soft:#57534e; --fg-dim:#8b857e;
+  --line:#e3e0da; --line-soft:#eeece7;
+  --accent:#2f5fd0; --accent-soft:#e8eefc;
+  --ok:#1c7c54; --ok-soft:#e3f3ec;
+  --warn:#a4661a; --warn-soft:#fbf0dd;
+  --key:#8a3ea8; --key-soft:#f5e9fa;
+  --d1:#2f5fd0; --d1-fill:#dfe8fb;
+  --d2:#1c7c54; --d2-fill:#dcefe6;
+  --d3:#a4661a; --d3-fill:#f8ecd8;
+  --d4:#8a3ea8; --d4-fill:#f1e4f7;
+  --d5:#5b6470; --d5-fill:#e7e9ec;
+  --shadow:0 1px 2px rgba(20,18,15,.05), 0 8px 24px rgba(20,18,15,.05);
+  --radius:14px;
+  --maxw:820px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14151a; --bg-soft:#1b1d23; --bg-sunk:#101115;
+    --fg:#e9e7e3; --fg-soft:#b3b0aa; --fg-dim:#807d77;
+    --line:#2c2f37; --line-soft:#23262c;
+    --accent:#88aaff; --accent-soft:#1d2436;
+    --ok:#6fcfa0; --ok-soft:#152a22;
+    --warn:#e0a962; --warn-soft:#2d2417;
+    --key:#cd9bea; --key-soft:#26192d;
+    --d1:#88aaff; --d1-fill:#1e2740;
+    --d2:#6fcfa0; --d2-fill:#162a23;
+    --d3:#e0a962; --d3-fill:#2c2418;
+    --d4:#cd9bea; --d4-fill:#271a2e;
+    --d5:#98a0ac; --d5-fill:#222630;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.30);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14151a; --bg-soft:#1b1d23; --bg-sunk:#101115;
+  --fg:#e9e7e3; --fg-soft:#b3b0aa; --fg-dim:#807d77;
+  --line:#2c2f37; --line-soft:#23262c;
+  --accent:#88aaff; --accent-soft:#1d2436;
+  --ok:#6fcfa0; --ok-soft:#152a22;
+  --warn:#e0a962; --warn-soft:#2d2417;
+  --key:#cd9bea; --key-soft:#26192d;
+  --d1:#88aaff; --d1-fill:#1e2740;
+  --d2:#6fcfa0; --d2-fill:#162a23;
+  --d3:#e0a962; --d3-fill:#2c2418;
+  --d4:#cd9bea; --d4-fill:#271a2e;
+  --d5:#98a0ac; --d5-fill:#222630;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.30);
+}
+
+/* ============ 基础排版 ============ */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  font-size:17px; line-height:1.85;
+  text-rendering:optimizeLegibility;
+}
+p{margin:0 0 1em}
+a{color:var(--accent); text-underline-offset:3px}
+code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:.88em}
+:not(pre)>code{background:var(--bg-sunk);border:1px solid var(--line-soft);border-radius:5px;padding:.1em .38em}
+pre{background:var(--bg-sunk);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.6}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ============ 骨架 ============ */
+.wrap{max-width:calc(var(--maxw) + 300px); margin:0 auto; padding:0 20px 80px;
+      display:grid; grid-template-columns:1fr; gap:0 44px}
+header.top{grid-column:1/-1; padding:52px 0 22px; border-bottom:1px solid var(--line)}
+main{max-width:var(--maxw); min-width:0}
+@media (min-width:1080px){
+  .wrap{grid-template-columns:minmax(0,var(--maxw)) 240px}
+  aside.toc{display:block}
+}
+
+.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--fg-dim);margin-bottom:14px}
+.kicker .tag{background:var(--bg-sunk);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+h1{font-size:clamp(28px,4.4vw,40px); line-height:1.3; margin:0 0 14px; letter-spacing:-.01em}
+.oneliner{font-size:19px;line-height:1.7;color:var(--fg-soft);margin:0;max-width:64ch}
+
+aside.toc{display:none; position:sticky; top:0; align-self:start; padding-top:52px; font-size:14px}
+aside.toc .toc-title{color:var(--fg-dim);font-size:12px;letter-spacing:.12em;margin-bottom:10px}
+aside.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+aside.toc li a{display:block;padding:5px 0 5px 14px;margin-left:-2px;border-left:2px solid transparent;
+  color:var(--fg-soft);text-decoration:none;line-height:1.5}
+aside.toc li a:hover{color:var(--fg)}
+aside.toc li a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+
+/* ============ 分节 ============ */
+section{padding-top:44px; scroll-margin-top:24px}
+section > h2{
+  font-size:24px; line-height:1.4; margin:0 0 6px; letter-spacing:-.005em;
+  display:flex; align-items:baseline; gap:12px;
+}
+section > h2 .num{
+  flex:none; font-size:13px; font-variant-numeric:tabular-nums; color:var(--accent);
+  background:var(--accent-soft); border-radius:8px; padding:2px 9px; font-weight:600;
+}
+.sec-goal{margin:0 0 18px; color:var(--fg-dim); font-size:14.5px}
+h3{font-size:18px;margin:1.8em 0 .5em}
+ul,ol{padding-left:1.35em;margin:0 0 1em}
+li{margin:.3em 0}
+li::marker{color:var(--fg-dim)}
+
+/* ============ 卡片 / 提示块 ============ */
+.card{background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
+      padding:20px 22px;box-shadow:var(--shadow);margin:18px 0}
+.card > :last-child{margin-bottom:0}
+.callout{border-radius:var(--radius);padding:16px 20px;margin:18px 0;border:1px solid;font-size:16px}
+.callout > :last-child{margin-bottom:0}
+.callout .lbl{display:block;font-size:12px;letter-spacing:.1em;font-weight:700;margin-bottom:6px;opacity:.95}
+.callout.tldr{background:var(--accent-soft);border-color:transparent;color:var(--fg)}
+.callout.tldr .lbl{color:var(--accent)}
+.callout.key {background:var(--key-soft); border-color:transparent}
+.callout.key .lbl{color:var(--key)}
+.callout.warn{background:var(--warn-soft);border-color:transparent}
+.callout.warn .lbl{color:var(--warn)}
+.callout.ok  {background:var(--ok-soft);  border-color:transparent}
+.callout.ok .lbl{color:var(--ok)}
+
+/* ============ 图示 ============ */
+figure{margin:24px 0;padding:0}
+figure svg{display:block;width:100%;height:auto;
+  background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius)}
+figure svg text{font-family:inherit}
+figcaption{margin-top:10px;font-size:14px;color:var(--fg-dim);line-height:1.65;text-align:center}
+figcaption b{color:var(--fg-soft)}
+
+/* ============ 表格 ============ */
+.table-scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:var(--radius)}
+table{border-collapse:collapse;width:100%;font-size:15.5px;min-width:460px}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line-soft);vertical-align:top}
+thead th{background:var(--bg-sunk);font-size:13.5px;letter-spacing:.02em;color:var(--fg-soft);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+
+/* ============ 自测 ============ */
+.quiz{border:1px solid var(--line);border-radius:12px;background:var(--bg-soft);margin:12px 0;overflow:hidden}
+.quiz summary{cursor:pointer;padding:13px 18px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:flex-start}
+.quiz summary::-webkit-details-marker{display:none}
+.quiz summary::before{content:"?";flex:none;width:22px;height:22px;border-radius:6px;background:var(--accent-soft);
+  color:var(--accent);font-size:13px;display:grid;place-items:center;margin-top:3px}
+.quiz[open] summary{border-bottom:1px solid var(--line-soft)}
+.quiz .ans{padding:14px 18px 4px;color:var(--fg-soft)}
+.quiz .ans > :last-child{margin-bottom:1em}
+
+/* ============ 页脚 ============ */
+footer{grid-column:1/-1;margin-top:64px;padding-top:22px;border-top:1px solid var(--line);
+  font-size:14px;color:var(--fg-dim);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+footer a{color:var(--fg-soft)}
+
+.theme-btn{position:fixed;right:16px;bottom:16px;z-index:9;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--bg-soft);color:var(--fg-soft);cursor:pointer;
+  box-shadow:var(--shadow);font-size:16px;line-height:1}
+.theme-btn:hover{color:var(--fg)}
+
+@media print{
+  .theme-btn,aside.toc{display:none}
+  body{background:#fff;font-size:12pt}
+  .quiz[open] .ans,.quiz .ans{display:block}
+  section{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="kicker">
+      <span class="tag">计算机科学</span>
+      <span class="tag">分布式</span>
+      <span class="tag">一致性</span>
+      <span>2026-08-02</span>
+    </div>
+    <h1>CAP 定理</h1>
+    <p class="oneliner">网络一旦分区，系统只能在“继续可用”和“保证一致”之间选一个——这个二选一躲不掉。</p>
+  </header>
+
+  <main>
+
+    <section id="s1">
+      <h2><span class="num">01</span>一句话讲清</h2>
+      <p class="sec-goal">目标：30 秒建立最粗的正确认知。</p>
+      <div class="callout tldr">
+        <span class="lbl">TL;DR</span>
+        <p>一份数据存在多台机器上，当机器之间的网络断了，你只有两条路：要么继续响应请求、但可能给出过期或互相冲突的数据；要么干脆拒绝响应、等网络恢复。CAP 定理说的就是——这两条路之外没有第三条。</p>
+      </div>
+      <ul>
+        <li><b>是什么</b>：一条关于分布式系统在网络故障期间行为的<b>不可能性结论</b>，不是一份架构选型指南。</li>
+        <li><b>解决什么</b>：把“网络断了我的系统该怎么办”这个含糊的设计问题，收敛成一道只有两个选项的选择题。</li>
+        <li><b>代价是什么</b>：它<b>只</b>描述分区期间的行为。被当成“三选二”的口号使用时，会推导出“我们做个 CA 系统”这种不存在的选项。</li>
+      </ul>
+    </section>
+
+    <section id="s2">
+      <h2><span class="num">02</span>为什么会有它</h2>
+      <p class="sec-goal">目标：先感受到问题，概念才有落点。</p>
+      <p>假设一个账户余额 100 元，数据同时存在北京和上海两个机房，平时两边实时同步。某天两地之间的专线断了——两个机房都还活着，都能接收请求，只是<b>彼此联系不上</b>。</p>
+      <p>这时候同一个用户在北京取 80 元，他的家人在上海也取 80 元。北京机房看到的余额是 100，上海机房看到的也是 100，两边都觉得“够啊”。</p>
+      <figure>
+        <svg viewBox="0 0 720 300" role="img" aria-label="两个机房之间网络断开，双方各自看到余额 100，同时放行两笔 80 元的取款">
+          <defs>
+            <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--d5)"/>
+            </marker>
+          </defs>
+          <g stroke-width="1.5">
+            <rect x="140" y="20"  width="140" height="48" rx="8" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <rect x="440" y="20"  width="140" height="48" rx="8" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <rect x="110" y="120" width="200" height="90" rx="8" fill="var(--d1-fill)" stroke="var(--d1)"/>
+            <rect x="410" y="120" width="200" height="90" rx="8" fill="var(--d1-fill)" stroke="var(--d1)"/>
+            <line x1="210" y1="70"  x2="210" y2="116" stroke="var(--d5)" marker-end="url(#arrA)"/>
+            <line x1="510" y1="70"  x2="510" y2="116" stroke="var(--d5)" marker-end="url(#arrA)"/>
+            <line x1="310" y1="165" x2="342" y2="165" stroke="var(--d3)" stroke-dasharray="5 4"/>
+            <line x1="378" y1="165" x2="410" y2="165" stroke="var(--d3)" stroke-dasharray="5 4"/>
+            <path d="M350,157 L370,173 M370,157 L350,173" stroke="var(--d3)" stroke-width="2.5"/>
+          </g>
+          <g font-size="15" fill="var(--fg)" text-anchor="middle" dominant-baseline="middle">
+            <text x="210" y="44">客户端 甲</text>
+            <text x="510" y="44">客户端 乙</text>
+            <text x="210" y="152">北京机房</text>
+            <text x="510" y="152">上海机房</text>
+          </g>
+          <g font-size="14" fill="var(--d1)" text-anchor="middle" dominant-baseline="middle">
+            <text x="210" y="183">看到余额 100</text>
+            <text x="510" y="183">看到余额 100</text>
+          </g>
+          <g font-size="12.5" fill="var(--fg-dim)" text-anchor="middle">
+            <text x="252" y="99">取 80</text>
+            <text x="552" y="99">取 80</text>
+            <text x="360" y="195">专线中断</text>
+          </g>
+          <g font-size="14.5" text-anchor="middle">
+            <text x="360" y="248" fill="var(--d3)">两边都放行 → 余额变成 −60，数据不一致</text>
+            <text x="360" y="276" fill="var(--d1)">至少一边拒绝 → 那位用户取不到钱，服务不可用</text>
+          </g>
+        </svg>
+        <figcaption><b>图 1 · </b>网络断开的那一刻，“既正确又能用”这个默认假设就失效了；必须有人替系统做决定。</figcaption>
+      </figure>
+      <p>注意：没人希望走到这一步，但网线会被挖断、交换机会过载、跨区专线会抖动。<b>问题不是“会不会发生”，而是“发生时按哪条规则办”</b>。CAP 定理就是来告诉你，规则只有两种可选。</p>
+    </section>
+
+    <section id="s3">
+      <h2><span class="num">03</span>先建立直觉</h2>
+      <p class="sec-goal">目标：用一个熟悉的事物做锚点。</p>
+      <div class="callout key">
+        <span class="lbl">打个比方</span>
+        <p>一个剧场有两个售票窗口，各自门口排着队。两个窗口原本靠一根内线电话核对余票：卖掉一张就通知对方。现在<b>电话线断了</b>，最后一张票还挂在两边的本子上。</p>
+        <p>窗口只有两种做法：<b>照卖不误</b>——两个人都能买到票，但可能同一个座位卖了两次；<b>一律停售</b>——绝不超卖，代价是电话修好之前谁也买不到。</p>
+      </div>
+      <figure>
+        <svg viewBox="0 0 720 320" role="img" aria-label="两个售票窗口的内线电话断开后，只能在继续售票和停止售票之间二选一">
+          <defs>
+            <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--d5)"/>
+            </marker>
+          </defs>
+          <g stroke-width="1.5">
+            <rect x="70"  y="28" width="200" height="76" rx="8" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <rect x="450" y="28" width="200" height="76" rx="8" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <line x1="270" y1="66" x2="342" y2="66" stroke="var(--d3)" stroke-dasharray="5 4"/>
+            <line x1="378" y1="66" x2="450" y2="66" stroke="var(--d3)" stroke-dasharray="5 4"/>
+            <path d="M350,58 L370,74 M370,58 L350,74" stroke="var(--d3)" stroke-width="2.5"/>
+            <path d="M360,86 L360,120 L180,120 L180,186" fill="none" stroke="var(--d5)" marker-end="url(#arrB)"/>
+            <path d="M360,86 L360,120 L540,120 L540,186" fill="none" stroke="var(--d5)" marker-end="url(#arrB)"/>
+            <rect x="50"  y="190" width="260" height="96" rx="8" fill="var(--d3-fill)" stroke="var(--d3)"/>
+            <rect x="410" y="190" width="260" height="96" rx="8" fill="var(--d1-fill)" stroke="var(--d1)"/>
+          </g>
+          <g font-size="15" fill="var(--fg)" text-anchor="middle" dominant-baseline="middle">
+            <text x="170" y="52">A 窗口</text>
+            <text x="550" y="52">B 窗口</text>
+          </g>
+          <g font-size="13.5" fill="var(--fg-soft)" text-anchor="middle" dominant-baseline="middle">
+            <text x="170" y="80">本子上：剩 1 张</text>
+            <text x="550" y="80">本子上：剩 1 张</text>
+            <text x="360" y="104">内线电话断了</text>
+          </g>
+          <g font-size="16" text-anchor="middle" dominant-baseline="middle" font-weight="600">
+            <text x="180" y="218" fill="var(--d3)">照卖不误</text>
+            <text x="540" y="218" fill="var(--d1)">一律停售</text>
+          </g>
+          <g font-size="13.5" fill="var(--fg-soft)" text-anchor="middle" dominant-baseline="middle">
+            <text x="180" y="246">两人都买到票</text>
+            <text x="180" y="268">同一座位卖了两次</text>
+            <text x="540" y="246">绝不超卖</text>
+            <text x="540" y="268">修好前谁也买不到</text>
+          </g>
+        </svg>
+        <figcaption><b>图 2 · </b>断线之后，“不超卖”和“还能卖”这两件事只能保住一件。</figcaption>
+      </figure>
+      <div class="callout warn">
+        <span class="lbl">这个比方在哪里会失效</span>
+        <p>真实系统很少是全场“照卖”或全场“停售”。它可以<b>按数据、按操作分别决策</b>：余票扣减停售，而“今天演什么”这种只读信息照常提供。所以别把 CP / AP 当成贴在整个数据库上的标签——它更像是贴在<b>每一类操作</b>上的。</p>
+      </div>
+    </section>
+
+    <section id="s4">
+      <h2><span class="num">04</span>它到底怎么运作</h2>
+      <p class="sec-goal">目标：从直觉过渡到准确表述，逐层拆开。</p>
+
+      <h3>三个字母的准确含义</h3>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>字母</th><th>严格定义</th><th>容易被误读成</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><b>C</b> 一致性<br><span style="color:var(--fg-dim);font-size:13.5px">Consistency</span></td>
+              <td><b>线性一致性（linearizability）</b>：全系统表现得像只有一份数据、所有操作排成一条时间线。读操作一定能读到最近一次成功写入的值。</td>
+              <td>ACID 里的 C（约束不被破坏）——两者<b>毫无关系</b>。</td>
+            </tr>
+            <tr>
+              <td><b>A</b> 可用性<br><span style="color:var(--fg-dim);font-size:13.5px">Availability</span></td>
+              <td>每个到达<b>未宕机节点</b>的请求，都能在有限时间内收到一个非错误响应。</td>
+              <td>“高可用”“99.99% SLA”——CAP 的 A 是一个全有全无的性质，不是百分比。</td>
+            </tr>
+            <tr>
+              <td><b>P</b> 分区容忍<br><span style="color:var(--fg-dim);font-size:13.5px">Partition tolerance</span></td>
+              <td>网络可以任意丢弃节点之间的消息，系统仍继续运转。</td>
+              <td>一个可以主动放弃的“选项”——见下文，它其实是环境给定的。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>定理由 Brewer 在 1998–2000 年提出为猜想，Gilbert 与 Lynch 在 2002 年给出了形式化证明：<b>在一个可能发生网络分区的异步系统中，没有任何算法能同时满足 C 和 A</b>。</p>
+
+      <h3>为什么没有第三条路</h3>
+      <p>证明的骨架其实非常短，跟着走一遍就明白了：</p>
+      <ol>
+        <li>网络分区发生，节点 N1 和 N2 互相收不到消息。</li>
+        <li>一个写请求到达 N1，把值从 v0 改成 v1。</li>
+        <li>N1 没法把这次修改告诉 N2——消息全丢了。</li>
+        <li>此刻一个读请求到达 N2。N2 手上只有 v0，而且<b>它无法区分</b>“N1 刚写了新值”和“N1 什么都没发生”。</li>
+        <li>于是 N2 只有两种反应：<b>返回 v0</b>（读到了过期数据 → 违反 C），或者<b>不返回</b>、一直等到分区结束（→ 违反 A）。</li>
+      </ol>
+      <div class="callout key">
+        <span class="lbl">最关键的一点</span>
+        <p><b>P 不是你能选的。</b>只要数据跨机器、跨进程通信，网络分区就是客观会发生的事件。“放弃 P”等于假设网络永不出故障——那不叫技术选型，那叫赌博。所以真正的选择只在 <b>C 和 A</b> 之间，可选项也就只剩 <b>CP</b> 和 <b>AP</b> 两个。</p>
+      </div>
+      <figure>
+        <svg viewBox="0 0 720 372" role="img" aria-label="决策树：没有分区时 C 与 A 都能满足；出现分区时必须在 CP 与 AP 之间二选一">
+          <defs>
+            <marker id="arrC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--d5)"/>
+            </marker>
+          </defs>
+          <g stroke-width="1.5">
+            <rect x="255" y="14" width="210" height="54" rx="8" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <path d="M360,68 L360,90 L175,90 L175,110" fill="none" stroke="var(--d5)" marker-end="url(#arrC)"/>
+            <path d="M360,68 L360,90 L545,90 L545,110" fill="none" stroke="var(--d5)" marker-end="url(#arrC)"/>
+            <rect x="40"  y="114" width="270" height="62" rx="8" fill="var(--d2-fill)" stroke="var(--d2)"/>
+            <rect x="410" y="114" width="270" height="62" rx="8" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <path d="M545,176 L545,206 L195,206 L195,240" fill="none" stroke="var(--d5)" marker-end="url(#arrC)"/>
+            <path d="M545,176 L545,206 L525,206 L525,240" fill="none" stroke="var(--d5)" marker-end="url(#arrC)"/>
+            <rect x="40"  y="244" width="310" height="112" rx="8" fill="var(--d1-fill)" stroke="var(--d1)"/>
+            <rect x="370" y="244" width="310" height="112" rx="8" fill="var(--d3-fill)" stroke="var(--d3)"/>
+          </g>
+          <g font-size="16" fill="var(--fg)" text-anchor="middle" dominant-baseline="middle">
+            <text x="360" y="41">此刻有网络分区吗？</text>
+          </g>
+          <g font-size="14.5" text-anchor="middle" dominant-baseline="middle">
+            <text x="175" y="145" fill="var(--d2)">没有 → C 与 A 可以同时满足</text>
+            <text x="545" y="145" fill="var(--fg)">有 → 必须二选一</text>
+          </g>
+          <g font-size="12.5" fill="var(--fg-dim)" text-anchor="middle">
+            <text x="255" y="84">否</text>
+            <text x="467" y="84">是</text>
+          </g>
+          <g font-size="17" text-anchor="middle" dominant-baseline="middle" font-weight="600">
+            <text x="195" y="272" fill="var(--d1)">CP · 保一致</text>
+            <text x="525" y="272" fill="var(--d3)">AP · 保可用</text>
+          </g>
+          <g font-size="13.5" fill="var(--fg-soft)" text-anchor="middle" dominant-baseline="middle">
+            <text x="195" y="300">少数派节点拒绝服务</text>
+            <text x="195" y="324">读到的一定是最新值</text>
+            <text x="195" y="346">etcd · ZooKeeper · HBase</text>
+            <text x="525" y="300">各自接受写入，恢复后合并</text>
+            <text x="525" y="324">读到的可能是旧值</text>
+            <text x="525" y="346">Cassandra · Dynamo · Riak</text>
+          </g>
+        </svg>
+        <figcaption><b>图 3 · </b>CAP 只在右半边生效；平时（左半边）C 与 A 并不冲突。</figcaption>
+      </figure>
+    </section>
+
+    <section id="s5">
+      <h2><span class="num">05</span>走一个具体例子</h2>
+      <p class="sec-goal">目标：把抽象规则套到真实配置上跑一遍。</p>
+      <p>用最常见的<b>法定人数（quorum）</b>配置来看这个选择是怎么落地的。设副本数 <code>N = 3</code>，写入需要 <code>W</code> 个副本确认，读取需要 <code>R</code> 个副本响应。</p>
+      <figure>
+        <svg viewBox="0 0 720 268" role="img" aria-label="三副本被分区切成两个二和一的分组，多数派满足写法定人数，少数派不满足">
+          <g stroke-width="1.5">
+            <rect x="40"  y="46" width="400" height="132" rx="10" fill="none" stroke="var(--d2)" stroke-dasharray="6 5"/>
+            <rect x="490" y="46" width="190" height="132" rx="10" fill="none" stroke="var(--d3)" stroke-dasharray="6 5"/>
+            <line x1="465" y1="20" x2="465" y2="204" stroke="var(--d5)" stroke-dasharray="4 6"/>
+            <circle cx="160" cy="112" r="42" fill="var(--d2-fill)" stroke="var(--d2)"/>
+            <circle cx="320" cy="112" r="42" fill="var(--d2-fill)" stroke="var(--d2)"/>
+            <circle cx="585" cy="112" r="42" fill="var(--d3-fill)" stroke="var(--d3)"/>
+          </g>
+          <g font-size="16" fill="var(--fg)" text-anchor="middle" dominant-baseline="middle">
+            <text x="160" y="112">n1</text>
+            <text x="320" y="112">n2</text>
+            <text x="585" y="112">n3</text>
+          </g>
+          <g font-size="14" text-anchor="middle" dominant-baseline="middle" font-weight="600">
+            <text x="240" y="32" fill="var(--d2)">多数派（2 个副本）</text>
+            <text x="585" y="32" fill="var(--d3)">少数派（1 个副本）</text>
+          </g>
+          <g font-size="13.5" text-anchor="middle" dominant-baseline="middle">
+            <text x="240" y="206" fill="var(--d2)">2 ≥ W=2 → 写入成功，继续服务</text>
+            <text x="585" y="206" fill="var(--d3)">1 &lt; W=2 → 拒绝写入</text>
+            <text x="360" y="244" fill="var(--fg-dim)">若把少数派的 W 放宽到 1，它也能接受写 —— 那就从 CP 变成了 AP</text>
+          </g>
+        </svg>
+        <figcaption><b>图 4 · </b>同一套副本，只因 W 的取值不同，分区时的行为就分成了 CP 和 AP。</figcaption>
+      </figure>
+      <div class="card">
+        <p><b>配置 W=2, R=2</b>（<code>W + R &gt; N</code>，读写集合必然相交）</p>
+        <ul>
+          <li>网络把集群切成 <code>{n1, n2}</code> 和 <code>{n3}</code>。</li>
+          <li>请求打到多数派：能凑齐 2 个副本，<b>读写都正常，且读到的一定是最新值</b>。</li>
+          <li>请求打到 n3：只有 1 个副本，凑不齐 2，<b>直接报错</b>。连着 n3 的那批客户端在分区期间完全不可用。</li>
+          <li>结论：这是 <b>CP</b>。etcd、ZooKeeper、以及配了多数派提交的 PostgreSQL 同步复制，都是这个模式。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <p><b>配置 W=1, R=1</b>（Dynamo 风格）</p>
+        <ul>
+          <li>同样的分区。n3 只要自己写成功就返回 OK，多数派那边也照常写。</li>
+          <li>两边各自产生了一份新数据，<b>谁也不知道对方写了什么</b>。</li>
+          <li>分区恢复后靠版本向量、最后写入胜出（LWW）或 CRDT 合并冲突——冲突不会消失，只是被推迟处理。</li>
+          <li>结论：这是 <b>AP</b>。全程没有请求被拒绝，代价是分区期间读到的值可能是旧的。</li>
+        </ul>
+      </div>
+      <p>同一个 Cassandra 集群，把某张表的一致性级别设成 <code>QUORUM</code> 就偏 CP，设成 <code>ONE</code> 就偏 AP。<b>这是一个按操作调的旋钮，不是买数据库时勾的一个选项。</b></p>
+    </section>
+
+    <section id="s6">
+      <h2><span class="num">06</span>边界与常见误解</h2>
+      <p class="sec-goal">目标：划出适用范围，拆掉容易踩的坑。</p>
+      <div class="callout warn">
+        <span class="lbl">误解 1 · 最常见</span>
+        <p><b>误解：</b>“三个里面挑两个，所以我们做一个 CA 系统。”<br>
+        <b>实际：</b>CA 系统在“会发生分区的分布式系统”里<b>不存在</b>。放弃 P 意味着假设网络永不故障。单机数据库确实同时具备 C 和 A，但它压根不在 CAP 讨论的范围内——没有多个节点，就没有分区可言。</p>
+      </div>
+      <div class="callout warn">
+        <span class="lbl">误解 2</span>
+        <p><b>误解：</b>“CAP 的 C 就是 ACID 的 C。”<br>
+        <b>实际：</b>CAP 的 C 是<b>线性一致性</b>（读得到最新写）；ACID 的 C 是<b>不破坏完整性约束</b>（外键、唯一键、自定义 check）。一个讲多副本之间的时序，一个讲单个事务前后的合法性，两者互不蕴含。</p>
+      </div>
+      <div class="callout warn">
+        <span class="lbl">误解 3</span>
+        <p><b>误解：</b>“选了 AP 就等于数据是乱的。”<br>
+        <b>实际：</b>AP 系统通常提供<b>最终一致性</b>：分区期间允许分歧，恢复后通过反熵、读修复、CRDT 等机制收敛。它放弃的是“<i>任何时刻</i>都读到最新值”，不是“<i>永远</i>不一致”。</p>
+      </div>
+      <div class="callout warn">
+        <span class="lbl">误解 4</span>
+        <p><b>误解：</b>“没有分区的时候也得牺牲 C 或 A。”<br>
+        <b>实际：</b>不分区时两者可以兼得。但这不代表没有取舍——PACELC 补上了另一半：<b>E</b>lse（无分区时）你还要在 <b>L</b>atency 和 <b>C</b>onsistency 之间权衡，因为同步等待远端副本确认必然更慢。日常性能问题多半出在这一半，而不是 CAP 那一半。</p>
+      </div>
+      <p>什么时候该拿 CAP 出来说事：</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>场景</th><th>适用吗</th><th>原因</th></tr></thead>
+          <tbody>
+            <tr><td>决定“跨机房专线断了，写请求怎么办”</td><td>✅</td><td>正是定理描述的情形</td></tr>
+            <tr><td>论证“为什么强一致的跨区写入必然更慢”</td><td>❌</td><td>那是 PACELC 的 ELC 部分，与分区无关</td></tr>
+            <tr><td>给数据库贴“这是 CP 数据库”的标签</td><td>⚠️</td><td>粒度太粗；同一系统不同一致性级别行为不同</td></tr>
+            <tr><td>解释单机 MySQL 的事务隔离级别</td><td>❌</td><td>单节点，不在 CAP 的适用范围内</td></tr>
+            <tr><td>解释某节点宕机（而非网络断开）的处理</td><td>⚠️</td><td>宕机可建模为一种分区，但 CAP 的 A 只要求“未宕机节点”响应</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="s7">
+      <h2><span class="num">07</span>和哪些概念挨着</h2>
+      <p class="sec-goal">目标：接进已有知识网络，避免孤立记忆。</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>概念</th><th>关系</th><th>关键区别</th></tr></thead>
+          <tbody>
+            <tr><td><b>PACELC</b></td><td>CAP 的超集</td><td>额外描述<b>无分区时</b>延迟与一致性的取舍，实践中更有用</td></tr>
+            <tr><td><b>最终一致性</b></td><td>AP 侧的常见落地方式</td><td>是一种一致性模型，不是“没有一致性”</td></tr>
+            <tr><td><b>法定人数 quorum</b></td><td>实现 CP/AP 的调节旋钮</td><td><code>W + R &gt; N</code> 时倾向 CP，否则倾向 AP</td></tr>
+            <tr><td><b>ACID / BASE</b></td><td>常与 CAP 并提</td><td>ACID 讲单节点事务语义，BASE 是 AP 思路的口号化表达</td></tr>
+            <tr><td><b>FLP 不可能性</b><br><span style="color:var(--fg-dim);font-size:13.5px">最容易与 CAP 混淆</span></td><td>另一条不可能性结论</td><td>FLP 说：异步网络中即使<b>只有一个进程可能崩溃、且网络不分区</b>，确定性共识也无法保证终止。CAP 讲的是分区期间的 C/A 取舍，两者结论和前提都不同</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="s8">
+      <h2><span class="num">08</span>回顾与自测</h2>
+      <p class="sec-goal">目标：主动回忆一次，记忆才留得住。</p>
+      <div class="callout ok">
+        <span class="lbl">一页速查</span>
+        <ul style="margin:0">
+          <li>CAP 只在<b>分区发生的那段时间</b>生效，平时 C 和 A 不冲突。</li>
+          <li>P 是环境给的，不是你选的；真实选项只有 <b>CP</b> 和 <b>AP</b>。</li>
+          <li>CP = 少数派拒绝服务；AP = 都接受写，事后合并冲突。</li>
+          <li>C 指线性一致性，与 ACID 的 C 无关。</li>
+          <li>选择的粒度是<b>每类操作</b>，不是整个数据库。</li>
+          <li>关心日常延迟，请看 PACELC 的 ELC 那一半。</li>
+        </ul>
+      </div>
+      <details class="quiz">
+        <summary>为什么说“CA 系统”这个说法在分布式语境下没有意义？</summary>
+        <div class="ans">
+          <p>因为 P 描述的是<b>环境</b>会不会出现分区，不是系统的一项功能开关。只要节点之间靠网络通信，分区就迟早会发生。声称放弃 P，等于声称“我们假设网络永不故障”——分区真的来了时，系统仍然要在 C 和 A 之间做出某种行为，只不过这个行为不是设计出来的，而是碰运气碰出来的。</p>
+        </div>
+      </details>
+      <details class="quiz">
+        <summary>一个 N=3、W=2、R=2 的系统，分区成 2+1 后，为什么多数派那侧读到的一定是最新值？</summary>
+        <div class="ans">
+          <p>因为 <code>W + R = 4 &gt; N = 3</code>，任何一个成功的写集合（2 个副本）和任何一个成功的读集合（2 个副本）在 3 个副本里<b>必然至少有一个交集</b>。这个交集节点手上有最新版本，读取时按版本号取最新的那份即可。少数派那侧连 2 个副本都凑不齐，所以它既写不了也读不了——用不可用换来了不会读到旧值。</p>
+        </div>
+      </details>
+      <details class="quiz">
+        <summary>什么情况下 CAP 帮不上忙，应该改用 PACELC 来分析？</summary>
+        <div class="ans">
+          <p>当你问的是“网络一切正常，为什么跨地域强一致写入要 200ms”这类问题时。CAP 对无分区的情形不作任何限制，而 PACELC 的 ELC 部分正好回答它：即使没有分区，只要你要求强一致，就必须等远端副本确认，延迟就下不来。绝大多数日常性能取舍属于这一半。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="s9">
+      <h2><span class="num">09</span>想再深入</h2>
+      <p class="sec-goal">目标：给出下一步的确定路径。</p>
+      <ul>
+        <li><a href="https://www.comp.nus.edu.sg/~gilbert/pubs/BrewersConjecture-SigAct.pdf">Gilbert &amp; Lynch, <i>Brewer's Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services</i> (2002)</a> — 原始证明，只有几页，第 2 节的两节点反证法值得亲自读一遍。</li>
+        <li><a href="https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/">Brewer, <i>CAP Twelve Years Later: How the "Rules" Have Changed</i> (2012)</a> — 提出者本人承认“三选二”的表述误导了一代人，并给出分区期间/恢复后的实践框架。</li>
+        <li><a href="https://www.cs.umd.edu/~abadi/papers/abadi-pacelc.pdf">Abadi, <i>Consistency Tradeoffs in Modern Distributed Database System Design</i></a> — PACELC 的出处，解释了为什么只讲 CAP 不够。</li>
+        <li><a href="https://martin.kleppmann.com/2015/05/11/please-stop-calling-databases-cp-or-ap.html">Kleppmann, <i>Please stop calling databases CP or AP</i> (2015)</a> — 针对“给数据库贴标签”这一习惯的直接反驳，读完会改掉不少口头禅。</li>
+        <li>《数据密集型应用系统设计》第 5、9 章 — 把复制、法定人数、线性一致性放在一起讲，是把这套东西串起来的最短路径。</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <aside class="toc" aria-label="目录">
+    <div class="toc-title">目录</div>
+    <ol>
+      <li><a href="#s1">一句话讲清</a></li>
+      <li><a href="#s2">为什么会有它</a></li>
+      <li><a href="#s3">先建立直觉</a></li>
+      <li><a href="#s4">它到底怎么运作</a></li>
+      <li><a href="#s5">走一个具体例子</a></li>
+      <li><a href="#s6">边界与常见误解</a></li>
+      <li><a href="#s7">和哪些概念挨着</a></li>
+      <li><a href="#s8">回顾与自测</a></li>
+      <li><a href="#s9">想再深入</a></li>
+    </ol>
+  </aside>
+
+  <footer>
+    <span>原始提问见同目录 <a href="./input.md">input.md</a>，纯文本版见 <a href="./output.md">output.md</a></span>
+    <span><a href="../index.html">← 领域索引</a> · <a href="../../index.html">总索引</a></span>
+  </footer>
+</div>
+
+<button class="theme-btn" id="themeBtn" title="切换主题" aria-label="切换深浅色主题">◐</button>
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById('themeBtn');
+  var saved=null; try{saved=localStorage.getItem('kg-theme')}catch(e){}
+  if(saved){root.setAttribute('data-theme',saved)}
+  btn.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme');
+    if(cur!=='dark'&&cur!=='light'){
+      cur=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+    }
+    var next=cur==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('kg-theme',next)}catch(e){}
+  });
+  var links=[].slice.call(document.querySelectorAll('aside.toc a'));
+  var map={}; links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){
+          links.forEach(function(a){a.classList.remove('active')});
+          if(map[e.target.id]) map[e.target.id].classList.add('active');
+        }
+      });
+    },{rootMargin:'-10% 0px -75% 0px'});
+    document.querySelectorAll('main section').forEach(function(s){io.observe(s)});
+  }
+})();
+</script>
+</body>
+</html>

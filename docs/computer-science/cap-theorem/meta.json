@@ -1,0 +1,14 @@
+{
+  "title": "CAP 定理",
+  "oneliner": "网络一旦分区，系统只能在“继续可用”和“保证一致”之间选一个。",
+  "tags": ["分布式", "一致性"],
+  "created": "2026-08-02",
+  "updated": "2026-08-02",
+  "mode": "direct",
+  "sources": [
+    "https://www.comp.nus.edu.sg/~gilbert/pubs/BrewersConjecture-SigAct.pdf",
+    "https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/",
+    "https://www.cs.umd.edu/~abadi/papers/abadi-pacelc.pdf",
+    "https://martin.kleppmann.com/2015/05/11/please-stop-calling-databases-cp-or-ap.html"
+  ]
+}

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}} · 知识拾遗</title>
+<meta name="description" content="{{ONELINER}}">
+<style>
+/* ============ 设计令牌 ============ */
+:root{
+  --bg:#fbfaf8; --bg-soft:#ffffff; --bg-sunk:#f2f0ec;
+  --fg:#1c1b19; --fg-soft:#57534e; --fg-dim:#8b857e;
+  --line:#e3e0da; --line-soft:#eeece7;
+  --accent:#2f5fd0; --accent-soft:#e8eefc;
+  --ok:#1c7c54; --ok-soft:#e3f3ec;
+  --warn:#a4661a; --warn-soft:#fbf0dd;
+  --key:#8a3ea8; --key-soft:#f5e9fa;
+  /* 图示配色（浅底） */
+  --d1:#2f5fd0; --d1-fill:#dfe8fb;
+  --d2:#1c7c54; --d2-fill:#dcefe6;
+  --d3:#a4661a; --d3-fill:#f8ecd8;
+  --d4:#8a3ea8; --d4-fill:#f1e4f7;
+  --d5:#5b6470; --d5-fill:#e7e9ec;
+  --shadow:0 1px 2px rgba(20,18,15,.05), 0 8px 24px rgba(20,18,15,.05);
+  --radius:14px;
+  --maxw:820px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14151a; --bg-soft:#1b1d23; --bg-sunk:#101115;
+    --fg:#e9e7e3; --fg-soft:#b3b0aa; --fg-dim:#807d77;
+    --line:#2c2f37; --line-soft:#23262c;
+    --accent:#88aaff; --accent-soft:#1d2436;
+    --ok:#6fcfa0; --ok-soft:#152a22;
+    --warn:#e0a962; --warn-soft:#2d2417;
+    --key:#cd9bea; --key-soft:#26192d;
+    --d1:#88aaff; --d1-fill:#1e2740;
+    --d2:#6fcfa0; --d2-fill:#162a23;
+    --d3:#e0a962; --d3-fill:#2c2418;
+    --d4:#cd9bea; --d4-fill:#271a2e;
+    --d5:#98a0ac; --d5-fill:#222630;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.30);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14151a; --bg-soft:#1b1d23; --bg-sunk:#101115;
+  --fg:#e9e7e3; --fg-soft:#b3b0aa; --fg-dim:#807d77;
+  --line:#2c2f37; --line-soft:#23262c;
+  --accent:#88aaff; --accent-soft:#1d2436;
+  --ok:#6fcfa0; --ok-soft:#152a22;
+  --warn:#e0a962; --warn-soft:#2d2417;
+  --key:#cd9bea; --key-soft:#26192d;
+  --d1:#88aaff; --d1-fill:#1e2740;
+  --d2:#6fcfa0; --d2-fill:#162a23;
+  --d3:#e0a962; --d3-fill:#2c2418;
+  --d4:#cd9bea; --d4-fill:#271a2e;
+  --d5:#98a0ac; --d5-fill:#222630;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.30);
+}
+
+/* ============ 基础排版 ============ */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  font-size:17px; line-height:1.85;
+  text-rendering:optimizeLegibility;
+}
+p{margin:0 0 1em}
+a{color:var(--accent); text-underline-offset:3px}
+code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:.88em}
+:not(pre)>code{background:var(--bg-sunk);border:1px solid var(--line-soft);border-radius:5px;padding:.1em .38em}
+pre{background:var(--bg-sunk);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.6}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ============ 骨架 ============ */
+.wrap{max-width:calc(var(--maxw) + 300px); margin:0 auto; padding:0 20px 80px;
+      display:grid; grid-template-columns:1fr; gap:0 44px}
+header.top{grid-column:1/-1; padding:52px 0 22px; border-bottom:1px solid var(--line)}
+main{max-width:var(--maxw); min-width:0}
+@media (min-width:1080px){
+  .wrap{grid-template-columns:minmax(0,var(--maxw)) 240px}
+  aside.toc{display:block}
+}
+
+/* 顶部 */
+.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--fg-dim);margin-bottom:14px}
+.kicker .tag{background:var(--bg-sunk);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+h1{font-size:clamp(28px,4.4vw,40px); line-height:1.3; margin:0 0 14px; letter-spacing:-.01em}
+.oneliner{font-size:19px;line-height:1.7;color:var(--fg-soft);margin:0;max-width:64ch}
+
+/* 目录 */
+aside.toc{display:none; position:sticky; top:0; align-self:start; padding-top:52px; font-size:14px}
+aside.toc .toc-title{color:var(--fg-dim);font-size:12px;letter-spacing:.12em;margin-bottom:10px}
+aside.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+aside.toc li a{display:block;padding:5px 0 5px 14px;margin-left:-2px;border-left:2px solid transparent;
+  color:var(--fg-soft);text-decoration:none;line-height:1.5}
+aside.toc li a:hover{color:var(--fg)}
+aside.toc li a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+
+/* ============ 分节 ============ */
+section{padding-top:44px; scroll-margin-top:24px}
+section > h2{
+  font-size:24px; line-height:1.4; margin:0 0 6px; letter-spacing:-.005em;
+  display:flex; align-items:baseline; gap:12px;
+}
+section > h2 .num{
+  flex:none; font-size:13px; font-variant-numeric:tabular-nums; color:var(--accent);
+  background:var(--accent-soft); border-radius:8px; padding:2px 9px; font-weight:600;
+}
+.sec-goal{margin:0 0 18px; color:var(--fg-dim); font-size:14.5px}
+h3{font-size:18px;margin:1.8em 0 .5em}
+ul,ol{padding-left:1.35em;margin:0 0 1em}
+li{margin:.3em 0}
+li::marker{color:var(--fg-dim)}
+
+/* ============ 卡片 / 提示块 ============ */
+.card{background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
+      padding:20px 22px;box-shadow:var(--shadow);margin:18px 0}
+.callout{border-radius:var(--radius);padding:16px 20px;margin:18px 0;border:1px solid;font-size:16px}
+.callout > :last-child{margin-bottom:0}
+.callout .lbl{display:block;font-size:12px;letter-spacing:.1em;font-weight:700;margin-bottom:6px;opacity:.95}
+.callout.tldr{background:var(--accent-soft);border-color:transparent;color:var(--fg)}
+.callout.tldr .lbl{color:var(--accent)}
+.callout.key {background:var(--key-soft); border-color:transparent}
+.callout.key .lbl{color:var(--key)}
+.callout.warn{background:var(--warn-soft);border-color:transparent}
+.callout.warn .lbl{color:var(--warn)}
+.callout.ok  {background:var(--ok-soft);  border-color:transparent}
+.callout.ok .lbl{color:var(--ok)}
+
+/* ============ 图示 ============ */
+figure{margin:24px 0;padding:0}
+figure svg{display:block;width:100%;height:auto;
+  background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius)}
+figure svg text{font-family:inherit}
+figcaption{margin-top:10px;font-size:14px;color:var(--fg-dim);line-height:1.65;text-align:center}
+figcaption b{color:var(--fg-soft)}
+
+/* ============ 表格 ============ */
+.table-scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:var(--radius)}
+table{border-collapse:collapse;width:100%;font-size:15.5px;min-width:460px}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line-soft);vertical-align:top}
+thead th{background:var(--bg-sunk);font-size:13.5px;letter-spacing:.02em;color:var(--fg-soft);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+
+/* ============ 自测 ============ */
+.quiz{border:1px solid var(--line);border-radius:12px;background:var(--bg-soft);margin:12px 0;overflow:hidden}
+.quiz summary{cursor:pointer;padding:13px 18px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:flex-start}
+.quiz summary::-webkit-details-marker{display:none}
+.quiz summary::before{content:"?";flex:none;width:22px;height:22px;border-radius:6px;background:var(--accent-soft);
+  color:var(--accent);font-size:13px;display:grid;place-items:center;margin-top:3px}
+.quiz[open] summary{border-bottom:1px solid var(--line-soft)}
+.quiz .ans{padding:14px 18px 4px;color:var(--fg-soft)}
+
+/* ============ 页脚 ============ */
+footer{grid-column:1/-1;margin-top:64px;padding-top:22px;border-top:1px solid var(--line);
+  font-size:14px;color:var(--fg-dim);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+footer a{color:var(--fg-soft)}
+
+/* 主题切换按钮 */
+.theme-btn{position:fixed;right:16px;bottom:16px;z-index:9;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--bg-soft);color:var(--fg-soft);cursor:pointer;
+  box-shadow:var(--shadow);font-size:16px;line-height:1}
+.theme-btn:hover{color:var(--fg)}
+
+@media print{
+  .theme-btn,aside.toc{display:none}
+  body{background:#fff;font-size:12pt}
+  .quiz[open] .ans,.quiz .ans{display:block}
+  section{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="kicker">
+      <span class="tag">{{DOMAIN_CN}}</span>
+      <span class="tag">{{TAG}}</span>
+      <span>{{DATE}}</span>
+    </div>
+    <h1>{{TITLE}}</h1>
+    <p class="oneliner">{{ONELINER}}</p>
+  </header>
+
+  <main>
+
+    <!-- ① 一句话概括：读完这一段就能走 -->
+    <section id="s1">
+      <h2><span class="num">01</span>一句话讲清</h2>
+      <p class="sec-goal">目标：30 秒建立最粗的正确认知。</p>
+      <div class="callout tldr">
+        <span class="lbl">TL;DR</span>
+        <p>{{TLDR：一到三句，用日常语言给出定义 + 它解决什么问题。不出现未解释的术语。}}</p>
+      </div>
+      <ul>
+        <li><b>是什么</b>：……</li>
+        <li><b>解决什么</b>：……</li>
+        <li><b>代价是什么</b>：……</li>
+      </ul>
+    </section>
+
+    <!-- ② 从问题出发：先痛点，后概念 -->
+    <section id="s2">
+      <h2><span class="num">02</span>为什么会有它</h2>
+      <p class="sec-goal">目标：先感受到问题，概念才有落点。</p>
+      <p>{{描述没有它的时候，人们遇到的具体麻烦。用一个小场景。}}</p>
+      <figure>
+        <!-- 图 1：问题场景图。见 references/svg-guide.md -->
+        <svg viewBox="0 0 720 260" role="img" aria-label="{{图1的文字描述}}">
+          <text x="360" y="130" text-anchor="middle" fill="var(--fg-dim)" font-size="15">图 1 占位</text>
+        </svg>
+        <figcaption><b>图 1 · </b>{{图注：一句话说明图在说什么}}</figcaption>
+      </figure>
+    </section>
+
+    <!-- ③ 直觉类比：用已知锚定未知 -->
+    <section id="s3">
+      <h2><span class="num">03</span>先建立直觉</h2>
+      <p class="sec-goal">目标：用一个熟悉的事物做锚点。</p>
+      <div class="callout key">
+        <span class="lbl">打个比方</span>
+        <p>{{类比。随后必须说明"这个比方在哪里会失效"。}}</p>
+      </div>
+      <figure>
+        <svg viewBox="0 0 720 300" role="img" aria-label="{{图2的文字描述}}">
+          <text x="360" y="150" text-anchor="middle" fill="var(--fg-dim)" font-size="15">图 2 占位</text>
+        </svg>
+        <figcaption><b>图 2 · </b>{{图注}}</figcaption>
+      </figure>
+    </section>
+
+    <!-- ④ 核心机制：正式定义 + 拆解 -->
+    <section id="s4">
+      <h2><span class="num">04</span>它到底怎么运作</h2>
+      <p class="sec-goal">目标：从直觉过渡到准确表述，逐层拆开。</p>
+      <h3>准确定义</h3>
+      <p>……</p>
+      <h3>拆成几步看</h3>
+      <ol>
+        <li><b>第一步</b>：……</li>
+        <li><b>第二步</b>：……</li>
+      </ol>
+      <figure>
+        <svg viewBox="0 0 720 340" role="img" aria-label="{{图3的文字描述}}">
+          <text x="360" y="170" text-anchor="middle" fill="var(--fg-dim)" font-size="15">图 3 占位</text>
+        </svg>
+        <figcaption><b>图 3 · </b>{{图注}}</figcaption>
+      </figure>
+    </section>
+
+    <!-- ⑤ 走一遍具体例子 -->
+    <section id="s5">
+      <h2><span class="num">05</span>走一个具体例子</h2>
+      <p class="sec-goal">目标：把抽象规则套到真实数字/场景上跑一遍。</p>
+      <div class="card">
+        <p>……</p>
+      </div>
+    </section>
+
+    <!-- ⑥ 边界与误解 -->
+    <section id="s6">
+      <h2><span class="num">06</span>边界与常见误解</h2>
+      <p class="sec-goal">目标：划出适用范围，拆掉容易踩的坑。</p>
+      <div class="callout warn">
+        <span class="lbl">常见误解</span>
+        <p><b>误解：</b>……<br><b>实际：</b>……</p>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>场景</th><th>适用吗</th><th>原因</th></tr></thead>
+          <tbody>
+            <tr><td>……</td><td>✅</td><td>……</td></tr>
+            <tr><td>……</td><td>❌</td><td>……</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ⑦ 相邻概念 -->
+    <section id="s7">
+      <h2><span class="num">07</span>和哪些概念挨着</h2>
+      <p class="sec-goal">目标：接入已有知识网络，避免孤立记忆。</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>概念</th><th>关系</th><th>关键区别</th></tr></thead>
+          <tbody><tr><td>……</td><td>……</td><td>……</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ⑧ 回顾与自测 -->
+    <section id="s8">
+      <h2><span class="num">08</span>回顾与自测</h2>
+      <p class="sec-goal">目标：主动回忆一次，记忆才留得住。</p>
+      <div class="callout ok">
+        <span class="lbl">一页速查</span>
+        <ul style="margin:0"><li>……</li><li>……</li></ul>
+      </div>
+      <details class="quiz"><summary>{{问题 1}}</summary><div class="ans"><p>……</p></div></details>
+      <details class="quiz"><summary>{{问题 2}}</summary><div class="ans"><p>……</p></div></details>
+    </section>
+
+    <!-- ⑨ 延伸 -->
+    <section id="s9">
+      <h2><span class="num">09</span>想再深入</h2>
+      <p class="sec-goal">目标：给出下一步的确定路径。</p>
+      <ul>
+        <li><a href="{{URL}}">{{资料名}}</a> — {{为什么值得读}}</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <aside class="toc" aria-label="目录">
+    <div class="toc-title">目录</div>
+    <ol>
+      <li><a href="#s1">一句话讲清</a></li>
+      <li><a href="#s2">为什么会有它</a></li>
+      <li><a href="#s3">先建立直觉</a></li>
+      <li><a href="#s4">它到底怎么运作</a></li>
+      <li><a href="#s5">走一个具体例子</a></li>
+      <li><a href="#s6">边界与常见误解</a></li>
+      <li><a href="#s7">和哪些概念挨着</a></li>
+      <li><a href="#s8">回顾与自测</a></li>
+      <li><a href="#s9">想再深入</a></li>
+    </ol>
+  </aside>
+
+  <footer>
+    <span>原始提问见同目录 <a href="./input.md">input.md</a>，纯文本版见 <a href="./output.md">output.md</a></span>
+    <span><a href="../index.html">← 领域索引</a> · <a href="../../index.html">总索引</a></span>
+  </footer>
+</div>
+
+<button class="theme-btn" id="themeBtn" title="切换主题" aria-label="切换深浅色主题">◐</button>
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById('themeBtn');
+  var saved=null; try{saved=localStorage.getItem('kg-theme')}catch(e){}
+  if(saved){root.setAttribute('data-theme',saved)}
+  btn.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme');
+    if(cur!=='dark'&&cur!=='light'){
+      cur=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+    }
+    var next=cur==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('kg-theme',next)}catch(e){}
+  });
+  // 目录高亮
+  var links=[].slice.call(document.querySelectorAll('aside.toc a'));
+  var map={}; links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){
+          links.forEach(function(a){a.classList.remove('active')});
+          if(map[e.target.id]) map[e.target.id].classList.add('active');
+        }
+      });
+    },{rootMargin:'-10% 0px -75% 0px'});
+    document.querySelectorAll('main section').forEach(function(s){io.observe(s)});
+  }
+})();
+</script>
+</body>
+</html>
