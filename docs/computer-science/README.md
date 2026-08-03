@@ -2,9 +2,15 @@
 
 算法、分布式系统、网络、编程语言与工程实践中的概念与原理。
 
-[← 返回总索引](../../README.md) · 共 3 条
+[← 返回总索引](../../README.md) · 共 4 条
 
 <!-- 本区块由 reindex.py 自动生成，请勿手工编辑 -->
+
+## [后缀树](suffix-tree/index.html)
+
+> 把所有后缀塞进一棵树，重复的片段就自动变成了树上的分叉点。
+
+<sub>建立 2026-08-03 · 标签 数据结构、字符串算法 · [原始输入](suffix-tree/input.md) · [纯文本](suffix-tree/output.md)</sub>
 
 ## [多 Agent 协作与编排](multi-agent-orchestration/index.html)
 

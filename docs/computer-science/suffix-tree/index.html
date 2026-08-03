@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>后缀树 · 知识拾遗</title>
+<meta name="description" content="把一段文本的所有后缀塞进同一棵树，重复出现的片段就自动变成了树上的分叉点。">
+<style>
+/* ============ 设计令牌 ============ */
+:root{
+  --bg:#fbfaf8; --bg-soft:#ffffff; --bg-sunk:#f2f0ec;
+  --fg:#1c1b19; --fg-soft:#57534e; --fg-dim:#8b857e;
+  --line:#e3e0da; --line-soft:#eeece7;
+  --accent:#2f5fd0; --accent-soft:#e8eefc;
+  --ok:#1c7c54; --ok-soft:#e3f3ec;
+  --warn:#a4661a; --warn-soft:#fbf0dd;
+  --key:#8a3ea8; --key-soft:#f5e9fa;
+  /* 图示配色（浅底） */
+  --d1:#2f5fd0; --d1-fill:#dfe8fb;
+  --d2:#1c7c54; --d2-fill:#dcefe6;
+  --d3:#a4661a; --d3-fill:#f8ecd8;
+  --d4:#8a3ea8; --d4-fill:#f1e4f7;
+  --d5:#5b6470; --d5-fill:#e7e9ec;
+  --shadow:0 1px 2px rgba(20,18,15,.05), 0 8px 24px rgba(20,18,15,.05);
+  --radius:14px;
+  --maxw:820px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14151a; --bg-soft:#1b1d23; --bg-sunk:#101115;
+    --fg:#e9e7e3; --fg-soft:#b3b0aa; --fg-dim:#807d77;
+    --line:#2c2f37; --line-soft:#23262c;
+    --accent:#88aaff; --accent-soft:#1d2436;
+    --ok:#6fcfa0; --ok-soft:#152a22;
+    --warn:#e0a962; --warn-soft:#2d2417;
+    --key:#cd9bea; --key-soft:#26192d;
+    --d1:#88aaff; --d1-fill:#1e2740;
+    --d2:#6fcfa0; --d2-fill:#162a23;
+    --d3:#e0a962; --d3-fill:#2c2418;
+    --d4:#cd9bea; --d4-fill:#271a2e;
+    --d5:#98a0ac; --d5-fill:#222630;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.30);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14151a; --bg-soft:#1b1d23; --bg-sunk:#101115;
+  --fg:#e9e7e3; --fg-soft:#b3b0aa; --fg-dim:#807d77;
+  --line:#2c2f37; --line-soft:#23262c;
+  --accent:#88aaff; --accent-soft:#1d2436;
+  --ok:#6fcfa0; --ok-soft:#152a22;
+  --warn:#e0a962; --warn-soft:#2d2417;
+  --key:#cd9bea; --key-soft:#26192d;
+  --d1:#88aaff; --d1-fill:#1e2740;
+  --d2:#6fcfa0; --d2-fill:#162a23;
+  --d3:#e0a962; --d3-fill:#2c2418;
+  --d4:#cd9bea; --d4-fill:#271a2e;
+  --d5:#98a0ac; --d5-fill:#222630;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.30);
+}
+
+/* ============ 基础排版 ============ */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  font-size:17px; line-height:1.85;
+  text-rendering:optimizeLegibility;
+}
+p{margin:0 0 1em}
+a{color:var(--accent); text-underline-offset:3px}
+code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:.88em}
+:not(pre)>code{background:var(--bg-sunk);border:1px solid var(--line-soft);border-radius:5px;padding:.1em .38em}
+pre{background:var(--bg-sunk);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.6}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ============ 骨架 ============ */
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 20px 80px}
+/* 宽屏时把正文推离右侧导航栏，正文仍在剩余空间里视觉居中 */
+@media (min-width:1180px){ .wrap{margin-left:auto; margin-right:250px} }
+header.top{padding:52px 0 22px; border-bottom:1px solid var(--line)}
+main{min-width:0}
+
+.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--fg-dim);margin-bottom:14px}
+.kicker .tag{background:var(--bg-sunk);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+h1{font-size:clamp(28px,4.4vw,40px); line-height:1.3; margin:0 0 14px; letter-spacing:-.01em}
+.oneliner{font-size:19px;line-height:1.7;color:var(--fg-soft);margin:0;max-width:64ch}
+
+/* ============ 章节导航 · 可拖动的阅读进度轨道 ============ */
+.rail{position:fixed; top:0; right:0; height:100vh; width:34px; z-index:20;
+      display:flex; align-items:center; pointer-events:none}
+@media (min-width:1180px){ .rail{width:250px; padding-right:16px} }
+.rail-inner{position:relative; width:100%; height:min(74vh,640px)}
+.rail-track{position:absolute; right:0; top:0; width:2px; height:100%;
+            background:var(--line); border-radius:2px; pointer-events:auto; cursor:pointer}
+/* 看不见的加宽热区，手指也点得中 */
+.rail-track::before{content:""; position:absolute; right:-13px; top:-8px; width:28px; height:calc(100% + 16px)}
+.rail-fill{position:absolute; right:0; top:0; width:2px; height:0;
+           background:var(--accent); border-radius:2px}
+.rail-thumb{position:absolute; right:-4px; top:0; width:10px; height:10px; border-radius:50%;
+            background:var(--accent); box-shadow:0 0 0 3px var(--bg); transform:translateY(-50%);
+            cursor:grab; pointer-events:auto; touch-action:none}
+.rail-thumb:active{cursor:grabbing}
+.rail-thumb:focus-visible{outline:2px solid var(--accent); outline-offset:4px}
+.rail.dragging .rail-thumb{transform:translateY(-50%) scale(1.35)}
+
+.rail-item{position:absolute; right:-3px; transform:translateY(-50%);
+           display:flex; flex-direction:row-reverse; align-items:center; gap:10px;
+           text-decoration:none; pointer-events:auto; white-space:nowrap}
+.rail-item .dot{width:8px; height:8px; border-radius:50%; flex:none;
+                background:var(--bg); box-shadow:inset 0 0 0 2px var(--line);
+                transition:box-shadow .15s, background .15s}
+.rail-item .lbl{font-size:12.5px; line-height:1.5; color:var(--fg-dim);
+                opacity:0; transform:translateX(8px); transition:opacity .18s, transform .18s, color .15s;
+                background:var(--bg-soft); border:1px solid var(--line); border-radius:7px;
+                padding:3px 9px; box-shadow:var(--shadow)}
+.rail-item:hover .dot{box-shadow:inset 0 0 0 2px var(--fg-dim)}
+.rail-item.done .dot{box-shadow:inset 0 0 0 2px var(--accent)}
+.rail-item.active .dot{background:var(--accent); box-shadow:inset 0 0 0 2px var(--accent)}
+.rail-item.active .lbl{color:var(--accent); font-weight:600}
+/* 窄屏：标签平时收起，悬停或拖动时以气泡形式浮出 */
+.rail-item:hover .lbl, .rail-item:focus-visible .lbl,
+.rail.dragging .rail-item.active .lbl{opacity:1; transform:none}
+/* 宽屏：标签常驻，退化成朴素文字 */
+@media (min-width:1180px){
+  .rail-item .lbl{opacity:1; transform:none; background:none; border:0; box-shadow:none; padding:0}
+  .rail-item:hover .lbl{color:var(--fg)}
+}
+
+/* ============ 分节 ============ */
+section{padding-top:44px; scroll-margin-top:24px}
+section > h2{
+  font-size:24px; line-height:1.4; margin:0 0 6px; letter-spacing:-.005em;
+  display:flex; align-items:baseline; gap:12px;
+}
+section > h2 .num{
+  flex:none; font-size:13px; font-variant-numeric:tabular-nums; color:var(--accent);
+  background:var(--accent-soft); border-radius:8px; padding:2px 9px; font-weight:600;
+}
+.sec-goal{margin:0 0 18px; color:var(--fg-dim); font-size:14.5px}
+h3{font-size:18px;margin:1.8em 0 .5em}
+ul,ol{padding-left:1.35em;margin:0 0 1em}
+li{margin:.3em 0}
+li::marker{color:var(--fg-dim)}
+
+/* ============ 卡片 / 提示块 ============ */
+.card{background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
+      padding:20px 22px;box-shadow:var(--shadow);margin:18px 0}
+.card > :last-child{margin-bottom:0}
+.callout{border-radius:var(--radius);padding:16px 20px;margin:18px 0;border:1px solid;font-size:16px}
+.callout > :last-child{margin-bottom:0}
+.callout .lbl{display:block;font-size:12px;letter-spacing:.1em;font-weight:700;margin-bottom:6px;opacity:.95}
+.callout.tldr{background:var(--accent-soft);border-color:transparent;color:var(--fg)}
+.callout.tldr .lbl{color:var(--accent)}
+.callout.key {background:var(--key-soft); border-color:transparent}
+.callout.key .lbl{color:var(--key)}
+.callout.warn{background:var(--warn-soft);border-color:transparent}
+.callout.warn .lbl{color:var(--warn)}
+.callout.ok  {background:var(--ok-soft);  border-color:transparent}
+.callout.ok .lbl{color:var(--ok)}
+
+/* ============ 图示 ============ */
+figure{margin:24px 0;padding:0}
+figure svg{display:block;width:100%;height:auto;
+  background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius)}
+figure svg text{font-family:inherit}
+figcaption{margin-top:10px;font-size:14px;color:var(--fg-dim);line-height:1.65;text-align:center}
+figcaption b{color:var(--fg-soft)}
+/* 图内小标题：把一张大图切成几块时用 */
+figure .fig-note{margin-top:6px;font-size:13px;color:var(--fg-dim);text-align:center}
+/* 天生窄高的图（多见于工具渲染的树/时序）铺满正文宽会被放大到字号失真，用它限宽 */
+figure.narrow svg{max-width:min(100%,380px);margin-inline:auto}
+
+/* ============ 表格 ============ */
+.table-scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:var(--radius)}
+table{border-collapse:collapse;width:100%;font-size:15.5px;min-width:460px}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line-soft);vertical-align:top}
+thead th{background:var(--bg-sunk);font-size:13.5px;letter-spacing:.02em;color:var(--fg-soft);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+
+/* ============ 自测 ============ */
+.quiz{border:1px solid var(--line);border-radius:12px;background:var(--bg-soft);margin:12px 0;overflow:hidden}
+.quiz summary{cursor:pointer;padding:13px 18px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:flex-start}
+.quiz summary::-webkit-details-marker{display:none}
+.quiz summary::before{content:"?";flex:none;width:22px;height:22px;border-radius:6px;background:var(--accent-soft);
+  color:var(--accent);font-size:13px;display:grid;place-items:center;margin-top:3px}
+.quiz[open] summary{border-bottom:1px solid var(--line-soft)}
+.quiz .ans{padding:14px 18px 4px;color:var(--fg-soft)}
+.quiz .ans > :last-child{margin-bottom:1em}
+
+/* ============ 页脚 ============ */
+footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--line);
+  font-size:14px;color:var(--fg-dim);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+footer a{color:var(--fg-soft)}
+
+.theme-btn{position:fixed;left:16px;bottom:16px;z-index:21;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--bg-soft);color:var(--fg-soft);cursor:pointer;
+  box-shadow:var(--shadow);font-size:16px;line-height:1}
+.theme-btn:hover{color:var(--fg)}
+
+@media print{
+  .theme-btn,.rail{display:none}
+  .wrap{margin:0 auto;max-width:none}
+  body{background:#fff;font-size:12pt}
+  .quiz[open] .ans,.quiz .ans{display:block}
+  section{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="kicker">
+      <span class="tag">计算机科学</span>
+      <span class="tag">数据结构</span>
+      <span class="tag">字符串算法</span>
+      <span>2026-08-03</span>
+    </div>
+    <h1>后缀树</h1>
+    <p class="oneliner">把一段文本的所有后缀塞进同一棵树，重复出现的片段就自动变成了树上的分叉点——不用去找，它们已经在那儿了。</p>
+  </header>
+
+  <main>
+
+    <section id="s1">
+      <h2><span class="num">01</span>一句话讲清</h2>
+      <p class="sec-goal">目标：30 秒建立最粗的正确认知。</p>
+      <div class="callout tldr">
+        <span class="lbl">TL;DR</span>
+        <p>后缀树把一段文本的<b>所有后缀</b>（从每个位置一直到结尾的那一截）装进同一棵树，开头相同的部分合并成同一条路径。这么一装，“文本里哪些片段重复出现过”就不用再去找了——<b>它们恰好就是树上那些有分叉的点</b>。</p>
+      </div>
+      <ul>
+        <li><b>是什么</b>：一棵压缩存放了全部 n 个后缀的树，n 个叶子、不超过 n−1 个内部节点。</li>
+        <li><b>解决什么</b>：子串查询、最长重复子串、最长公共子串这一大类问题，从“扫描文本”变成“沿树走路径”。</li>
+        <li><b>代价是什么</b>：空间开销大（通常是文本本身的十几到几十倍），线性构建算法以难写著称；工程上常被后缀数组取代。</li>
+      </ul>
+    </section>
+
+    <section id="s2">
+      <h2><span class="num">02</span>为什么会有它</h2>
+      <p class="sec-goal">目标：先感受到问题，概念才有落点。</p>
+      <p>你有一份 10 MB 的日志，想找出反复出现的模板串。最直接的想法是：把所有子串枚举出来，两两比一比。</p>
+      <p>这个想法一上来就撞墙。长度 n 的文本有 <code>n(n+1)/2</code> 个子串——<code>n = 1000</code> 时是 500,500 个，<code>n = 10000</code> 时就是 5000 万个。还没开始比较，光是列举就已经超预算了。</p>
+      <div class="callout key">
+        <span class="lbl">整个数据结构就建立在这一句话上</span>
+        <p><b>任何子串，都是某个后缀的前缀。</b></p>
+        <p>拿 <code>banana</code> 里的 <code>ana</code> 举例：它是后缀 <code>anana</code> 的前缀，也是后缀 <code>ana</code> 的前缀。反过来说，只要你手里攥着全部 n 个后缀，所有 <code>n(n+1)/2</code> 个子串就都已经在里面了，一个都不缺。</p>
+        <p>于是要管的东西从<b>平方个</b>降到<b>线性个</b>。这是后缀树能成立的全部理由。</p>
+      </div>
+      <figure>
+        <svg viewBox="0 0 720 312" role="img" aria-label="上半部分是文本的所有子串共有 n 乘 n 加一除以二个，下半部分是全部 n 个后缀，每个子串都是某个后缀的前缀">
+          <g font-size="15" font-weight="600">
+            <text x="20" y="30" fill="var(--d3)">所有子串</text>
+            <text x="20" y="204" fill="var(--d2)">所有后缀</text>
+          </g>
+          <g font-size="19" fill="var(--fg)" text-anchor="middle" font-family="ui-monospace,monospace">
+            <text x="142" y="62">b</text><text x="186" y="62">a</text><text x="230" y="62">n</text>
+            <text x="274" y="62">a</text><text x="318" y="62">n</text><text x="362" y="62">a</text>
+          </g>
+          <g font-size="11.5" fill="var(--fg-dim)" text-anchor="middle">
+            <text x="142" y="80">0</text><text x="186" y="80">1</text><text x="230" y="80">2</text>
+            <text x="274" y="80">3</text><text x="318" y="80">4</text><text x="362" y="80">5</text>
+          </g>
+          <g fill="var(--d3-fill)" stroke="var(--d3)" stroke-width="1.5">
+            <rect x="120" y="90"  width="132" height="15" rx="4"/>
+            <rect x="164" y="111" width="132" height="15" rx="4"/>
+            <rect x="252" y="132" width="132" height="15" rx="4"/>
+          </g>
+          <g font-size="12" fill="var(--fg-soft)" font-family="ui-monospace,monospace">
+            <text x="264" y="102">ban</text><text x="308" y="123">ana</text><text x="396" y="144">ana</text>
+          </g>
+          <text x="252" y="166" font-size="15" fill="var(--fg-dim)" text-anchor="middle">⋮</text>
+          <g font-size="13.5" fill="var(--d3)">
+            <text x="470" y="104">共 n(n+1)/2 个</text>
+          </g>
+          <g font-size="12.5" fill="var(--fg-dim)">
+            <text x="470" y="126">n = 1000 → 500,500</text>
+          </g>
+          <line x1="20" y1="182" x2="700" y2="182" stroke="var(--line)" stroke-dasharray="4 5"/>
+          <g fill="var(--d2-fill)" stroke="var(--d2)" stroke-width="1.5">
+            <rect x="120" y="216" width="264" height="13" rx="4"/>
+            <rect x="164" y="234" width="220" height="13" rx="4"/>
+            <rect x="208" y="252" width="176" height="13" rx="4"/>
+            <rect x="252" y="270" width="132" height="13" rx="4"/>
+            <rect x="296" y="288" width="88"  height="13" rx="4"/>
+          </g>
+          <g font-size="11.5" fill="var(--fg-dim)" text-anchor="end">
+            <text x="112" y="227">0</text><text x="112" y="245">1</text><text x="112" y="263">2</text>
+            <text x="112" y="281">3</text><text x="112" y="299">4</text>
+          </g>
+          <g font-size="13.5" fill="var(--d2)">
+            <text x="470" y="252">只有 n 个</text>
+          </g>
+          <g font-size="12.5" fill="var(--fg-dim)">
+            <text x="470" y="274">n = 1000 → 1,000</text>
+          </g>
+          <text x="360" y="200" font-size="13.5" fill="var(--fg)" text-anchor="middle" font-weight="600">每个子串都是某个后缀的前缀，所以管住后缀就管住了一切</text>
+        </svg>
+        <figcaption><b>图 1 · </b>不用枚举平方个子串，n 个后缀里已经装下了它们全部。</figcaption>
+      </figure>
+    </section>
+
+    <section id="s3">
+      <h2><span class="num">03</span>先建立直觉</h2>
+      <p class="sec-goal">目标：用一个熟悉的事物做锚点。</p>
+      <div class="callout key">
+        <span class="lbl">打个比方</span>
+        <p><code>/usr/local/bin</code> 和 <code>/usr/local/lib</code> 共享 <code>/usr/local</code> 这段开头。文件系统不会把这段路径存两遍——它自动把公共部分合并成同一串目录节点，到 <code>local</code> 那里才分叉。</p>
+        <p>后缀树对文本做的是同一件事：<b>把每个后缀当成一条“路径”，开头相同的自动合并</b>。</p>
+        <p>关键在于那个分叉点。<b>一个目录下有多个子目录，恰恰说明这段路径被多条路径共享过。</b>翻译回文本，就是：这段文本重复出现了。</p>
+      </div>
+      <figure>
+        <svg viewBox="0 0 720 296" role="img" aria-label="上半是两条文件路径共享前缀后合并成树并在 local 处分叉，下半是两个后缀共享 ana 后在同一位置分叉，两者结构相同">
+          <defs>
+            <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--d5)"/>
+            </marker>
+          </defs>
+          <g font-size="13" fill="var(--fg-dim)">
+            <text x="24" y="30">文件系统里的路径</text>
+            <text x="24" y="172">banana$ 的两个后缀</text>
+          </g>
+          <g font-size="16" font-family="ui-monospace,monospace">
+            <text x="24" y="62"><tspan fill="var(--d1)">/usr/local</tspan><tspan fill="var(--fg-dim)">/bin</tspan></text>
+            <text x="24" y="94"><tspan fill="var(--d1)">/usr/local</tspan><tspan fill="var(--fg-dim)">/lib</tspan></text>
+            <text x="24" y="204"><tspan fill="var(--d1)">ana</tspan><tspan fill="var(--fg-dim)">na$</tspan></text>
+            <text x="24" y="236"><tspan fill="var(--d1)">ana</tspan><tspan fill="var(--fg-dim)">$</tspan></text>
+          </g>
+          <g stroke="var(--d5)" stroke-width="1.5">
+            <line x1="252" y1="78" x2="316" y2="78" marker-end="url(#arrA)"/>
+            <line x1="252" y1="220" x2="316" y2="220" marker-end="url(#arrA)"/>
+          </g>
+          <g font-size="11.5" fill="var(--fg-dim)" text-anchor="middle">
+            <text x="284" y="70">合并</text>
+            <text x="284" y="212">合并</text>
+          </g>
+          <g stroke-width="1.5">
+            <rect x="340" y="62" width="62" height="32" rx="8" fill="var(--d1-fill)" stroke="var(--d1)"/>
+            <rect x="424" y="62" width="72" height="32" rx="8" fill="var(--d1-fill)" stroke="var(--d1)" stroke-width="2.6"/>
+            <rect x="530" y="38" width="58" height="28" rx="8" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <rect x="530" y="90" width="58" height="28" rx="8" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <line x1="402" y1="78" x2="420" y2="78" stroke="var(--d5)" marker-end="url(#arrA)"/>
+            <path d="M496,78 L512,78 L512,52 L526,52" fill="none" stroke="var(--d5)" marker-end="url(#arrA)"/>
+            <path d="M496,78 L512,78 L512,104 L526,104" fill="none" stroke="var(--d5)" marker-end="url(#arrA)"/>
+
+            <rect x="340" y="204" width="62" height="32" rx="8" fill="var(--d1-fill)" stroke="var(--d1)"/>
+            <rect x="424" y="204" width="72" height="32" rx="8" fill="var(--d1-fill)" stroke="var(--d1)" stroke-width="2.6"/>
+            <rect x="530" y="180" width="58" height="28" rx="8" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <rect x="530" y="232" width="58" height="28" rx="8" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <line x1="402" y1="220" x2="420" y2="220" stroke="var(--d5)" marker-end="url(#arrA)"/>
+            <path d="M496,220 L512,220 L512,194 L526,194" fill="none" stroke="var(--d5)" marker-end="url(#arrA)"/>
+            <path d="M496,220 L512,220 L512,246 L526,246" fill="none" stroke="var(--d5)" marker-end="url(#arrA)"/>
+          </g>
+          <g font-size="14" fill="var(--fg)" text-anchor="middle" dominant-baseline="middle" font-family="ui-monospace,monospace">
+            <text x="371" y="78">usr</text><text x="460" y="78">local</text>
+            <text x="559" y="52">bin</text><text x="559" y="104">lib</text>
+            <text x="371" y="220">a</text><text x="460" y="220">na</text>
+            <text x="559" y="194">na$</text><text x="559" y="246">$</text>
+          </g>
+          <g font-size="12.5" fill="var(--d1)" text-anchor="middle">
+            <text x="460" y="136">这里分叉 = 路径被共享</text>
+            <text x="460" y="278">这里分叉 = ana 出现了两次</text>
+          </g>
+          <line x1="20" y1="152" x2="700" y2="152" stroke="var(--line)" stroke-dasharray="4 5"/>
+        </svg>
+        <figcaption><b>图 2 · </b>上下两半结构完全相同——分叉点就是“这段开头被不止一个人用过”的标志。</figcaption>
+      </figure>
+      <div class="callout warn">
+        <span class="lbl">这个比方在哪里会失效</span>
+        <p><b>目录是人建的，分叉有语义；后缀树的分叉纯粹由字符决定。</b><code>/usr/local</code> 之所以被共享是因为有人这么设计，而 <code>ana</code> 成为一个节点不代表它有任何意义——它只是碰巧重复了。</p>
+        <p><b>文件系统不压缩独苗路径，后缀树压缩。</b><code>/a/b/c</code> 三层就是三个目录；而后缀树会把一串没有分叉的边压成一条边，只记录“原文的第几位到第几位”。这一步正是它空间能做到 O(n) 的原因。</p>
+        <p><b>路径是有限且人为的，后缀必须一个不少。</b>后缀树要容纳全部 n 个后缀，没得挑。</p>
+      </div>
+    </section>
+
+    <section id="s4">
+      <h2><span class="num">04</span>它到底怎么运作</h2>
+      <p class="sec-goal">目标：从直觉过渡到准确表述，逐层拆开。</p>
+
+      <h3>第一步：把后缀列出来</h3>
+      <p>约定用 <code>banana$</code> 做例子。<code>$</code> 是人为加的终止符，只出现一次，且不在原字母表里。</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>起始下标</th><th>后缀</th><th>起始下标</th><th>后缀</th></tr></thead>
+          <tbody>
+            <tr><td><code>0</code></td><td><code>banana$</code></td><td><code>4</code></td><td><code>na$</code></td></tr>
+            <tr><td><code>1</code></td><td><code>anana$</code></td><td><code>5</code></td><td><code>a$</code></td></tr>
+            <tr><td><code>2</code></td><td><code>nana$</code></td><td><code>6</code></td><td><code>$</code></td></tr>
+            <tr><td><code>3</code></td><td><code>ana$</code></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout key">
+        <span class="lbl">为什么非要加 $</span>
+        <p>因为它保证<b>没有任何后缀是另一个后缀的前缀</b>。不加的话，<code>a</code> 是 <code>ana</code> 的前缀，它就会半路停在某个内部节点上，而不是落到叶子。这样一来“叶子数 = 后缀数”“子树里的叶子数 = 出现次数”这些性质全部失效（这种树叫<b>隐式后缀树</b>）。<code>$</code> 不是装饰，是为了让性质干净。</p>
+      </div>
+
+      <h3>第二步：合并公共前缀，再压掉独苗</h3>
+      <ol>
+        <li>先想成一棵普通的 trie：每个后缀一条从根往下的路径，开头相同的部分共用。</li>
+        <li>但这样节点数最坏是 O(n²)（想想 <code>aaaa…a</code>）。所以要<b>压缩</b>：把中间没有分叉的一连串边合并成一条边。</li>
+        <li>边上不存字符串本身，只存<b>两个整数</b>——原文里的起点和长度。于是整棵树的空间是 O(n)，跟文本本身一个量级。</li>
+      </ol>
+      <p>压缩之后，<code>banana$</code> 的后缀树长这样：</p>
+      <figure class="narrow">
+        <svg viewBox="0.00 0.00 296.00 331.00" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="后缀树结构图：banana$ 的所有后缀构成一棵树，圆角框是内部节点即重复出现的片段，方框叶子是后缀的起始下标">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 327.47)">
+<title>suffixtree</title>
+
+<g id="node1" class="node">
+<title>R</title>
+<ellipse fill="var(--d1-fill)" stroke="var(--d1)" stroke-width="1.4" cx="157.24" cy="-306.91" rx="16.56" ry="16.56"/>
+<text xml:space="preserve" text-anchor="middle" x="157.24" y="-304.31" font-family="sans-serif" font-size="13.00" fill="var(--fg)">根</text>
+</g>
+
+<g id="node2" class="node">
+<title>L6</title>
+<polygon fill="var(--d2-fill)" stroke="var(--d1)" stroke-width="1.4" points="24.48,-218.9 0,-218.9 0,-197.3 24.48,-197.3 24.48,-218.9"/>
+<text xml:space="preserve" text-anchor="middle" x="12.24" y="-204" font-family="sans-serif" font-size="13.00" fill="var(--fg)">6</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>R&#45;&gt;L6</title>
+<path fill="none" stroke="var(--d5)" stroke-width="1.2" d="M143.35,-297.34C121.23,-283.6 76.76,-255.58 40.24,-230.1 37.54,-228.22 34.73,-226.19 31.97,-224.16"/>
+<polygon fill="var(--d5)" stroke="var(--d5)" stroke-width="1.2" points="33.46,-222.22 26.38,-219.99 30.53,-226.14 33.46,-222.22"/>
+<text xml:space="preserve" text-anchor="middle" x="97.95" y="-255.95" font-family="sans-serif" font-size="12.00" fill="var(--fg)">$</text>
+</g>
+
+<g id="node3" class="node">
+<title>A</title>
+<path fill="var(--d3-fill)" stroke="var(--d1)" stroke-width="1.4" d="M115.99,-230.1C115.99,-230.1 68.49,-230.1 68.49,-230.1 62.49,-230.1 56.49,-224.1 56.49,-218.1 56.49,-218.1 56.49,-198.1 56.49,-198.1 56.49,-192.1 62.49,-186.1 68.49,-186.1 68.49,-186.1 115.99,-186.1 115.99,-186.1 121.99,-186.1 127.99,-192.1 127.99,-198.1 127.99,-198.1 127.99,-218.1 127.99,-218.1 127.99,-224.1 121.99,-230.1 115.99,-230.1"/>
+<text xml:space="preserve" text-anchor="middle" x="92.24" y="-213.75" font-family="sans-serif" font-size="13.00" fill="var(--fg)">a</text>
+<text xml:space="preserve" text-anchor="middle" x="92.24" y="-197.25" font-family="sans-serif" font-size="13.00" fill="var(--fg)">出现 3 次</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>R&#45;&gt;A</title>
+<path fill="none" stroke="var(--d5)" stroke-width="1.2" d="M148.2,-292.45C138.72,-278.32 123.52,-255.69 111.36,-237.58"/>
+<polygon fill="var(--d5)" stroke="var(--d5)" stroke-width="1.2" points="113.64,-236.58 107.71,-232.14 109.58,-239.32 113.64,-236.58"/>
+<text xml:space="preserve" text-anchor="middle" x="134.31" y="-255.95" font-family="sans-serif" font-size="12.00" fill="var(--fg)">a</text>
+</g>
+
+<g id="node8" class="node">
+<title>C</title>
+<path fill="var(--d3-fill)" stroke="var(--d1)" stroke-width="1.4" d="M219.99,-230.1C219.99,-230.1 172.49,-230.1 172.49,-230.1 166.49,-230.1 160.49,-224.1 160.49,-218.1 160.49,-218.1 160.49,-198.1 160.49,-198.1 160.49,-192.1 166.49,-186.1 172.49,-186.1 172.49,-186.1 219.99,-186.1 219.99,-186.1 225.99,-186.1 231.99,-192.1 231.99,-198.1 231.99,-198.1 231.99,-218.1 231.99,-218.1 231.99,-224.1 225.99,-230.1 219.99,-230.1"/>
+<text xml:space="preserve" text-anchor="middle" x="196.24" y="-213.75" font-family="sans-serif" font-size="13.00" fill="var(--fg)">na</text>
+<text xml:space="preserve" text-anchor="middle" x="196.24" y="-197.25" font-family="sans-serif" font-size="13.00" fill="var(--fg)">出现 2 次</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>R&#45;&gt;C</title>
+<path fill="none" stroke="var(--d5)" stroke-width="1.2" d="M163.33,-290.78C168.93,-276.89 177.38,-255.91 184.32,-238.69"/>
+<polygon fill="var(--d5)" stroke="var(--d5)" stroke-width="1.2" points="186.56,-239.68 186.91,-232.27 182.02,-237.85 186.56,-239.68"/>
+<text xml:space="preserve" text-anchor="middle" x="185.41" y="-255.95" font-family="sans-serif" font-size="12.00" fill="var(--fg)">na</text>
+</g>
+
+<g id="node11" class="node">
+<title>L0</title>
+<polygon fill="var(--d2-fill)" stroke="var(--d1)" stroke-width="1.4" points="288.48,-218.9 264,-218.9 264,-197.3 288.48,-197.3 288.48,-218.9"/>
+<text xml:space="preserve" text-anchor="middle" x="276.24" y="-204" font-family="sans-serif" font-size="13.00" fill="var(--fg)">0</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>R&#45;&gt;L0</title>
+<path fill="none" stroke="var(--d5)" stroke-width="1.2" d="M169.98,-295.55C190.82,-278.59 232.36,-244.8 256.87,-224.86"/>
+<polygon fill="var(--d5)" stroke="var(--d5)" stroke-width="1.2" points="258.3,-226.85 262.19,-220.53 255.21,-223.05 258.3,-226.85"/>
+<text xml:space="preserve" text-anchor="middle" x="246.56" y="-255.95" font-family="sans-serif" font-size="12.00" fill="var(--fg)">banana$</text>
+</g>
+
+<g id="node4" class="node">
+<title>L5</title>
+<polygon fill="var(--d2-fill)" stroke="var(--d1)" stroke-width="1.4" points="39.48,-114.65 15,-114.65 15,-93.05 39.48,-93.05 39.48,-114.65"/>
+<text xml:space="preserve" text-anchor="middle" x="27.24" y="-99.75" font-family="sans-serif" font-size="13.00" fill="var(--fg)">5</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>A&#45;&gt;L5</title>
+<path fill="none" stroke="var(--d5)" stroke-width="1.2" d="M78.46,-185.42C66.56,-166.71 49.6,-140.02 38.51,-122.57"/>
+<polygon fill="var(--d5)" stroke="var(--d5)" stroke-width="1.2" points="40.66,-121.39 34.83,-116.8 36.52,-124.02 40.66,-121.39"/>
+<text xml:space="preserve" text-anchor="middle" x="67.38" y="-151.7" font-family="sans-serif" font-size="12.00" fill="var(--fg)">$</text>
+</g>
+
+<g id="node5" class="node">
+<title>B</title>
+<path fill="var(--d3-fill)" stroke="var(--d1)" stroke-width="3" d="M130.99,-125.85C130.99,-125.85 83.49,-125.85 83.49,-125.85 77.49,-125.85 71.49,-119.85 71.49,-113.85 71.49,-113.85 71.49,-93.85 71.49,-93.85 71.49,-87.85 77.49,-81.85 83.49,-81.85 83.49,-81.85 130.99,-81.85 130.99,-81.85 136.99,-81.85 142.99,-87.85 142.99,-93.85 142.99,-93.85 142.99,-113.85 142.99,-113.85 142.99,-119.85 136.99,-125.85 130.99,-125.85"/>
+<text xml:space="preserve" text-anchor="middle" x="107.24" y="-109.5" font-family="sans-serif" font-size="13.00" fill="var(--fg)">ana</text>
+<text xml:space="preserve" text-anchor="middle" x="107.24" y="-93" font-family="sans-serif" font-size="13.00" fill="var(--fg)">出现 2 次</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>A&#45;&gt;B</title>
+<path fill="none" stroke="var(--d5)" stroke-width="1.2" d="M95.42,-185.42C97.54,-170.97 100.36,-151.77 102.71,-135.74"/>
+<polygon fill="var(--d5)" stroke="var(--d5)" stroke-width="1.2" points="105.1,-136.29 103.7,-129.01 100.26,-135.58 105.1,-136.29"/>
+<text xml:space="preserve" text-anchor="middle" x="108.14" y="-151.7" font-family="sans-serif" font-size="12.00" fill="var(--fg)">na</text>
+</g>
+
+<g id="node6" class="node">
+<title>L3</title>
+<polygon fill="var(--d2-fill)" stroke="var(--d1)" stroke-width="1.4" points="91.48,-21.6 67,-21.6 67,0 91.48,0 91.48,-21.6"/>
+<text xml:space="preserve" text-anchor="middle" x="79.24" y="-6.7" font-family="sans-serif" font-size="13.00" fill="var(--fg)">3</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>B&#45;&gt;L3</title>
+<path fill="none" stroke="var(--d5)" stroke-width="1.2" d="M96.06,-80.41C93.01,-73.61 89.95,-66.04 87.74,-58.85 84.95,-49.76 82.95,-39.38 81.6,-30.69"/>
+<polygon fill="var(--d5)" stroke="var(--d5)" stroke-width="1.2" points="84.04,-30.45 80.63,-23.86 79.19,-31.14 84.04,-30.45"/>
+<text xml:space="preserve" text-anchor="middle" x="91.49" y="-47.45" font-family="sans-serif" font-size="12.00" fill="var(--fg)">$</text>
+</g>
+
+<g id="node7" class="node">
+<title>L1</title>
+<polygon fill="var(--d2-fill)" stroke="var(--d1)" stroke-width="1.4" points="147.48,-21.6 123,-21.6 123,0 147.48,0 147.48,-21.6"/>
+<text xml:space="preserve" text-anchor="middle" x="135.24" y="-6.7" font-family="sans-serif" font-size="13.00" fill="var(--fg)">1</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>B&#45;&gt;L1</title>
+<path fill="none" stroke="var(--d5)" stroke-width="1.2" d="M114.02,-80.81C118.79,-65.29 125.1,-44.77 129.6,-30.14"/>
+<polygon fill="var(--d5)" stroke="var(--d5)" stroke-width="1.2" points="131.89,-31.04 131.6,-23.63 127.2,-29.6 131.89,-31.04"/>
+<text xml:space="preserve" text-anchor="middle" x="135.82" y="-47.45" font-family="sans-serif" font-size="12.00" fill="var(--fg)">na$</text>
+</g>
+
+<g id="node9" class="node">
+<title>L4</title>
+<polygon fill="var(--d2-fill)" stroke="var(--d1)" stroke-width="1.4" points="205.48,-114.65 181,-114.65 181,-93.05 205.48,-93.05 205.48,-114.65"/>
+<text xml:space="preserve" text-anchor="middle" x="193.24" y="-99.75" font-family="sans-serif" font-size="13.00" fill="var(--fg)">4</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>C&#45;&gt;L4</title>
+<path fill="none" stroke="var(--d5)" stroke-width="1.2" d="M195.6,-185.42C195.07,-167.21 194.31,-141.46 193.8,-124.01"/>
+<polygon fill="var(--d5)" stroke="var(--d5)" stroke-width="1.2" points="196.25,-124.01 193.6,-117.08 191.36,-124.15 196.25,-124.01"/>
+<text xml:space="preserve" text-anchor="middle" x="198.67" y="-151.7" font-family="sans-serif" font-size="12.00" fill="var(--fg)">$</text>
+</g>
+
+<g id="node10" class="node">
+<title>L2</title>
+<polygon fill="var(--d2-fill)" stroke="var(--d1)" stroke-width="1.4" points="261.48,-114.65 237,-114.65 237,-93.05 261.48,-93.05 261.48,-114.65"/>
+<text xml:space="preserve" text-anchor="middle" x="249.24" y="-99.75" font-family="sans-serif" font-size="13.00" fill="var(--fg)">2</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>C&#45;&gt;L2</title>
+<path fill="none" stroke="var(--d5)" stroke-width="1.2" d="M207.48,-185.42C217.09,-166.88 230.76,-140.5 239.81,-123.04"/>
+<polygon fill="var(--d5)" stroke="var(--d5)" stroke-width="1.2" points="241.96,-124.22 243.01,-116.88 237.61,-121.96 241.96,-124.22"/>
+<text xml:space="preserve" text-anchor="middle" x="237.16" y="-151.7" font-family="sans-serif" font-size="12.00" fill="var(--fg)">na$</text>
+</g>
+</g>
+<style>text,tspan{font-family:inherit}foreignObject div,foreignObject span,foreignObject p{color:var(--fg)!important;font-family:inherit!important}.edgeLabel,.edgeLabel rect,.labelBkg{fill:var(--bg-soft)!important;background-color:transparent!important}</style></svg>
+        <figcaption><b>图 3 · </b>圆角框是内部节点，每一个都对应一段重复出现的文本；方框叶子里的数字是该后缀在原文中的起始下标。</figcaption>
+      </figure>
+
+      <h3>第三步：三条性质，问题就解决了</h3>
+      <p>树建好之后，一切都是这三条的推论：</p>
+      <ol>
+        <li><b>从根往下走，路径拼起来就是原文的一个子串。</b>反过来，原文的每个子串都能在树上找到对应位置（可能在某条边的中间）。</li>
+        <li><b>每个内部节点，都对应一个至少出现两次的子串。</b>内部节点意味着分叉，分叉意味着这段前缀后面接了至少两种不同的字符，也就是至少被两个后缀共享——那它当然至少出现了两次。</li>
+        <li><b>某个位置的子树里有几个叶子，这个子串就出现了几次</b>，叶子上的数字就是每次出现的起始下标。</li>
+      </ol>
+      <p>于是原来那些要扫描全文的问题，全都变成了走路径：</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>要回答的问题</th><th>怎么做</th><th>代价</th></tr></thead>
+          <tbody>
+            <tr><td>子串 <code>P</code> 在不在文本里</td><td>从根沿 <code>P</code> 往下走，走得通就在</td><td>O(|P|)，<b>与文本多长无关</b></td></tr>
+            <tr><td><code>P</code> 出现了几次、在哪些位置</td><td>走到 <code>P</code> 的位置，数子树的叶子</td><td>O(|P| + 出现次数)</td></tr>
+            <tr><td><b>最长重复子串</b></td><td>找<b>字符深度最大的内部节点</b></td><td>遍历一遍树，O(n)</td></tr>
+            <tr><td>两段文本的最长公共子串</td><td>拼成广义后缀树，找同时含两边叶子的最深节点</td><td>O(n)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>至于建树本身：Ukkonen 在 1995 年给出了 <b>O(n) 的在线算法</b>（逐个字符往里加），靠“后缀链接”避免每次都从根重新往下找。算法细节相当绕，但用的时候只需要知道一件事：<b>建树是线性的，不是瓶颈。</b></p>
+    </section>
+
+    <section id="s5">
+      <h2><span class="num">05</span>走一个具体例子</h2>
+      <p class="sec-goal">目标：把规则套到真实字符串上跑一遍。</p>
+
+      <h3>找出 banana 的最长重复子串</h3>
+      <p>按第三条性质，答案是<b>字符深度最大的内部节点</b>。把图 3 里的三个内部节点列出来：</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>内部节点代表的子串</th><th>字符深度</th><th>出现次数</th><th>出现位置</th></tr></thead>
+          <tbody>
+            <tr><td><code>a</code></td><td>1</td><td>3</td><td>1、3、5</td></tr>
+            <tr><td><code>na</code></td><td>2</td><td>2</td><td>2、4</td></tr>
+            <tr><td><code>ana</code></td><td><b>3</b></td><td>2</td><td>1、3</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>最深的是 <code>ana</code>，所以 <b><code>banana</code> 的最长重复子串就是 <code>ana</code>，长度 3</b>。整个过程只是把树遍历了一遍。</p>
+
+      <h3>查一次 “ana” 走的是什么路</h3>
+      <figure>
+        <svg viewBox="0 0 720 316" role="img" aria-label="从根沿 a 和 na 两条边走到内部节点 ana，其子树下有两个叶子分别是下标 3 和 1，其余分支淡出">
+          <defs>
+            <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--d1)"/>
+            </marker>
+          </defs>
+          <g opacity=".28" stroke-width="1.5">
+            <line x1="164" y1="52" x2="86" y2="92" stroke="var(--d5)"/>
+            <rect x="52" y="92" width="42" height="26" rx="6" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <line x1="196" y1="52" x2="272" y2="92" stroke="var(--d5)"/>
+            <rect x="264" y="92" width="86" height="26" rx="6" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <line x1="152" y1="126" x2="106" y2="176" stroke="var(--d5)"/>
+            <rect x="74" y="176" width="42" height="26" rx="6" fill="var(--d5-fill)" stroke="var(--d5)"/>
+          </g>
+          <g opacity=".28" font-size="12.5" fill="var(--fg)" text-anchor="middle" dominant-baseline="middle" font-family="ui-monospace,monospace">
+            <text x="73" y="105">$</text><text x="307" y="105">na 分支</text><text x="95" y="189">$</text>
+          </g>
+          <g stroke-width="2.6">
+            <circle cx="180" cy="38" r="15" fill="var(--bg-soft)" stroke="var(--d5)"/>
+            <line x1="180" y1="53" x2="180" y2="86" stroke="var(--d1)" marker-end="url(#arrB)"/>
+            <rect x="145" y="90" width="70" height="34" rx="8" fill="var(--d1-fill)" stroke="var(--d1)"/>
+            <line x1="180" y1="124" x2="180" y2="168" stroke="var(--d1)" marker-end="url(#arrB)"/>
+            <rect x="145" y="172" width="70" height="34" rx="8" fill="var(--d3-fill)" stroke="var(--d3)"/>
+            <path d="M168,206 L140,240" fill="none" stroke="var(--d1)" marker-end="url(#arrB)"/>
+            <path d="M192,206 L220,240" fill="none" stroke="var(--d1)" marker-end="url(#arrB)"/>
+            <rect x="112" y="244" width="38" height="30" rx="6" fill="var(--d2-fill)" stroke="var(--d2)"/>
+            <rect x="210" y="244" width="38" height="30" rx="6" fill="var(--d2-fill)" stroke="var(--d2)"/>
+          </g>
+          <g font-size="14" fill="var(--fg)" text-anchor="middle" dominant-baseline="middle">
+            <text x="180" y="38" font-size="12">根</text>
+            <text x="180" y="107" font-family="ui-monospace,monospace">a</text>
+            <text x="180" y="189" font-family="ui-monospace,monospace">ana</text>
+            <text x="131" y="259">3</text>
+            <text x="229" y="259">1</text>
+          </g>
+          <g font-size="12.5" fill="var(--d1)" font-family="ui-monospace,monospace">
+            <text x="190" y="74">a</text>
+            <text x="190" y="152">na</text>
+          </g>
+          <g font-size="11.5" fill="var(--fg-dim)" text-anchor="middle">
+            <text x="118" y="232">$</text><text x="243" y="232">na$</text>
+          </g>
+          <g font-size="14" fill="var(--fg-soft)">
+            <text x="330" y="62"><tspan fill="var(--d1)" font-weight="600">①</tspan> 从根按 a → n → a 往下走</text>
+            <text x="330" y="110"><tspan fill="var(--d1)" font-weight="600">②</tspan> 走得通 → ana 存在于文本中</text>
+            <text x="330" y="158"><tspan fill="var(--d3)" font-weight="600">③</tspan> 落点是内部节点 → 它重复出现</text>
+            <text x="330" y="206"><tspan fill="var(--d2)" font-weight="600">④</tspan> 子树有 2 个叶子 → 出现 2 次</text>
+            <text x="330" y="254"><tspan fill="var(--d2)" font-weight="600">⑤</tspan> 叶子里的数就是起点：1 和 3</text>
+          </g>
+          <text x="360" y="300" font-size="13" fill="var(--fg-dim)" text-anchor="middle">全程只看了 3 个字符，没有碰原文一眼</text>
+        </svg>
+        <figcaption><b>图 4 · </b>查询代价只跟模式串长度有关；文本是 6 字节还是 6 GB，走的步数一样多。</figcaption>
+      </figure>
+      <div class="callout warn">
+        <span class="lbl">一个容易验算错的地方</span>
+        <p><code>ana</code> 在 <code>banana</code> 里的两次出现是<b>重叠</b>的——下标 1–3 和 3–5 共用了中间那个 <code>a</code>。后缀树数的是<b>所有</b>出现，包括重叠的。</p>
+        <p>而很多语言的计数函数<b>不数重叠</b>：Python 里 <code>"banana".count("ana")</code> 返回的是 <code>1</code>，不是 <code>2</code>。拿它去验算会以为树错了。</p>
+      </div>
+    </section>
+
+    <section id="s6">
+      <h2><span class="num">06</span>边界与常见误解</h2>
+      <p class="sec-goal">目标：划出适用范围，拆掉容易踩的坑。</p>
+      <div class="callout warn">
+        <span class="lbl">误解 1 · 最容易错的一条</span>
+        <p><b>误解：</b>“内部节点就是全部的重复子串。”<br>
+        <b>实际：</b>内部节点只对应<b>右分歧</b>的重复子串。反例就在 <code>banana</code> 里：<code>an</code> 出现了 2 次（下标 1 和 3），但它<b>不是</b>内部节点——它落在 <code>a</code> 到 <code>ana</code> 之间那条 <code>na</code> 边的中间。因为 <code>an</code> 后面永远跟着 <code>a</code>，从不分叉。</p>
+        <p>完整的重复子串集合 = <b>每个内部节点代表的字符串，及其所有前缀</b>。好在最长的那个一定落在内部节点上（见 08 的第二题），所以求最长重复子串不受影响。</p>
+      </div>
+      <div class="callout warn">
+        <span class="lbl">误解 2 · 工程上最重要的一条</span>
+        <p><b>误解：</b>“后缀树和后缀数组差不多，随便挑一个。”<br>
+        <b>实际：</b>后缀数组只是<b>把所有后缀按字典序排好之后的起始下标数组</b>，配上 LCP 数组就能模拟后缀树的绝大部分能力，但空间小一个数量级——每个字符 4–8 字节，而后缀树要十几到几十字节，还全是指针跳转、缓存极不友好。<b>工程上默认先考虑后缀数组</b>。后缀树的价值在于树形结构让某些问题（匹配统计、最长公共子串）表达得更直接、更好想。</p>
+      </div>
+      <div class="callout warn">
+        <span class="lbl">误解 3</span>
+        <p><b>误解：</b>“构建是 O(n)，所以它很快。”<br>
+        <b>实际：</b>渐进复杂度和实际速度是两回事。后缀树常数因子大、指针多，内存占用通常是原文的 10–20 倍。处理 GB 级文本时，后缀数组甚至 FM-index 往往实测更快——而且它们装得下，后缀树可能直接爆内存。</p>
+      </div>
+      <div class="callout warn">
+        <span class="lbl">误解 4</span>
+        <p><b>误解：</b>“终止符 <code>$</code> 可加可不加。”<br>
+        <b>实际：</b>不加会得到隐式后缀树，那些“恰好是别的后缀的前缀”的后缀会停在内部节点而不是叶子上，于是“叶子数 = 后缀数”“子树叶子数 = 出现次数”统统失效。上面所有推理都建立在这两条之上。</p>
+      </div>
+      <div class="callout warn">
+        <span class="lbl">误解 5</span>
+        <p><b>误解：</b>“它只能处理一个字符串。”<br>
+        <b>实际：</b>把多个串各自加上<b>不同的</b>终止符再拼起来建树，就是<b>广义后缀树</b>，能直接求多串的最长公共子串。这恰恰是后缀树比后缀数组更顺手的场景之一。</p>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>场景</th><th>适合吗</th><th>原因</th></tr></thead>
+          <tbody>
+            <tr><td>同一份文本，反复查不同的模式串</td><td>✅</td><td>建树成本摊掉，此后每次查询只花 O(|P|)</td></tr>
+            <tr><td>求最长重复子串 / 最长公共子串</td><td>✅</td><td>一次遍历即可，看家本领</td></tr>
+            <tr><td>只查一次某个模式串</td><td>❌</td><td>建树比直接扫一遍还贵，用 KMP</td></tr>
+            <tr><td>文本频繁变动</td><td>❌</td><td>改一个字符可能牵动大片结构，不是为增量更新设计的</td></tr>
+            <tr><td>GB 级文本、内存吃紧</td><td>⚠️</td><td>空间是硬伤，换后缀数组或 FM-index</td></tr>
+            <tr><td>近似匹配、容错搜索</td><td>⚠️</td><td>它是精确匹配结构，做模糊匹配要另加算法</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="s7">
+      <h2><span class="num">07</span>和哪些概念挨着</h2>
+      <p class="sec-goal">目标：接进已有知识网络，避免孤立记忆。</p>
+      <div class="callout key">
+        <span class="lbl">这一类算法的分水岭：预处理谁</span>
+        <p>KMP、Boyer–Moore、Aho–Corasick 预处理的是<b>模式串</b>——适合“一个模式扫很多份文本”。后缀树、后缀数组预处理的是<b>文本</b>——适合“一份文本查很多个模式”。搞清楚你的场景是哪一种，选型基本就定了。</p>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>概念</th><th>关系</th><th>关键区别</th></tr></thead>
+          <tbody>
+            <tr><td><b>后缀数组 + LCP</b></td><td>能力几乎等价，更省空间</td><td>把树形结构换成两个整数数组；工程默认选它</td></tr>
+            <tr><td><b>Trie / 压缩 trie</b><br><span style="color:var(--fg-dim);font-size:13.5px">Patricia trie</span></td><td>后缀树是它的特例</td><td>一般 trie 存任意一组字符串；后缀树存的是<b>同一个串的全部后缀</b></td></tr>
+            <tr><td><b>后缀自动机</b><br><span style="color:var(--fg-dim);font-size:13.5px">DAWG</span></td><td>另一条线性路线</td><td>识别所有子串的最小自动机，状态数 O(n)；某些计数问题比后缀树更顺手</td></tr>
+            <tr><td><b>KMP / Boyer–Moore</b></td><td>相反的取舍</td><td>预处理模式串，不预处理文本；单次查找更划算</td></tr>
+            <tr><td><b>Aho–Corasick</b></td><td>多模式版的 KMP</td><td>预处理的是一整组模式串</td></tr>
+            <tr><td><b>FM-index / BWT</b></td><td>压缩自索引</td><td>空间接近压缩后的文本大小，基因组比对的主流选择</td></tr>
+            <tr><td><b>滚动哈希</b><br><span style="color:var(--fg-dim);font-size:13.5px">Rabin–Karp</span></td><td>找重复的另一条路</td><td>好写得多，但有碰撞概率，也不能直接给出“最长”</td></tr>
+            <tr><td><b>Ukkonen 算法</b></td><td>后缀树的构建方法</td><td>线性、在线；难点在后缀链接与三类扩展规则</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="s8">
+      <h2><span class="num">08</span>回顾与自测</h2>
+      <p class="sec-goal">目标：主动回忆一次，记忆才留得住。</p>
+      <div class="callout ok">
+        <span class="lbl">一页速查</span>
+        <ul style="margin:0">
+          <li>地基：<b>任何子串都是某个后缀的前缀</b>，于是要管的东西从 n² 降到 n。</li>
+          <li>结构：全部后缀装进一棵树，公共前缀合并，无分叉的边压成一条（边上只存两个整数）。</li>
+          <li><b>内部节点 ⟺ 至少出现两次的子串</b>；子树叶子数 = 出现次数；叶子里的值 = 出现位置。</li>
+          <li><b>最长重复子串 = 字符深度最大的内部节点</b>，遍历一次即得。</li>
+          <li>查子串 O(|P|)，<b>与文本长度无关</b>；建树 O(n)（Ukkonen 1995）。</li>
+          <li>终止符 <code>$</code> 是为了让每个后缀都落在叶子上，不是装饰。</li>
+          <li>工程上先考虑<b>后缀数组</b>：能力接近，空间小一个数量级。</li>
+        </ul>
+      </div>
+      <details class="quiz">
+        <summary>为什么“任何子串都是某个后缀的前缀”这句话，是整个数据结构成立的前提？</summary>
+        <div class="ans">
+          <p>因为它把问题的规模从平方降到了线性。长度 n 的文本有 <code>n(n+1)/2</code> 个子串，逐个处理不现实；但后缀只有 n 个。这句话保证了<b>只存后缀不会丢信息</b>——任意子串都能表示成“某个后缀，从头取若干个字符”。所以只要把 n 个后缀组织好，就等于把全部子串都组织好了。少了这条，把后缀存进树就只是存了 n 个字符串，跟子串问题没关系。</p>
+        </div>
+      </details>
+      <details class="quiz">
+        <summary>为什么最长重复子串一定落在某个内部节点上，不可能停在一条边的中间？</summary>
+        <div class="ans">
+          <p>反证。假设最长重复子串 <code>w</code> 停在某条边的中间，那就说明 <code>w</code> 后面没有分叉——原文里每次出现 <code>w</code>，紧跟着的都是同一个字符 <code>c</code>。那么 <code>w + c</code> 的出现次数和 <code>w</code> 完全一样，也是重复子串，却比 <code>w</code> 长，与“<code>w</code> 最长”矛盾。</p>
+          <p>所以 <code>w</code> 后面必须能接至少两种不同字符，也就是必须落在分叉点——内部节点上。这条推理同时解释了为什么只查内部节点就够了。</p>
+        </div>
+      </details>
+      <details class="quiz">
+        <summary>什么时候该用后缀数组而不是后缀树？</summary>
+        <div class="ans">
+          <p>绝大多数工程场景都该先考虑后缀数组：空间小一个数量级（每字符 4–8 字节 vs 十几到几十字节），内存布局连续、缓存友好，实现也短得多。配上 LCP 数组，它能覆盖后缀树的大部分用途。</p>
+          <p>反过来，留给后缀树的场景是：问题本身天然是<b>树形</b>的——比如匹配统计、多串的最长公共子串、需要沿树做自底向上聚合的题目。这时用树表达更直接，不容易写错。另外教学和推导时用后缀树，因为那三条性质一眼就能看见。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="s9">
+      <h2><span class="num">09</span>想再深入</h2>
+      <p class="sec-goal">目标：给出下一步的确定路径。</p>
+      <ul>
+        <li><a href="https://en.wikipedia.org/wiki/Suffix_tree">Wikipedia · Suffix tree</a> — 性质、复杂度、各种应用的速查表，先扫这个建立全貌。</li>
+        <li><a href="https://brenden.github.io/ukkonen-animation/">Ukkonen 算法动画演示</a> — 输入任意字符串，一步一步看树是怎么长出来的。理解后缀链接最快的路子，比读伪码有效得多。</li>
+        <li><a href="https://www.cs.helsinki.fi/u/ukkonen/SuffixT1withFigs.pdf">Ukkonen, <i>On-line construction of suffix trees</i>（1995）</a> — 线性构建的原始论文，作者主页上的带图版本。想真正写出来就得读它。</li>
+        <li><a href="https://en.wikipedia.org/wiki/Suffix_array">Wikipedia · Suffix array</a> — 和本页对照读，理解“同样的能力，换一种存法”。</li>
+        <li>Dan Gusfield, <i>Algorithms on Strings, Trees, and Sequences</i>（1997）— 字符串算法的经典教材，后缀树那几章是这个领域的标准参考，讲得比任何在线资料都透。</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer>
+    <span>原始提问见同目录 <a href="./input.md">input.md</a>，纯文本版见 <a href="./output.md">output.md</a></span>
+    <span><a href="../index.html">← 领域索引</a> · <a href="../../index.html">总索引</a></span>
+  </footer>
+</div>
+
+<!-- 章节导航：轨道即阅读进度条，可点可拖 -->
+<nav class="rail" id="rail" aria-label="章节导航与阅读进度">
+  <div class="rail-inner">
+    <div class="rail-track" id="railTrack">
+      <div class="rail-fill" id="railFill"></div>
+      <div class="rail-thumb" id="railThumb" tabindex="0" role="slider"
+           aria-label="阅读进度，可拖动定位" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+    </div>
+    <a class="rail-item" href="#s1"><span class="dot"></span><span class="lbl">一句话讲清</span></a>
+    <a class="rail-item" href="#s2"><span class="dot"></span><span class="lbl">为什么会有它</span></a>
+    <a class="rail-item" href="#s3"><span class="dot"></span><span class="lbl">先建立直觉</span></a>
+    <a class="rail-item" href="#s4"><span class="dot"></span><span class="lbl">它到底怎么运作</span></a>
+    <a class="rail-item" href="#s5"><span class="dot"></span><span class="lbl">走一个具体例子</span></a>
+    <a class="rail-item" href="#s6"><span class="dot"></span><span class="lbl">边界与常见误解</span></a>
+    <a class="rail-item" href="#s7"><span class="dot"></span><span class="lbl">和哪些概念挨着</span></a>
+    <a class="rail-item" href="#s8"><span class="dot"></span><span class="lbl">回顾与自测</span></a>
+    <a class="rail-item" href="#s9"><span class="dot"></span><span class="lbl">想再深入</span></a>
+  </div>
+</nav>
+
+<button class="theme-btn" id="themeBtn" title="切换主题" aria-label="切换深浅色主题">◐</button>
+<script>
+/* 主题切换 */
+(function(){
+  var root=document.documentElement, btn=document.getElementById('themeBtn');
+  var saved=null; try{saved=localStorage.getItem('kg-theme')}catch(e){}
+  if(saved){root.setAttribute('data-theme',saved)}
+  btn.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme');
+    if(cur!=='dark'&&cur!=='light'){
+      cur=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+    }
+    var next=cur==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('kg-theme',next)}catch(e){}
+  });
+})();
+
+/* 章节导航轨道：进度显示 + 点击跳转 + 拖动定位 + 键盘操作 */
+(function(){
+  var rail=document.getElementById('rail');
+  if(!rail) return;
+  var track=document.getElementById('railTrack'),
+      fill=document.getElementById('railFill'),
+      thumb=document.getElementById('railThumb'),
+      items=[].slice.call(rail.querySelectorAll('.rail-item')),
+      secs=items.map(function(a){return document.getElementById(a.getAttribute('href').slice(1))});
+
+  function docH(){return Math.max(1,document.documentElement.scrollHeight-window.innerHeight)}
+  function topOf(el){return el.getBoundingClientRect().top+window.scrollY}
+
+  function layout(){
+    var H=docH();
+    items.forEach(function(a,i){
+      if(!secs[i]) return;
+      a.style.top=(Math.min(1,Math.max(0,topOf(secs[i])/H))*100)+'%';
+    });
+    update();
+  }
+
+  var ticking=0;
+  function update(){
+    var H=docH(), p=Math.min(1,Math.max(0,window.scrollY/H));
+    fill.style.height=(p*100)+'%';
+    thumb.style.top=(p*100)+'%';
+    thumb.setAttribute('aria-valuenow',Math.round(p*100));
+    var act=0, edge=window.innerHeight*0.34;
+    for(var i=0;i<secs.length;i++){
+      if(secs[i]&&secs[i].getBoundingClientRect().top<=edge) act=i;
+    }
+    items.forEach(function(a,i){
+      a.classList.toggle('active',i===act);
+      a.classList.toggle('done',i<act);
+      if(i===act){a.setAttribute('aria-current','true')}else{a.removeAttribute('aria-current')}
+    });
+    if(items[act]) thumb.setAttribute('aria-valuetext',items[act].textContent.trim());
+  }
+
+  addEventListener('scroll',function(){
+    if(!ticking) ticking=requestAnimationFrame(function(){ticking=0;update()});
+  },{passive:true});
+  addEventListener('resize',layout);
+  addEventListener('load',layout);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(layout);
+
+  /* 拖动定位 */
+  var dragging=false;
+  function scrubTo(y){
+    var r=track.getBoundingClientRect();
+    window.scrollTo(0,Math.min(1,Math.max(0,(y-r.top)/r.height))*docH());
+  }
+  function down(e){
+    dragging=true; rail.classList.add('dragging');
+    if(e.pointerId!==undefined&&e.currentTarget.setPointerCapture){
+      try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}
+    }
+    scrubTo(e.clientY); e.preventDefault();
+  }
+  track.addEventListener('pointerdown',down);
+  thumb.addEventListener('pointerdown',down);
+  addEventListener('pointermove',function(e){if(dragging){scrubTo(e.clientY);e.preventDefault()}});
+  ['pointerup','pointercancel'].forEach(function(ev){
+    addEventListener(ev,function(){dragging=false;rail.classList.remove('dragging')});
+  });
+
+  /* 键盘：方向键微调，PageUp/Down 跳章节，Home/End 到首尾 */
+  thumb.addEventListener('keydown',function(e){
+    var H=docH(), y=window.scrollY, step=H*0.05, k=e.key, cur=0, i;
+    if(k==='PageDown'||k==='PageUp'){
+      for(i=0;i<secs.length;i++) if(secs[i]&&topOf(secs[i])<=window.scrollY+4) cur=i;
+      var t=secs[Math.min(secs.length-1,Math.max(0,cur+(k==='PageDown'?1:-1)))];
+      if(t){t.scrollIntoView({behavior:'smooth'}); e.preventDefault()}
+      return;
+    }
+    if(k==='ArrowDown'||k==='ArrowRight') y+=step;
+    else if(k==='ArrowUp'||k==='ArrowLeft') y-=step;
+    else if(k==='Home') y=0;
+    else if(k==='End') y=H;
+    else return;
+    window.scrollTo(0,Math.min(H,Math.max(0,y))); e.preventDefault();
+  });
+
+  layout();
+})();
+</script>
+</body>
+</html>

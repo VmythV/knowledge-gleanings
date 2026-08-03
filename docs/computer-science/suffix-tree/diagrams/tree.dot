@@ -1,0 +1,31 @@
+digraph suffixtree {
+  graph [rankdir=TB, bgcolor="transparent", nodesep=0.45, ranksep=0.62];
+  node  [fontname="sans-serif", fontsize=13, fontcolor="#101003",
+         color="#101002", style=filled, penwidth=1.4];
+  edge  [fontname="sans-serif", fontsize=12, fontcolor="#101003",
+         color="#101004", penwidth=1.2, arrowsize=0.7];
+
+  R  [label="根", shape=circle, fillcolor="#101001", width=0.46, fixedsize=true];
+
+  L6 [label="6", shape=box, fillcolor="#101005", width=0.34, height=0.30, fixedsize=true];
+  A  [label="a\n出现 3 次", shape=box, style="filled,rounded", fillcolor="#101006"];
+  L5 [label="5", shape=box, fillcolor="#101005", width=0.34, height=0.30, fixedsize=true];
+  B  [label="ana\n出现 2 次", shape=box, style="filled,rounded", fillcolor="#101006", penwidth=3.0];
+  L3 [label="3", shape=box, fillcolor="#101005", width=0.34, height=0.30, fixedsize=true];
+  L1 [label="1", shape=box, fillcolor="#101005", width=0.34, height=0.30, fixedsize=true];
+  C  [label="na\n出现 2 次", shape=box, style="filled,rounded", fillcolor="#101006"];
+  L4 [label="4", shape=box, fillcolor="#101005", width=0.34, height=0.30, fixedsize=true];
+  L2 [label="2", shape=box, fillcolor="#101005", width=0.34, height=0.30, fixedsize=true];
+  L0 [label="0", shape=box, fillcolor="#101005", width=0.34, height=0.30, fixedsize=true];
+
+  R -> L6 [label="$"];
+  R -> A  [label="a"];
+  A -> L5 [label="$"];
+  A -> B  [label="na"];
+  B -> L3 [label="$"];
+  B -> L1 [label="na$"];
+  R -> C  [label="na"];
+  C -> L4 [label="$"];
+  C -> L2 [label="na$"];
+  R -> L0 [label="banana$"];
+}

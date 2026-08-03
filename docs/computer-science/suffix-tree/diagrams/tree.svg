@@ -1,0 +1,144 @@
+<svg viewBox="0.00 0.00 296.00 331.00" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="后缀树结构图：banana$ 的所有后缀构成一棵树，圆角框是内部节点即重复出现的片段，方框叶子是后缀的起始下标">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 327.47)">
+<title>suffixtree</title>
+
+<g id="node1" class="node">
+<title>R</title>
+<ellipse fill="var(--d1-fill)" stroke="var(--d1)" stroke-width="1.4" cx="157.24" cy="-306.91" rx="16.56" ry="16.56"/>
+<text xml:space="preserve" text-anchor="middle" x="157.24" y="-304.31" font-family="sans-serif" font-size="13.00" fill="var(--fg)">根</text>
+</g>
+
+<g id="node2" class="node">
+<title>L6</title>
+<polygon fill="var(--d2-fill)" stroke="var(--d1)" stroke-width="1.4" points="24.48,-218.9 0,-218.9 0,-197.3 24.48,-197.3 24.48,-218.9"/>
+<text xml:space="preserve" text-anchor="middle" x="12.24" y="-204" font-family="sans-serif" font-size="13.00" fill="var(--fg)">6</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>R&#45;&gt;L6</title>
+<path fill="none" stroke="var(--d5)" stroke-width="1.2" d="M143.35,-297.34C121.23,-283.6 76.76,-255.58 40.24,-230.1 37.54,-228.22 34.73,-226.19 31.97,-224.16"/>
+<polygon fill="var(--d5)" stroke="var(--d5)" stroke-width="1.2" points="33.46,-222.22 26.38,-219.99 30.53,-226.14 33.46,-222.22"/>
+<text xml:space="preserve" text-anchor="middle" x="97.95" y="-255.95" font-family="sans-serif" font-size="12.00" fill="var(--fg)">$</text>
+</g>
+
+<g id="node3" class="node">
+<title>A</title>
+<path fill="var(--d3-fill)" stroke="var(--d1)" stroke-width="1.4" d="M115.99,-230.1C115.99,-230.1 68.49,-230.1 68.49,-230.1 62.49,-230.1 56.49,-224.1 56.49,-218.1 56.49,-218.1 56.49,-198.1 56.49,-198.1 56.49,-192.1 62.49,-186.1 68.49,-186.1 68.49,-186.1 115.99,-186.1 115.99,-186.1 121.99,-186.1 127.99,-192.1 127.99,-198.1 127.99,-198.1 127.99,-218.1 127.99,-218.1 127.99,-224.1 121.99,-230.1 115.99,-230.1"/>
+<text xml:space="preserve" text-anchor="middle" x="92.24" y="-213.75" font-family="sans-serif" font-size="13.00" fill="var(--fg)">a</text>
+<text xml:space="preserve" text-anchor="middle" x="92.24" y="-197.25" font-family="sans-serif" font-size="13.00" fill="var(--fg)">出现 3 次</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>R&#45;&gt;A</title>
+<path fill="none" stroke="var(--d5)" stroke-width="1.2" d="M148.2,-292.45C138.72,-278.32 123.52,-255.69 111.36,-237.58"/>
+<polygon fill="var(--d5)" stroke="var(--d5)" stroke-width="1.2" points="113.64,-236.58 107.71,-232.14 109.58,-239.32 113.64,-236.58"/>
+<text xml:space="preserve" text-anchor="middle" x="134.31" y="-255.95" font-family="sans-serif" font-size="12.00" fill="var(--fg)">a</text>
+</g>
+
+<g id="node8" class="node">
+<title>C</title>
+<path fill="var(--d3-fill)" stroke="var(--d1)" stroke-width="1.4" d="M219.99,-230.1C219.99,-230.1 172.49,-230.1 172.49,-230.1 166.49,-230.1 160.49,-224.1 160.49,-218.1 160.49,-218.1 160.49,-198.1 160.49,-198.1 160.49,-192.1 166.49,-186.1 172.49,-186.1 172.49,-186.1 219.99,-186.1 219.99,-186.1 225.99,-186.1 231.99,-192.1 231.99,-198.1 231.99,-198.1 231.99,-218.1 231.99,-218.1 231.99,-224.1 225.99,-230.1 219.99,-230.1"/>
+<text xml:space="preserve" text-anchor="middle" x="196.24" y="-213.75" font-family="sans-serif" font-size="13.00" fill="var(--fg)">na</text>
+<text xml:space="preserve" text-anchor="middle" x="196.24" y="-197.25" font-family="sans-serif" font-size="13.00" fill="var(--fg)">出现 2 次</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>R&#45;&gt;C</title>
+<path fill="none" stroke="var(--d5)" stroke-width="1.2" d="M163.33,-290.78C168.93,-276.89 177.38,-255.91 184.32,-238.69"/>
+<polygon fill="var(--d5)" stroke="var(--d5)" stroke-width="1.2" points="186.56,-239.68 186.91,-232.27 182.02,-237.85 186.56,-239.68"/>
+<text xml:space="preserve" text-anchor="middle" x="185.41" y="-255.95" font-family="sans-serif" font-size="12.00" fill="var(--fg)">na</text>
+</g>
+
+<g id="node11" class="node">
+<title>L0</title>
+<polygon fill="var(--d2-fill)" stroke="var(--d1)" stroke-width="1.4" points="288.48,-218.9 264,-218.9 264,-197.3 288.48,-197.3 288.48,-218.9"/>
+<text xml:space="preserve" text-anchor="middle" x="276.24" y="-204" font-family="sans-serif" font-size="13.00" fill="var(--fg)">0</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>R&#45;&gt;L0</title>
+<path fill="none" stroke="var(--d5)" stroke-width="1.2" d="M169.98,-295.55C190.82,-278.59 232.36,-244.8 256.87,-224.86"/>
+<polygon fill="var(--d5)" stroke="var(--d5)" stroke-width="1.2" points="258.3,-226.85 262.19,-220.53 255.21,-223.05 258.3,-226.85"/>
+<text xml:space="preserve" text-anchor="middle" x="246.56" y="-255.95" font-family="sans-serif" font-size="12.00" fill="var(--fg)">banana$</text>
+</g>
+
+<g id="node4" class="node">
+<title>L5</title>
+<polygon fill="var(--d2-fill)" stroke="var(--d1)" stroke-width="1.4" points="39.48,-114.65 15,-114.65 15,-93.05 39.48,-93.05 39.48,-114.65"/>
+<text xml:space="preserve" text-anchor="middle" x="27.24" y="-99.75" font-family="sans-serif" font-size="13.00" fill="var(--fg)">5</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>A&#45;&gt;L5</title>
+<path fill="none" stroke="var(--d5)" stroke-width="1.2" d="M78.46,-185.42C66.56,-166.71 49.6,-140.02 38.51,-122.57"/>
+<polygon fill="var(--d5)" stroke="var(--d5)" stroke-width="1.2" points="40.66,-121.39 34.83,-116.8 36.52,-124.02 40.66,-121.39"/>
+<text xml:space="preserve" text-anchor="middle" x="67.38" y="-151.7" font-family="sans-serif" font-size="12.00" fill="var(--fg)">$</text>
+</g>
+
+<g id="node5" class="node">
+<title>B</title>
+<path fill="var(--d3-fill)" stroke="var(--d1)" stroke-width="3" d="M130.99,-125.85C130.99,-125.85 83.49,-125.85 83.49,-125.85 77.49,-125.85 71.49,-119.85 71.49,-113.85 71.49,-113.85 71.49,-93.85 71.49,-93.85 71.49,-87.85 77.49,-81.85 83.49,-81.85 83.49,-81.85 130.99,-81.85 130.99,-81.85 136.99,-81.85 142.99,-87.85 142.99,-93.85 142.99,-93.85 142.99,-113.85 142.99,-113.85 142.99,-119.85 136.99,-125.85 130.99,-125.85"/>
+<text xml:space="preserve" text-anchor="middle" x="107.24" y="-109.5" font-family="sans-serif" font-size="13.00" fill="var(--fg)">ana</text>
+<text xml:space="preserve" text-anchor="middle" x="107.24" y="-93" font-family="sans-serif" font-size="13.00" fill="var(--fg)">出现 2 次</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>A&#45;&gt;B</title>
+<path fill="none" stroke="var(--d5)" stroke-width="1.2" d="M95.42,-185.42C97.54,-170.97 100.36,-151.77 102.71,-135.74"/>
+<polygon fill="var(--d5)" stroke="var(--d5)" stroke-width="1.2" points="105.1,-136.29 103.7,-129.01 100.26,-135.58 105.1,-136.29"/>
+<text xml:space="preserve" text-anchor="middle" x="108.14" y="-151.7" font-family="sans-serif" font-size="12.00" fill="var(--fg)">na</text>
+</g>
+
+<g id="node6" class="node">
+<title>L3</title>
+<polygon fill="var(--d2-fill)" stroke="var(--d1)" stroke-width="1.4" points="91.48,-21.6 67,-21.6 67,0 91.48,0 91.48,-21.6"/>
+<text xml:space="preserve" text-anchor="middle" x="79.24" y="-6.7" font-family="sans-serif" font-size="13.00" fill="var(--fg)">3</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>B&#45;&gt;L3</title>
+<path fill="none" stroke="var(--d5)" stroke-width="1.2" d="M96.06,-80.41C93.01,-73.61 89.95,-66.04 87.74,-58.85 84.95,-49.76 82.95,-39.38 81.6,-30.69"/>
+<polygon fill="var(--d5)" stroke="var(--d5)" stroke-width="1.2" points="84.04,-30.45 80.63,-23.86 79.19,-31.14 84.04,-30.45"/>
+<text xml:space="preserve" text-anchor="middle" x="91.49" y="-47.45" font-family="sans-serif" font-size="12.00" fill="var(--fg)">$</text>
+</g>
+
+<g id="node7" class="node">
+<title>L1</title>
+<polygon fill="var(--d2-fill)" stroke="var(--d1)" stroke-width="1.4" points="147.48,-21.6 123,-21.6 123,0 147.48,0 147.48,-21.6"/>
+<text xml:space="preserve" text-anchor="middle" x="135.24" y="-6.7" font-family="sans-serif" font-size="13.00" fill="var(--fg)">1</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>B&#45;&gt;L1</title>
+<path fill="none" stroke="var(--d5)" stroke-width="1.2" d="M114.02,-80.81C118.79,-65.29 125.1,-44.77 129.6,-30.14"/>
+<polygon fill="var(--d5)" stroke="var(--d5)" stroke-width="1.2" points="131.89,-31.04 131.6,-23.63 127.2,-29.6 131.89,-31.04"/>
+<text xml:space="preserve" text-anchor="middle" x="135.82" y="-47.45" font-family="sans-serif" font-size="12.00" fill="var(--fg)">na$</text>
+</g>
+
+<g id="node9" class="node">
+<title>L4</title>
+<polygon fill="var(--d2-fill)" stroke="var(--d1)" stroke-width="1.4" points="205.48,-114.65 181,-114.65 181,-93.05 205.48,-93.05 205.48,-114.65"/>
+<text xml:space="preserve" text-anchor="middle" x="193.24" y="-99.75" font-family="sans-serif" font-size="13.00" fill="var(--fg)">4</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>C&#45;&gt;L4</title>
+<path fill="none" stroke="var(--d5)" stroke-width="1.2" d="M195.6,-185.42C195.07,-167.21 194.31,-141.46 193.8,-124.01"/>
+<polygon fill="var(--d5)" stroke="var(--d5)" stroke-width="1.2" points="196.25,-124.01 193.6,-117.08 191.36,-124.15 196.25,-124.01"/>
+<text xml:space="preserve" text-anchor="middle" x="198.67" y="-151.7" font-family="sans-serif" font-size="12.00" fill="var(--fg)">$</text>
+</g>
+
+<g id="node10" class="node">
+<title>L2</title>
+<polygon fill="var(--d2-fill)" stroke="var(--d1)" stroke-width="1.4" points="261.48,-114.65 237,-114.65 237,-93.05 261.48,-93.05 261.48,-114.65"/>
+<text xml:space="preserve" text-anchor="middle" x="249.24" y="-99.75" font-family="sans-serif" font-size="13.00" fill="var(--fg)">2</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>C&#45;&gt;L2</title>
+<path fill="none" stroke="var(--d5)" stroke-width="1.2" d="M207.48,-185.42C217.09,-166.88 230.76,-140.5 239.81,-123.04"/>
+<polygon fill="var(--d5)" stroke="var(--d5)" stroke-width="1.2" points="241.96,-124.22 243.01,-116.88 237.61,-121.96 241.96,-124.22"/>
+<text xml:space="preserve" text-anchor="middle" x="237.16" y="-151.7" font-family="sans-serif" font-size="12.00" fill="var(--fg)">na$</text>
+</g>
+</g>
+<style>text,tspan{font-family:inherit}foreignObject div,foreignObject span,foreignObject p{color:var(--fg)!important;font-family:inherit!important}.edgeLabel,.edgeLabel rect,.labelBkg{fill:var(--bg-soft)!important;background-color:transparent!important}</style></svg>

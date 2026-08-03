@@ -1,0 +1,14 @@
+{
+  "title": "后缀树",
+  "oneliner": "把所有后缀塞进一棵树，重复的片段就自动变成了树上的分叉点。",
+  "tags": ["数据结构", "字符串算法"],
+  "created": "2026-08-03",
+  "updated": "2026-08-03",
+  "mode": "direct",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Suffix_tree",
+    "https://www.cs.helsinki.fi/u/ukkonen/SuffixT1withFigs.pdf",
+    "https://brenden.github.io/ukkonen-animation/",
+    "https://en.wikipedia.org/wiki/Suffix_array"
+  ]
+}
