@@ -48,6 +48,56 @@ class TagBalance(html.parser.HTMLParser):
             self.errors.append(f"<{name}>（行 {pos[0]}）被 </{tag}>（行 {self.getpos()[0]}）关闭")
 
 
+def margins_of(body):
+    """从一段 CSS 声明里解出左右外边距，简写与单独声明都认。返回 (左, 右)，未声明为 None。"""
+    left = right = None
+    sh = re.search(r"(?<![-\w])margin\s*:\s*([^;}]+)", body)
+    if sh:
+        parts = sh.group(1).split()
+        if len(parts) == 1:
+            left = right = parts[0]
+        elif len(parts) == 2:
+            left = right = parts[1]
+        elif len(parts) == 3:
+            left = right = parts[1]
+        elif len(parts) >= 4:
+            right, left = parts[1], parts[3]
+    for prop, name in (("margin-left", "left"), ("margin-right", "right")):
+        m = re.search(rf"{prop}\s*:\s*([^;}}]+)", body)
+        if m:
+            if name == "left":
+                left = m.group(1).strip()
+            else:
+                right = m.group(1).strip()
+    return left, right
+
+
+def check_centering(s, add):
+    """正文列必须在视口正中。
+
+    这条是踩过才加的：`margin-left:auto` 配一个固定的 `margin-right`，auto 会吃掉
+    全部剩余空间，把正文顶到最右——屏幕越宽偏得越狠，而窄屏上看不出来。要居中，
+    两侧必须都是 auto。
+    """
+    blocks = re.findall(r"\.wrap\s*\{([^}]*)\}", s)
+    if not blocks:
+        add("找不到 .wrap 规则，正文容器缺失")
+        return
+    centered = False
+    for body in blocks:
+        left, right = margins_of(body)
+        la, ra = (left == "auto"), (right == "auto")
+        if la and ra:
+            centered = True
+        elif la != ra and left is not None and right is not None:
+            fixed = right if la else left
+            side = "margin-right" if la else "margin-left"
+            add(f".wrap 只有一侧是 auto（另一侧 {side}:{fixed}），正文会被顶到"
+                f"{'最右' if la else '最左'}而不是居中——两侧都要 auto")
+    if not centered:
+        add(".wrap 从未把左右外边距同时设为 auto，正文不会居中")
+
+
 def check_html(path, add):
     s = path.read_text(encoding="utf-8")
 
@@ -83,6 +133,8 @@ def check_html(path, add):
     hard = re.findall(r'(?:fill|stroke)="(#[0-9a-fA-F]{3,8}|white|black)"', s)
     if hard:
         add("SVG 里有写死的颜色，深色模式会瞎：" + "、".join(sorted(set(hard))[:5]))
+
+    check_centering(s, add)
 
     secs = re.findall(r'<section id="(s\d+)">', s)
     if secs != [f"s{i}" for i in range(1, len(secs) + 1)]:

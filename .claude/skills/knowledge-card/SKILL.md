@@ -104,6 +104,7 @@ cp .claude/skills/knowledge-card/assets/template.html docs/<领域>/<slug>/index
 - 占位符 `{{...}}` 和示例文字全部换掉，**不能留任何 `{{`**。
 - `<title>` 和 `<meta name="description">` 里的引号要用中文引号 `“”`，直引号会截断属性。
 - **章节导航**：`<nav class="rail">` 里每个 `.rail-item` 的 `href` 和标签，必须和小节的 `id`、`<h2>` 文字一一对应、顺序一致。删掉某节时同步删导航项，并把 `01…09` 编号和 `id="sN"` 重排连续。轨道位置、进度、拖动都由脚本按小节实际位置算，不用手填。
+- **版式不变量：正文永远在视口正中**。`.wrap` 必须 `margin:0 auto`，**两侧都得是 auto**。给固定的 `margin-right` 配 `margin-left:auto` 不是居中——auto 会吃掉全部剩余空间把正文顶到最右，而且窄屏上看不出来、屏幕越宽越离谱。导航栏不占文档流，靠 `left:calc(50% + var(--maxw)/2 + 32px)` 贴到正文右侧，所以改布局时别动 `.wrap` 的外边距。`check_entry.py` 会拦这条。
 - 手写 SVG 严格按 `references/svg-guide.md`：`viewBox` + CSS 变量配色 + `role`/`aria-label` + 图注写结论。
 - 用工具画的图：源文件放 `diagrams/`，跑 `render_diagrams.py` 渲染，再把产物 `.svg` **整段粘进 `<figure>`**，不要用 `<img src>`。
 

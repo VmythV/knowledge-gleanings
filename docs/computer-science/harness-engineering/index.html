@@ -76,9 +76,10 @@ pre{background:var(--bg-sunk);border:1px solid var(--line);border-radius:10px;pa
 hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
 
 /* ============ 骨架 ============ */
+/* 正文永远在视口正中：两侧都必须是 auto。给固定的 margin-right 配 auto 的
+   margin-left 会让 auto 吃掉全部剩余空间，把正文顶到最右，屏幕越宽偏得越狠。
+   导航栏不占文档流，它靠 left:calc() 贴到正文右侧，见下方 .rail。 */
 .wrap{max-width:var(--maxw); margin:0 auto; padding:0 20px 80px}
-/* 宽屏时把正文推离右侧导航栏，正文仍在剩余空间里视觉居中 */
-@media (min-width:1180px){ .wrap{margin-left:auto; margin-right:250px} }
 header.top{padding:52px 0 22px; border-bottom:1px solid var(--line)}
 main{min-width:0}
 
@@ -88,9 +89,9 @@ h1{font-size:clamp(28px,4.4vw,40px); line-height:1.3; margin:0 0 14px; letter-sp
 .oneliner{font-size:19px;line-height:1.7;color:var(--fg-soft);margin:0;max-width:64ch}
 
 /* ============ 章节导航 · 可拖动的阅读进度轨道 ============ */
+/* 窄屏：贴视口右缘，只露一条细轨，标签悬停时以气泡浮出 */
 .rail{position:fixed; top:0; right:0; height:100vh; width:34px; z-index:20;
       display:flex; align-items:center; pointer-events:none}
-@media (min-width:1180px){ .rail{width:250px; padding-right:16px} }
 .rail-inner{position:relative; width:100%; height:min(74vh,640px)}
 .rail-track{position:absolute; right:0; top:0; width:2px; height:100%;
             background:var(--line); border-radius:2px; pointer-events:auto; cursor:pointer}
@@ -122,8 +123,17 @@ h1{font-size:clamp(28px,4.4vw,40px); line-height:1.3; margin:0 0 14px; letter-sp
 /* 窄屏：标签平时收起，悬停或拖动时以气泡形式浮出 */
 .rail-item:hover .lbl, .rail-item:focus-visible .lbl,
 .rail.dragging .rail-item.active .lbl{opacity:1; transform:none}
-/* 宽屏：标签常驻，退化成朴素文字 */
-@media (min-width:1180px){
+
+/* 宽屏：整条导航挪到居中正文的右侧，轨道在导航左缘、标签在轨道右侧常驻。
+   断点取 1300px 是算出来的：需要 50%×视口 ≥ 正文半宽 410 + 间距 32 + 导航宽 200，
+   即视口 ≥ 1284px，取 1300 留余量，保证导航不会溢出视口右缘。 */
+@media (min-width:1300px){
+  .rail{right:auto; left:calc(50% + var(--maxw)/2 + 32px); width:200px}
+  .rail-track{right:auto; left:0}
+  .rail-track::before{right:auto; left:-13px}
+  .rail-fill{right:auto; left:0}
+  .rail-thumb{right:auto; left:-4px}
+  .rail-item{right:auto; left:-3px; flex-direction:row}
   .rail-item .lbl{opacity:1; transform:none; background:none; border:0; box-shadow:none; padding:0}
   .rail-item:hover .lbl{color:var(--fg)}
 }
