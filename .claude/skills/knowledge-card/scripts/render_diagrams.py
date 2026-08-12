@@ -138,12 +138,20 @@ def theme(svg, label):
     svg = svg[svg.index("<svg"):]                       # 丢掉 XML 声明和 DOCTYPE
     svg = re.sub(r"<!--.*?-->", "", svg, flags=re.S)
 
+    # 外部资源必须先砍掉：Mermaid 会往产物里塞一句 @import 拉 font-awesome 图标字体，
+    # 留着的话卡片就不是离线自包含的了（check_entry.py 会拦）。
+    svg = re.sub(r"<style[^>]*>\s*@import[^<]*</style>", "", svg)
+    svg = re.sub(r"@import\s+url\([^)]*\);?", "", svg)
+
     m = re.match(r"<svg([^>]*)>", svg)
     attrs = m.group(1)
     if "viewBox" not in attrs:
         die("渲染产物没有 viewBox，无法自适应宽度")
     keep = re.search(r'viewBox="[^"]*"', attrs).group(0)
-    new_open = (f'<svg {keep} xmlns="http://www.w3.org/2000/svg" '
+    # 根元素的 id 必须留着：Mermaid 产物里的整段配色 CSS 都是 `#mermaid-svg xxx` 这样
+    # 按根 id 限定作用域的。把 id 丢掉，颜色映射就全部失效，深色模式下箭头会是死黑。
+    rid = re.search(r'\sid="[^"]*"', attrs)
+    new_open = (f'<svg {keep}{rid.group(0) if rid else ""} xmlns="http://www.w3.org/2000/svg" '
                 f'role="img" aria-label="{label}">')
     svg = new_open + svg[m.end():]
     # 内层 style/width/height 一并清掉，交给外层 CSS 控制

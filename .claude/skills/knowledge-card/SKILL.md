@@ -1,11 +1,11 @@
 ---
 name: knowledge-card
-description: 把一次提问变成一张可离线阅读的本地 HTML 知识卡片，存进 docs/ 并自动更新索引与 GitHub Pages 站点。适用于名词解释（"什么是 X"）、问题解答（"为什么 X"、"X 怎么做"）、概念辨析（"A 和 B 有什么区别"）、技术选型（"该用 A 还是 B"），以及任何"帮我搞懂这个"的请求。输出遵循由浅入深的教学结构：一句话概括 + SVG/Mermaid/PlantUML 图解 + 详细展开 + 自测，配可拖动的章节进度导航。用户说"讲讲 X""解释一下 X""出一张卡片""加到知识库"时使用。
+description: 把一次提问变成一张知识卡片：自包含的 HTML 讲解页存进 docs/，重建索引，提交推送，最后交付一个可直接打开的 GitHub Pages 地址。适用于名词解释（"什么是 X"）、问题解答（"为什么 X"、"X 怎么做"）、概念辨析（"A 和 B 有什么区别"）、技术选型（"该用 A 还是 B"），以及任何"帮我搞懂这个"的请求。输出遵循由浅入深的教学结构：一句话概括 + SVG/Mermaid/PlantUML 图解 + 详细展开 + 自测，配可拖动的章节进度导航。用户说"讲讲 X""解释一下 X""出一张卡片""加到知识库"时使用。
 ---
 
 # knowledge-card
 
-把一个输入（问题 / 名词 / 话题）产出成一个**自包含的条目目录**：一份 HTML 讲解页、原始输入、纯文本正文、元数据；再重建索引，让总索引能一层层指到它。
+把一个输入（问题 / 名词 / 话题）产出成一个**自包含的条目目录**：一份 HTML 讲解页、原始输入、纯文本正文、元数据；再重建索引，让总索引能一层层指到它；最后提交推送，**交给用户的是线上地址，不是本地路径**。
 
 一个输入 = 一个目录。不追加进已有条目，除非用户明确说"补充/更新那一条"。
 
@@ -159,16 +159,52 @@ python3 .claude/skills/knowledge-card/scripts/reindex.py
 
 **站点约定**：GitHub Pages 的源目录是 `docs/`，`docs/.nojekyll` 关掉了 Jekyll（否则 `.md` 会被转成 `.html`，卡片里写死的 `./input.md` 之类链接会集体 404）。所以卡片页脚指向 `../index.html`（领域索引）和 `../../index.html`（总索引），**不要**再指向仓库根的 `README.md`——那在站点范围之外。
 
-### 8 · 交付
+### 8 · 提交并推送（必做）
 
-跑一遍自查（下方清单），然后告诉用户产出路径，附一条可直接打开的命令：
+本地文件不是产出，**线上那一页才是**。第 7 步全绿就直接提交推送，不要停下来问要不要推。
 
 ```bash
-open docs/<领域>/<slug>/index.html
+git add docs/<领域>/<slug> README.md docs/index.html docs/<领域>/README.md docs/<领域>/index.html
+git commit -m "新增卡片：<meta.json 里的 title>"
+git push
 ```
 
-回复里带上这次的 TL;DR，别让用户为了看一句话去开浏览器。推送后线上地址是
-`https://vmythv.github.io/knowledge-gleanings/<领域>/<slug>/`。
+- 在 `main` 上直接提交推送。这个仓库就是一个内容站，卡片之间互不冲突，开分支走 PR 只是给自己添堵。
+- **这一趟顺手改了技能自身**（模板、脚本、`SKILL.md`、references）**就拆成两个 commit**：一个卡片，一个技能改动。以后想知道"某次改动是不是把卡片写法带偏了"，靠的就是这条分界。
+- 重做已有条目时，commit 信息写 `更新卡片：<title>` 并在正文一行说清改了什么。
+
+推完盯一眼 CI，`check.yml` 会在云端重跑 `check_entry.py` 和 `reindex.py --check`：
+
+```bash
+gh run watch --exit-status   # 或 gh run list --limit 1
+```
+
+红了就修完再推。**不要把红的 main 和一个打不开的链接一起交给用户。**
+
+### 9 · 交付
+
+线上地址是这样拼的（Pages 从 `main` 分支的 `docs/` 发布，push 后约一分钟生效）：
+
+```
+https://vmythv.github.io/knowledge-gleanings/<领域>/<slug>/
+```
+
+**交之前先确认它真的活着**，别让用户去点一个 404：
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" https://vmythv.github.io/knowledge-gleanings/<领域>/<slug>/
+```
+
+不是 `200` 就等十几秒重试；连着几次都不行，说明 Pages 构建还没跟上或者路径拼错了，去查而不是硬交。
+
+**回复给用户的东西，按这个顺序：**
+
+1. **线上地址**（放最前面，这是这次的交付物本身）
+2. 这次的 TL;DR —— 别让用户为了看一句话去开浏览器
+3. 一两句说明这张卡的重点章节或特别之处
+4. 本地路径 `docs/<领域>/<slug>/index.html` 作为附注，给想 diff 和离线看的人
+
+用户明确说了"先别推""我自己看看"之类的话，就停在第 7 步，把本地路径交给他——这是唯一的例外。
 
 ## 自查清单
 
@@ -186,6 +222,12 @@ open docs/<领域>/<slug>/index.html
 - [ ] `check_entry.py` 通过
 - [ ] `reindex.py` 跑过，索引里能找到新条目
 - [ ] 用工具画的图跑过 `render_diagrams.py`，没有"未映射颜色"告警
+
+发布（不推等于没产出）
+- [ ] 已 `git push` 到 `main`；技能自身的改动单独一个 commit
+- [ ] `gh run watch` 绿了
+- [ ] 线上地址 `curl` 回 `200`
+- [ ] 回复的第一行就是那个线上地址
 
 ## 参考
 
