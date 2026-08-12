@@ -2,9 +2,15 @@
 
 算法、分布式系统、网络、编程语言与工程实践中的概念与原理。
 
-[← 返回总索引](../../README.md) · 共 4 条
+[← 返回总索引](../../README.md) · 共 5 条
 
 <!-- 本区块由 reindex.py 自动生成，请勿手工编辑 -->
+
+## [Agent = Harness + Model：这是哪一层的切法](agent-as-model-plus-harness/index.html)
+
+> 它不定义 agent 是什么，只按“谁能改”把系统切成两半。
+
+<sub>建立 2026-08-12 · 标签 AI 智能体、概念辨析 · [原始输入](agent-as-model-plus-harness/input.md) · [纯文本](agent-as-model-plus-harness/output.md)</sub>
 
 ## [后缀树](suffix-tree/index.html)
 

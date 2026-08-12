@@ -62,16 +62,17 @@ https://vmythv.github.io/knowledge-gleanings/computer-science/cap-theorem/
 
 <!-- 本区块由 reindex.py 自动生成，请勿手工编辑 -->
 
-共 **4** 条，分布在 **1** 个领域。
+共 **5** 条，分布在 **1** 个领域。
 
 | 领域 | 条数 | 最近更新 |
 | --- | --- | --- |
-| [计算机科学](docs/computer-science/README.md) | 4 | 2026-08-03 |
+| [计算机科学](docs/computer-science/README.md) | 5 | 2026-08-12 |
 
 ### 计算机科学
 
 _算法、分布式系统、网络、编程语言与工程实践中的概念与原理。_
 
+- **[Agent = Harness + Model：这是哪一层的切法](docs/computer-science/agent-as-model-plus-harness/index.html)** `AI 智能体` `概念辨析` — 它不定义 agent 是什么，只按“谁能改”把系统切成两半。
 - **[后缀树](docs/computer-science/suffix-tree/index.html)** `数据结构` `字符串算法` — 把所有后缀塞进一棵树，重复的片段就自动变成了树上的分叉点。
 - **[多 Agent 协作与编排](docs/computer-science/multi-agent-orchestration/index.html)** `AI 智能体` `系统设计` — 本质是拿上下文一致性换并行度，只在子结果“可加”时才划算。
 - **[Harness 工程](docs/computer-science/harness-engineering/index.html)** `AI 智能体` `工程实践` — 与其等模型变聪明，不如改造它周围的环境，让同一个错误犯不出来。

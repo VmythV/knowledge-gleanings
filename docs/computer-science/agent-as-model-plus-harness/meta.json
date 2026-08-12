@@ -1,0 +1,17 @@
+{
+  "title": "Agent = Harness + Model：这是哪一层的切法",
+  "oneliner": "它不定义 agent 是什么，只按“谁能改”把系统切成两半。",
+  "tags": ["AI 智能体", "概念辨析"],
+  "created": "2026-08-12",
+  "updated": "2026-08-12",
+  "mode": "search",
+  "sources": [
+    "https://www.anthropic.com/engineering/building-effective-agents",
+    "https://lilianweng.github.io/posts/2023-06-23-agent/",
+    "https://martinfowler.com/articles/harness-engineering.html",
+    "https://www.langchain.com/blog/the-anatomy-of-an-agent-harness",
+    "https://en.wikipedia.org/wiki/Agent_harness",
+    "https://cdn.aaai.org/ICMAS/1995/ICMAS95-042.pdf",
+    "https://aima.cs.berkeley.edu/"
+  ]
+}

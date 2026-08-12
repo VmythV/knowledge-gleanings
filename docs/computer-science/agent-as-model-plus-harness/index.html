@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent = Harness + Model：这是哪一层的切法 · 知识拾遗</title>
+<meta name="description" content="它不定义 agent 是什么，只按“谁能改”把系统切成两半。">
+<style>
+/* ============ 设计令牌 ============ */
+:root{
+  --bg:#fbfaf8; --bg-soft:#ffffff; --bg-sunk:#f2f0ec;
+  --fg:#1c1b19; --fg-soft:#57534e; --fg-dim:#8b857e;
+  --line:#e3e0da; --line-soft:#eeece7;
+  --accent:#2f5fd0; --accent-soft:#e8eefc;
+  --ok:#1c7c54; --ok-soft:#e3f3ec;
+  --warn:#a4661a; --warn-soft:#fbf0dd;
+  --key:#8a3ea8; --key-soft:#f5e9fa;
+  /* 图示配色（浅底） */
+  --d1:#2f5fd0; --d1-fill:#dfe8fb;
+  --d2:#1c7c54; --d2-fill:#dcefe6;
+  --d3:#a4661a; --d3-fill:#f8ecd8;
+  --d4:#8a3ea8; --d4-fill:#f1e4f7;
+  --d5:#5b6470; --d5-fill:#e7e9ec;
+  --shadow:0 1px 2px rgba(20,18,15,.05), 0 8px 24px rgba(20,18,15,.05);
+  --radius:14px;
+  --maxw:820px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14151a; --bg-soft:#1b1d23; --bg-sunk:#101115;
+    --fg:#e9e7e3; --fg-soft:#b3b0aa; --fg-dim:#807d77;
+    --line:#2c2f37; --line-soft:#23262c;
+    --accent:#88aaff; --accent-soft:#1d2436;
+    --ok:#6fcfa0; --ok-soft:#152a22;
+    --warn:#e0a962; --warn-soft:#2d2417;
+    --key:#cd9bea; --key-soft:#26192d;
+    --d1:#88aaff; --d1-fill:#1e2740;
+    --d2:#6fcfa0; --d2-fill:#162a23;
+    --d3:#e0a962; --d3-fill:#2c2418;
+    --d4:#cd9bea; --d4-fill:#271a2e;
+    --d5:#98a0ac; --d5-fill:#222630;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.30);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14151a; --bg-soft:#1b1d23; --bg-sunk:#101115;
+  --fg:#e9e7e3; --fg-soft:#b3b0aa; --fg-dim:#807d77;
+  --line:#2c2f37; --line-soft:#23262c;
+  --accent:#88aaff; --accent-soft:#1d2436;
+  --ok:#6fcfa0; --ok-soft:#152a22;
+  --warn:#e0a962; --warn-soft:#2d2417;
+  --key:#cd9bea; --key-soft:#26192d;
+  --d1:#88aaff; --d1-fill:#1e2740;
+  --d2:#6fcfa0; --d2-fill:#162a23;
+  --d3:#e0a962; --d3-fill:#2c2418;
+  --d4:#cd9bea; --d4-fill:#271a2e;
+  --d5:#98a0ac; --d5-fill:#222630;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.30);
+}
+
+/* ============ 基础排版 ============ */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  font-size:17px; line-height:1.85;
+  text-rendering:optimizeLegibility;
+}
+p{margin:0 0 1em}
+a{color:var(--accent); text-underline-offset:3px}
+code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:.88em}
+:not(pre)>code{background:var(--bg-sunk);border:1px solid var(--line-soft);border-radius:5px;padding:.1em .38em}
+pre{background:var(--bg-sunk);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.6}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ============ 骨架 ============ */
+/* 正文永远在视口正中：两侧都必须是 auto。给固定的 margin-right 配 auto 的
+   margin-left 会让 auto 吃掉全部剩余空间，把正文顶到最右，屏幕越宽偏得越狠。
+   导航栏不占文档流，它靠 left:calc() 贴到正文右侧，见下方 .rail。 */
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 20px 80px}
+header.top{padding:52px 0 22px; border-bottom:1px solid var(--line)}
+main{min-width:0}
+
+.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--fg-dim);margin-bottom:14px}
+.kicker .tag{background:var(--bg-sunk);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+h1{font-size:clamp(28px,4.4vw,40px); line-height:1.3; margin:0 0 14px; letter-spacing:-.01em}
+.oneliner{font-size:19px;line-height:1.7;color:var(--fg-soft);margin:0;max-width:64ch}
+
+/* ============ 章节导航 · 可拖动的阅读进度轨道 ============ */
+/* 窄屏：贴视口右缘，只露一条细轨，标签悬停时以气泡浮出 */
+.rail{position:fixed; top:0; right:0; height:100vh; width:34px; z-index:20;
+      display:flex; align-items:center; pointer-events:none}
+.rail-inner{position:relative; width:100%; height:min(74vh,640px)}
+.rail-track{position:absolute; right:0; top:0; width:2px; height:100%;
+            background:var(--line); border-radius:2px; pointer-events:auto; cursor:pointer}
+/* 看不见的加宽热区，手指也点得中 */
+.rail-track::before{content:""; position:absolute; right:-13px; top:-8px; width:28px; height:calc(100% + 16px)}
+.rail-fill{position:absolute; right:0; top:0; width:2px; height:0;
+           background:var(--accent); border-radius:2px}
+.rail-thumb{position:absolute; right:-4px; top:0; width:10px; height:10px; border-radius:50%;
+            background:var(--accent); box-shadow:0 0 0 3px var(--bg); transform:translateY(-50%);
+            cursor:grab; pointer-events:auto; touch-action:none}
+.rail-thumb:active{cursor:grabbing}
+.rail-thumb:focus-visible{outline:2px solid var(--accent); outline-offset:4px}
+.rail.dragging .rail-thumb{transform:translateY(-50%) scale(1.35)}
+
+.rail-item{position:absolute; right:-3px; transform:translateY(-50%);
+           display:flex; flex-direction:row-reverse; align-items:center; gap:10px;
+           text-decoration:none; pointer-events:auto; white-space:nowrap}
+.rail-item .dot{width:8px; height:8px; border-radius:50%; flex:none;
+                background:var(--bg); box-shadow:inset 0 0 0 2px var(--line);
+                transition:box-shadow .15s, background .15s}
+.rail-item .lbl{font-size:12.5px; line-height:1.5; color:var(--fg-dim);
+                opacity:0; transform:translateX(8px); transition:opacity .18s, transform .18s, color .15s;
+                background:var(--bg-soft); border:1px solid var(--line); border-radius:7px;
+                padding:3px 9px; box-shadow:var(--shadow)}
+.rail-item:hover .dot{box-shadow:inset 0 0 0 2px var(--fg-dim)}
+.rail-item.done .dot{box-shadow:inset 0 0 0 2px var(--accent)}
+.rail-item.active .dot{background:var(--accent); box-shadow:inset 0 0 0 2px var(--accent)}
+.rail-item.active .lbl{color:var(--accent); font-weight:600}
+/* 窄屏：标签平时收起，悬停或拖动时以气泡形式浮出 */
+.rail-item:hover .lbl, .rail-item:focus-visible .lbl,
+.rail.dragging .rail-item.active .lbl{opacity:1; transform:none}
+
+/* 宽屏：整条导航挪到居中正文的右侧，轨道在导航左缘、标签在轨道右侧常驻。
+   断点取 1300px 是算出来的：需要 50%×视口 ≥ 正文半宽 410 + 间距 32 + 导航宽 200，
+   即视口 ≥ 1284px，取 1300 留余量，保证导航不会溢出视口右缘。 */
+@media (min-width:1300px){
+  .rail{right:auto; left:calc(50% + var(--maxw)/2 + 32px); width:200px}
+  .rail-track{right:auto; left:0}
+  .rail-track::before{right:auto; left:-13px}
+  .rail-fill{right:auto; left:0}
+  .rail-thumb{right:auto; left:-4px}
+  .rail-item{right:auto; left:-3px; flex-direction:row}
+  .rail-item .lbl{opacity:1; transform:none; background:none; border:0; box-shadow:none; padding:0}
+  .rail-item:hover .lbl{color:var(--fg)}
+}
+
+/* ============ 分节 ============ */
+section{padding-top:44px; scroll-margin-top:24px}
+section > h2{
+  font-size:24px; line-height:1.4; margin:0 0 6px; letter-spacing:-.005em;
+  display:flex; align-items:baseline; gap:12px;
+}
+section > h2 .num{
+  flex:none; font-size:13px; font-variant-numeric:tabular-nums; color:var(--accent);
+  background:var(--accent-soft); border-radius:8px; padding:2px 9px; font-weight:600;
+}
+.muted{color:var(--fg-dim);font-size:.86em}
+.sec-goal{margin:0 0 18px; color:var(--fg-dim); font-size:14.5px}
+h3{font-size:18px;margin:1.8em 0 .5em}
+ul,ol{padding-left:1.35em;margin:0 0 1em}
+li{margin:.3em 0}
+li::marker{color:var(--fg-dim)}
+
+/* ============ 卡片 / 提示块 ============ */
+.card{background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
+      padding:20px 22px;box-shadow:var(--shadow);margin:18px 0}
+.card > :last-child{margin-bottom:0}
+.callout{border-radius:var(--radius);padding:16px 20px;margin:18px 0;border:1px solid;font-size:16px}
+.callout > :last-child{margin-bottom:0}
+.callout .lbl{display:block;font-size:12px;letter-spacing:.1em;font-weight:700;margin-bottom:6px;opacity:.95}
+.callout.tldr{background:var(--accent-soft);border-color:transparent;color:var(--fg)}
+.callout.tldr .lbl{color:var(--accent)}
+.callout.key {background:var(--key-soft); border-color:transparent}
+.callout.key .lbl{color:var(--key)}
+.callout.warn{background:var(--warn-soft);border-color:transparent}
+.callout.warn .lbl{color:var(--warn)}
+.callout.ok  {background:var(--ok-soft);  border-color:transparent}
+.callout.ok .lbl{color:var(--ok)}
+
+/* ============ 图示 ============ */
+figure{margin:24px 0;padding:0}
+figure svg{display:block;width:100%;height:auto;
+  background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius)}
+figure svg text{font-family:inherit}
+figcaption{margin-top:10px;font-size:14px;color:var(--fg-dim);line-height:1.65;text-align:center}
+figcaption b{color:var(--fg-soft)}
+/* 图内小标题：把一张大图切成几块时用 */
+figure .fig-note{margin-top:6px;font-size:13px;color:var(--fg-dim);text-align:center}
+/* 天生窄高的图（多见于工具渲染的树/时序）铺满正文宽会被放大到字号失真，用它限宽 */
+figure.narrow svg{max-width:min(100%,380px);margin-inline:auto}
+
+/* ============ 表格 ============ */
+.table-scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:var(--radius)}
+table{border-collapse:collapse;width:100%;font-size:15.5px;min-width:460px}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line-soft);vertical-align:top}
+thead th{background:var(--bg-sunk);font-size:13.5px;letter-spacing:.02em;color:var(--fg-soft);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+
+/* ============ 自测 ============ */
+.quiz{border:1px solid var(--line);border-radius:12px;background:var(--bg-soft);margin:12px 0;overflow:hidden}
+.quiz summary{cursor:pointer;padding:13px 18px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:flex-start}
+.quiz summary::-webkit-details-marker{display:none}
+.quiz summary::before{content:"?";flex:none;width:22px;height:22px;border-radius:6px;background:var(--accent-soft);
+  color:var(--accent);font-size:13px;display:grid;place-items:center;margin-top:3px}
+.quiz[open] summary{border-bottom:1px solid var(--line-soft)}
+.quiz .ans{padding:14px 18px 4px;color:var(--fg-soft)}
+.quiz .ans > :last-child{margin-bottom:1em}
+
+/* ============ 页脚 ============ */
+footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--line);
+  font-size:14px;color:var(--fg-dim);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+footer a{color:var(--fg-soft)}
+
+.theme-btn{position:fixed;left:16px;bottom:16px;z-index:21;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--bg-soft);color:var(--fg-soft);cursor:pointer;
+  box-shadow:var(--shadow);font-size:16px;line-height:1}
+.theme-btn:hover{color:var(--fg)}
+
+@media print{
+  .theme-btn,.rail{display:none}
+  .wrap{margin:0 auto;max-width:none}
+  body{background:#fff;font-size:12pt}
+  .quiz[open] .ans,.quiz .ans{display:block}
+  section{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="kicker">
+      <span class="tag">计算机科学</span>
+      <span class="tag">AI 智能体</span>
+      <span class="tag">概念辨析</span>
+      <span>2026-08-12</span>
+    </div>
+    <h1>Agent = Harness + Model：这是哪一层的切法</h1>
+    <p class="oneliner">它不是在定义 agent 是什么，而是按“谁供给、谁能改”把系统切成两半。同一个 agent 还有至少六种别的切法，各自站在不同层面，也各自导出不同的下一步动作。</p>
+  </header>
+
+  <main>
+
+    <!-- ① 一句话概括 -->
+    <section id="s1">
+      <h2><span class="num">01</span>一句话讲清</h2>
+      <p class="sec-goal">目标：30 秒建立最粗的正确认知。</p>
+      <div class="callout tldr">
+        <span class="lbl">TL;DR</span>
+        <p>这个等式不是在回答“agent 是什么”，而是在回答“一个 agent 里，哪半是你买来的、哪半是你写的”。模型是外面供给你、推理时改不动的那半；harness 是提示、工具、沙箱、检查器、权限这些你自己写、能提交能回滚的那半。所以它是一句关于<b>着力点</b>的话，不是一个定义。</p>
+      </div>
+      <ul>
+        <li><b>是什么</b>：一种按“谁供给、谁能改”做的二分，属于工程分工层面。</li>
+        <li><b>解决什么</b>：把“agent 不好用”从“等模型变强”重新归因到“我今天就能动手改的地方”。</li>
+        <li><b>代价是什么</b>：它判定不了什么算 agent；那个加号还暗示两半能自由拼装——实际上它们互相耦合，而且分界线年年在移。</li>
+      </ul>
+      <p>下面先说它为什么会流行（02–04），再回答后半个问题：<b>同一个 agent 还有至少六种别的切法，各自站在不同层面</b>（04 的第三小节和图 4）。</p>
+    </section>
+
+    <!-- ② 从问题出发 -->
+    <section id="s2">
+      <h2><span class="num">02</span>为什么会有它</h2>
+      <p class="sec-goal">目标：先感受到问题，等式才有落点。</p>
+      <p>你的编码 agent 表现不好。你去查原因，能查到的结论只有一个：“模型还不够强。”于是你只能等下一代模型——这个归因让你无事可做，而且它经常是错的。</p>
+      <p>LangChain 记过一次真实的对照：<b>模型一个没换</b>，只改外面那一套，Claude Code 在 Terminal Bench 2.0 上从三十名开外进到了前五。同一份权重，同一道题，差距全部来自模型之外的东西。</p>
+      <figure>
+        <svg viewBox="0 0 720 330" role="img" aria-label="同一份模型权重，改造外围的 harness 之后，同一榜单的成绩从三十名开外提升到前五">
+          <g stroke-width="1.5">
+            <line x1="360" y1="18" x2="360" y2="300" stroke="var(--line)" stroke-dasharray="5 6"/>
+            <rect x="40"  y="54" width="290" height="40" rx="7" fill="var(--d3-fill)" stroke="var(--d3)"/>
+            <rect x="390" y="54" width="290" height="40" rx="7" fill="var(--d2-fill)" stroke="var(--d2)"/>
+            <rect x="40"  y="116" width="290" height="118" rx="9" fill="none" stroke="var(--d1)" stroke-dasharray="6 5"/>
+            <rect x="390" y="116" width="290" height="118" rx="9" fill="none" stroke="var(--d1)"/>
+            <rect x="55"  y="150" width="125" height="40" rx="6" fill="var(--d1-fill)" stroke="var(--d1)"/>
+            <rect x="405" y="130" width="125" height="40" rx="6" fill="var(--d1-fill)" stroke="var(--d1)"/>
+            <rect x="540" y="130" width="125" height="40" rx="6" fill="var(--d1-fill)" stroke="var(--d1)"/>
+            <rect x="405" y="180" width="125" height="40" rx="6" fill="var(--d1-fill)" stroke="var(--d1)"/>
+            <rect x="540" y="180" width="125" height="40" rx="6" fill="var(--d1-fill)" stroke="var(--d1)"/>
+            <rect x="40"  y="254" width="290" height="44" rx="7" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <rect x="390" y="254" width="290" height="44" rx="7" fill="var(--d5-fill)" stroke="var(--d5)"/>
+          </g>
+          <g font-size="14.5" font-weight="600" text-anchor="middle" dominant-baseline="middle">
+            <text x="185" y="34" fill="var(--fg)">改 harness 之前</text>
+            <text x="535" y="34" fill="var(--fg)">改 harness 之后</text>
+            <text x="185" y="74" fill="var(--d3)">榜单 30 名开外</text>
+            <text x="535" y="74" fill="var(--d2)">榜单进前 5</text>
+          </g>
+          <g font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--fg-dim)">
+            <text x="185" y="108">harness</text>
+            <text x="535" y="108">harness</text>
+          </g>
+          <g font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--fg)">
+            <text x="117" y="170">一段系统提示</text>
+            <text x="467" y="150">工具与技能</text>
+            <text x="602" y="150">沙箱与权限</text>
+            <text x="467" y="200">检查器与测试</text>
+            <text x="602" y="200">上下文管理</text>
+          </g>
+          <g font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--fg-soft)">
+            <text x="185" y="276">模型 · 同一份权重</text>
+            <text x="535" y="276">模型 · 同一份权重</text>
+          </g>
+          <text x="360" y="320" font-size="13" text-anchor="middle" fill="var(--fg-dim)">底下那块两边一模一样；唯一的变量在上面两层。（Terminal Bench 2.0，数据出自 LangChain）</text>
+        </svg>
+        <figcaption><b>图 1 · </b>同一份权重能跑出两种成绩，说明“能力”这个词至少有一半不在模型里。</figcaption>
+      </figure>
+      <p>这就是这个等式流行的原因：它把一句沮丧的话（模型不归我管）翻译成一句可执行的话（<b>失败率归我管</b>）。它首先是一句工程动员口号，其次才是一个描述。</p>
+      <div class="card">
+        <p>“既然能改，那该怎么改”是另一个话题，本站单独有一张卡：<a href="../harness-engineering/index.html">Harness 工程</a>。本页只处理一件事——<b>这个等式站在哪一层，以及还有哪些层</b>。</p>
+      </div>
+    </section>
+
+    <!-- ③ 直觉类比 -->
+    <section id="s3">
+      <h2><span class="num">03</span>先建立直觉</h2>
+      <p class="sec-goal">目标：先接受“同一个东西可以有好几种正确切法”。</p>
+      <div class="callout key">
+        <span class="lbl">打个比方</span>
+        <p>问“一辆车由什么组成”，正确答案取决于你要干什么。修车师傅说：发动机 + 底盘 + 电气。车管所说：车主 + 号牌 + 保险 + 年检。物理老师说：质量 + 受力。三种拆法都完整、都对，但互不通用——拿车管所那一套去修变速箱，一个螺丝也拧不下来。</p>
+      </div>
+      <figure>
+        <svg viewBox="0 0 720 348" role="img" aria-label="同一辆车有三种拆法：修车师傅按零件、车管所按权责、物理老师按受力，各自服务不同目的">
+          <g stroke-width="1.5">
+            <line x1="240" y1="106" x2="302" y2="142" stroke="var(--d5)"/>
+            <line x1="480" y1="106" x2="418" y2="142" stroke="var(--d5)"/>
+            <line x1="360" y1="196" x2="360" y2="232" stroke="var(--d5)"/>
+            <rect x="30"  y="40" width="210" height="86" rx="9" fill="var(--d2-fill)" stroke="var(--d2)"/>
+            <rect x="480" y="40" width="210" height="86" rx="9" fill="var(--d1-fill)" stroke="var(--d1)" stroke-width="2"/>
+            <rect x="255" y="232" width="210" height="72" rx="9" fill="var(--d4-fill)" stroke="var(--d4)"/>
+            <rect x="306" y="158" width="108" height="26" rx="5" fill="var(--d5-fill)" stroke="var(--d5)"/>
+            <path d="M322,158 L334,142 L388,142 L400,158" fill="none" stroke="var(--d5)"/>
+            <circle cx="330" cy="188" r="8" fill="var(--bg-soft)" stroke="var(--d5)"/>
+            <circle cx="392" cy="188" r="8" fill="var(--bg-soft)" stroke="var(--d5)"/>
+          </g>
+          <g font-size="14" font-weight="600">
+            <text x="46" y="66" fill="var(--d2)">修车师傅怎么拆</text>
+            <text x="496" y="66" fill="var(--d1)">车管所怎么拆</text>
+            <text x="271" y="258" fill="var(--d4)">物理老师怎么拆</text>
+          </g>
+          <g font-size="13" fill="var(--fg)">
+            <text x="46" y="90">发动机 · 底盘 · 电气</text>
+            <text x="46" y="112">回答：坏了修哪儿</text>
+            <text x="496" y="90">车主 · 号牌 · 保险 · 年检</text>
+            <text x="496" y="112">回答：出事找谁</text>
+            <text x="271" y="282">质量 · 受力</text>
+            <text x="271" y="300">回答：刹车距离多长</text>
+          </g>
+          <text x="360" y="334" font-size="13" text-anchor="middle" fill="var(--fg-dim)">Model + Harness 是“车管所那一套”：它切的是权责，不是零件。</text>
+        </svg>
+        <figcaption><b>图 2 · </b>三种拆法都完整，但只有一种能回答你手上的那个问题。</figcaption>
+      </figure>
+      <p><code>Agent = Model + Harness</code> 正是车管所那一栏：它精确回答“这块归谁、我能动哪儿、出了事谁负责”，但它<b>不告诉你 agent 内部是怎么转起来的</b>——就像行驶证不解释燃烧室。</p>
+      <div class="callout warn">
+        <span class="lbl">这个比方在哪里会失效</span>
+        <p>车的三种拆法互不干扰：你怎么上牌，不改变发动机怎么烧油。agent 不是这样——<b>你选哪种切法，会真的改变你造出来的东西</b>。拿工程分工层的切法看问题，你会去写一个 lint 脚本；拿功能组件层的切法看同一个问题，你会去接一个向量数据库。表述会反过来塑造系统，这一点车这个比方给不了你，而它恰恰是本页最要紧的结论（见 05）。</p>
+      </div>
+    </section>
+
+    <!-- ④ 核心机制 -->
+    <section id="s4">
+      <h2><span class="num">04</span>它到底怎么运作</h2>
+      <p class="sec-goal">目标：说清这一刀切在哪条线上，再摊开还有哪些刀法。</p>
+
+      <h3>这一刀切在哪条线上</h3>
+      <p><b>harness</b>（挽具、夹具，借自测试领域的 test harness）指模型之外的全部东西：系统提示、工具与技能定义、文件系统、代码执行与沙箱、记忆与检索、上下文管理、权限与审批、日志与监控。等式说的是：一个 agent 产品 = 一个你从外部取得的模型 + 这一整套你自己组装的运行环境。</p>
+      <p>它同时踩在三条线上，而这三条线在当下大体重合，等式才好用：</p>
+      <ol>
+        <li><b>供给线</b>：模型是外购的服务或权重，harness 是自研代码。</li>
+        <li><b>可变线</b>：模型在推理时是冻结的，harness 每一次提交都能改。</li>
+        <li><b>责任线</b>：能力上限归模型厂商，系统的失败率归你。</li>
+      </ol>
+      <p>三条线一重合，“模型 / harness”这条缝就同时是采购边界、修改边界和问责边界——一刀切三样，这是它比别的表述好用的地方。<b>一旦不重合，等式就开始漏</b>（见 06 的适用性表）。</p>
+
+      <h3>把等式放回运行回路上</h3>
+      <p>这个等式听上去像是把系统对半分，实际比例远不是一半一半。把 agent 的一次完整循环画出来，模型只占其中一个环节：</p>
+      <figure>
+        <svg viewBox="0 0 783.480712890625 1011" id="mermaid-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Agent 运行回路：只有一个环节在模型里，组装上下文、执行工具、判定完成全部属于 harness"><style>#mermaid-svg{font-family:inherit;font-size:15px;fill:var(--fg);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#mermaid-svg .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#mermaid-svg .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#mermaid-svg .error-icon{fill:var(--d3-fill);}#mermaid-svg .error-text{fill:var(--bg-sunk);stroke:var(--bg-sunk);}#mermaid-svg .edge-thickness-normal{stroke-width:1px;}#mermaid-svg .edge-thickness-thick{stroke-width:3.5px;}#mermaid-svg .edge-pattern-solid{stroke-dasharray:0;}#mermaid-svg .edge-thickness-invisible{stroke-width:0;fill:none;}#mermaid-svg .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-svg .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-svg .marker{fill:var(--d5);stroke:var(--d5);}#mermaid-svg .marker.cross{stroke:var(--d5);}#mermaid-svg svg{font-family:inherit;font-size:15px;}#mermaid-svg p{margin:0;}#mermaid-svg .label{font-family:inherit;color:var(--fg);}#mermaid-svg .cluster-label text{fill:var(--bg-sunk);}#mermaid-svg .cluster-label span{color:var(--bg-sunk);}#mermaid-svg .cluster-label span p{background-color:transparent;}#mermaid-svg .label text,#mermaid-svg span{fill:var(--fg);color:var(--fg);}#mermaid-svg .node rect,#mermaid-svg .node circle,#mermaid-svg .node ellipse,#mermaid-svg .node polygon,#mermaid-svg .node path{fill:var(--d1-fill);stroke:var(--d1);stroke-width:1px;}#mermaid-svg .rough-node .label text,#mermaid-svg .node .label text,#mermaid-svg .image-shape .label,#mermaid-svg .icon-shape .label{text-anchor:middle;}#mermaid-svg .node .katex path{fill:var(--fg);stroke:var(--fg);stroke-width:1px;}#mermaid-svg .rough-node .label,#mermaid-svg .node .label,#mermaid-svg .image-shape .label,#mermaid-svg .icon-shape .label{text-align:center;}#mermaid-svg .node.clickable{cursor:pointer;}#mermaid-svg .root .anchor path{fill:var(--d5)!important;stroke-width:0;stroke:var(--d5);}#mermaid-svg .arrowheadPath{fill:var(--bg-sunk);}#mermaid-svg .edgePath .path{stroke:var(--d5);stroke-width:1px;}#mermaid-svg .flowchart-link{stroke:var(--d5);fill:none;}#mermaid-svg .edgeLabel{background-color:var(--d2-fill);text-align:center;}#mermaid-svg .edgeLabel p{background-color:var(--d2-fill);}#mermaid-svg .edgeLabel rect{opacity:0.5;background-color:var(--d2-fill);fill:var(--d2-fill);}#mermaid-svg .labelBkg{background-color:rgba(16, 16, 5, 0.5);}#mermaid-svg .cluster rect{fill:var(--d3-fill);stroke:hsl(60, 5.4545454545%, 0%);stroke-width:1px;}#mermaid-svg .cluster text{fill:var(--bg-sunk);}#mermaid-svg .cluster span{color:var(--bg-sunk);}#mermaid-svg div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:inherit;font-size:12px;background:var(--d3-fill);border:1px solid hsl(60, 5.4545454545%, 0%);border-radius:2px;pointer-events:none;z-index:100;}#mermaid-svg .flowchartTitleText{text-anchor:middle;font-size:18px;fill:var(--fg);}#mermaid-svg rect.text{fill:none;stroke-width:0;}#mermaid-svg .icon-shape,#mermaid-svg .image-shape{background-color:var(--d2-fill);text-align:center;}#mermaid-svg .icon-shape p,#mermaid-svg .image-shape p{background-color:var(--d2-fill);padding:2px;}#mermaid-svg .icon-shape .label rect,#mermaid-svg .image-shape .label rect{opacity:0.5;background-color:var(--d2-fill);fill:var(--d2-fill);}#mermaid-svg .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#mermaid-svg .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#mermaid-svg .node .neo-node{stroke:var(--d1);}#mermaid-svg [data-look="neo"].node rect,#mermaid-svg [data-look="neo"].cluster rect,#mermaid-svg [data-look="neo"].node polygon{stroke:url(#mermaid-svg-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mermaid-svg [data-look="neo"].swimlane.cluster rect{filter:none;}#mermaid-svg [data-look="neo"].node path{stroke:url(#mermaid-svg-gradient);stroke-width:1px;}#mermaid-svg [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mermaid-svg [data-look="neo"].node .neo-line path{stroke:var(--d1);filter:none;}#mermaid-svg [data-look="neo"].node circle{stroke:url(#mermaid-svg-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mermaid-svg [data-look="neo"].node circle .state-start{fill:var(--fg);}#mermaid-svg [data-look="neo"].icon-shape .icon{fill:url(#mermaid-svg-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mermaid-svg [data-look="neo"].icon-shape .icon-neo path{stroke:url(#mermaid-svg-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mermaid-svg :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style><g><marker id="mermaid-svg_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="mermaid-svg_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="mermaid-svg_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="mermaid-svg_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="mermaid-svg_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="mermaid-svg_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="mermaid-svg_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="mermaid-svg_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="mermaid-svg_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/></marker><marker id="mermaid-svg_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/></marker><marker id="mermaid-svg_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"/></marker><marker id="mermaid-svg_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"/></marker><g class="root"><g class="clusters"/><g class="edgePaths"><path d="M303.5,46L303.417,50.083C303.333,54.167,303.167,62.333,303.083,69.917C303,77.5,303,84.5,303,88L303,91.5" id="mermaid-svg-L_A_B_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_A_B_0" data-points="W3sieCI6MzAzLjUsInkiOjQ2fSx7IngiOjMwMywieSI6NzAuNX0seyJ4IjozMDMsInkiOjk1LjV9XQ==" data-look="classic" marker-end="url(#mermaid-svg_flowchart-v2-pointEnd)"/><path d="M193.932,193L184.61,197.167C175.288,201.333,156.644,209.667,147.392,217.417C138.141,225.167,138.281,232.334,138.351,235.917L138.422,239.501" id="mermaid-svg-L_B_C_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_B_C_0" data-points="W3sieCI6MTkzLjkzMjIwMzM4OTgzMDUsInkiOjE5M30seyJ4IjoxMzgsInkiOjIxOH0seyJ4IjoxMzguNSwieSI6MjQzLjV9XQ==" data-look="classic" marker-end="url(#mermaid-svg_flowchart-v2-pointEnd)"/><path d="M138.5,303.5L138.417,307.583C138.333,311.667,138.167,319.833,138.083,327.417C138,335,138,342,138,345.5L138,349" id="mermaid-svg-L_C_D_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_C_D_0" data-points="W3sieCI6MTM4LjUsInkiOjMwMy41fSx7IngiOjEzOCwieSI6MzI4fSx7IngiOjEzOCwieSI6MzUzfV0=" data-look="classic" marker-end="url(#mermaid-svg_flowchart-v2-pointEnd)"/><path d="M138,540.5L138,546.333C138,552.167,138,563.833,138,589.208C138,614.583,138,653.667,138,673.208L138,692.75" id="mermaid-svg-L_D_E_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_D_E_0" data-points="W3sieCI6MTM4LCJ5Ijo1NDAuNX0seyJ4IjoxMzgsInkiOjU3NS41fSx7IngiOjEzOCwieSI6Njk2Ljc1fV0=" data-look="classic" marker-end="url(#mermaid-svg_flowchart-v2-pointEnd)"/><path d="M138,771.75L138,791.958C138,812.167,138,852.583,144.137,878.185C150.274,903.787,162.549,914.573,168.686,919.966L174.823,925.36" id="mermaid-svg-L_E_F_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_E_F_0" data-points="W3sieCI6MTM4LCJ5Ijo3NzEuNzV9LHsieCI6MTM4LCJ5Ijo4OTN9LHsieCI6MTc3LjgyNzU4NjIwNjg5NjU3LCJ5Ijo5Mjh9XQ==" data-look="classic" marker-end="url(#mermaid-svg_flowchart-v2-pointEnd)"/><path d="M263.172,928L269.81,922.167C276.448,916.333,289.724,904.667,296.362,872.375C303,840.083,303,787.167,303,734.25C303,681.333,303,628.417,303,580.5C303,532.583,303,489.667,303,448.417C303,407.167,303,367.583,303,338.625C303,309.667,303,291.333,303,273C303,254.667,303,236.333,303,223.667C303,211,303,204,303,200.5L303,197" id="mermaid-svg-L_F_B_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_F_B_0" data-points="W3sieCI6MjYzLjE3MjQxMzc5MzEwMzQzLCJ5Ijo5Mjh9LHsieCI6MzAzLCJ5Ijo4OTN9LHsieCI6MzAzLCJ5Ijo3MzQuMjV9LHsieCI6MzAzLCJ5Ijo1NzUuNX0seyJ4IjozMDMsInkiOjQ0Ni43NX0seyJ4IjozMDMsInkiOjMyOH0seyJ4IjozMDMsInkiOjI3M30seyJ4IjozMDMsInkiOjIxOH0seyJ4IjozMDMsInkiOjE5M31d" data-look="classic" marker-end="url(#mermaid-svg_flowchart-v2-pointEnd)"/><path d="M205.075,473.425L247.854,490.437C290.634,507.45,376.192,541.475,418.971,563.654C461.75,585.833,461.75,596.167,461.75,601.333L461.75,606.5" id="mermaid-svg-L_D_G_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_D_G_0" data-points="W3sieCI6MjA1LjA3NTI3NjI0MzA5MzkyLCJ5Ijo0NzMuNDI0NzIzNzU2OTA2MX0seyJ4Ijo0NjEuNzUsInkiOjU3NS41fSx7IngiOjQ2MS43NSwieSI6NjEwLjV9XQ==" data-look="classic" marker-end="url(#mermaid-svg_flowchart-v2-pointEnd)"/><path d="M461.75,858L461.75,863.833C461.75,869.667,461.75,881.333,467.644,892.55C473.539,903.767,485.327,914.535,491.221,919.919L497.116,925.302" id="mermaid-svg-L_G_H_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_G_H_0" data-points="W3sieCI6NDYxLjc1LCJ5Ijo4NTh9LHsieCI6NDYxLjc1LCJ5Ijo4OTN9LHsieCI6NTAwLjA2ODk2NTUxNzI0MTQsInkiOjkyOH1d" data-look="classic" marker-end="url(#mermaid-svg_flowchart-v2-pointEnd)"/><path d="M585.137,928L591.983,922.167C598.829,916.333,612.521,904.667,619.368,872.375C626.214,840.083,626.214,787.167,626.214,734.25C626.214,681.333,626.214,628.417,626.214,580.5C626.214,532.583,626.214,489.667,626.214,448.417C626.214,407.167,626.214,367.583,626.214,338.625C626.214,309.667,626.214,291.333,626.214,273C626.214,254.667,626.214,236.333,594.662,219.967C563.109,203.601,500.004,189.202,468.452,182.002L436.9,174.803" id="mermaid-svg-L_H_B_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_H_B_0" data-points="W3sieCI6NTg1LjEzNjUxNzA2NDMyNDcsInkiOjkyOH0seyJ4Ijo2MjYuMjEzOTMyOTkxMDI3OCwieSI6ODkzfSx7IngiOjYyNi4yMTM5MzI5OTEwMjc4LCJ5Ijo3MzQuMjV9LHsieCI6NjI2LjIxMzkzMjk5MTAyNzgsInkiOjU3NS41fSx7IngiOjYyNi4yMTM5MzI5OTEwMjc4LCJ5Ijo0NDYuNzV9LHsieCI6NjI2LjIxMzkzMjk5MTAyNzgsInkiOjMyOH0seyJ4Ijo2MjYuMjEzOTMyOTkxMDI3OCwieSI6MjczfSx7IngiOjYyNi4yMTM5MzI5OTEwMjc4LCJ5IjoyMTh9LHsieCI6NDMzLCJ5IjoxNzMuOTEzMDE1Nzk2NjE4MzR9XQ==" data-look="classic" marker-end="url(#mermaid-svg_flowchart-v2-pointEnd)"/><path d="M541.383,778.367L575.87,797.472C610.356,816.578,679.33,854.789,713.893,882.269C748.457,909.75,748.612,926.5,748.689,934.875L748.766,943.25" id="mermaid-svg-L_G_I_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_G_I_0" data-points="W3sieCI6NTQxLjM4MzI1NjA5MjA2NDcsInkiOjc3OC4zNjY3NDM5MDc5MzUzfSx7IngiOjc0OC4zMDI4NjU5ODIwNTU3LCJ5Ijo4OTN9LHsieCI6NzQ4LjgwMjg2NTk4MjA1NTcsInkiOjk0Ny4yNX1d" data-look="classic" marker-end="url(#mermaid-svg_flowchart-v2-pointEnd)"/></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" data-id="L_A_B_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"/></text></g></g><g><rect class="background" style="stroke: none"/></g><g class="edgeLabel"><g class="label" data-id="L_B_C_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"/></text></g></g><g><rect class="background" style="stroke: none"/></g><g class="edgeLabel"><g class="label" data-id="L_C_D_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"/></text></g></g><g><rect class="background" style="stroke: none"/></g><g class="edgeLabel" transform="translate(138, 575.5)"><g class="label" data-id="L_D_E_0" transform="translate(0, -10)"><g><rect class="background" style="" x="-9.5" y="0"/><text y="-10.1" text-anchor="middle" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">是</tspan></tspan></text></g></g></g><g class="edgeLabel"><g class="label" data-id="L_E_F_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"/></text></g></g><g><rect class="background" style="stroke: none"/></g><g class="edgeLabel"><g class="label" data-id="L_F_B_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"/></text></g></g><g><rect class="background" style="stroke: none"/></g><g class="edgeLabel" transform="translate(461.75, 575.5)"><g class="label" data-id="L_D_G_0" transform="translate(0, -10)"><g><rect class="background" style="" x="-9.5" y="0" width="19" height="20"/><text y="-10.1" text-anchor="middle" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">否</tspan></tspan></text></g></g></g><g class="edgeLabel" transform="translate(461.75, 893)"><g class="label" data-id="L_G_H_0" transform="translate(0, -10)"><g><rect class="background" style="" x="-17" y="0" width="34" height="20"/><text y="-10.1" text-anchor="middle" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">没过</tspan></tspan></text></g></g></g><g class="edgeLabel"><g class="label" data-id="L_H_B_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"/></text></g></g><g><rect class="background" style="stroke: none"/></g><g class="edgeLabel" transform="translate(748.3028659820557, 893)"><g class="label" data-id="L_G_I_0" transform="translate(0, -10)"><g><rect class="background" style="" x="-17" y="0" width="34" height="20"/><text y="-10.1" text-anchor="middle" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">通过</tspan></tspan></text></g></g></g></g><g class="nodes"><g class="node default  " id="mermaid-svg-flowchart-A-0" data-look="classic" transform="translate(303, 26.75)"><g class="basic label-container outer-path"><path d="M-38.4375 -18.75 C-22.43907868390772 -18.75, -6.44065736781544 -18.75, 38.4375 -18.75 C38.4375 -18.75, 38.4375 -18.75, 38.4375 -18.75 C38.91446142478381 -18.734704775456276, 39.391422849567626 -18.71940955091255, 39.638816624638366 -18.711476114068805 C40.00690432314488 -18.675967136484108, 40.3749920216514 -18.64045815889941, 40.835196781584486 -18.596062759185866 C41.259418442865446 -18.527477890878078, 41.6836401041464 -18.458893022570294, 42.02172428815073 -18.40423419358248 C42.353630205048944 -18.32847883393898, 42.68553612194716 -18.252723474295482, 43.19352344830326 -18.136778681981802 C43.56117430759613 -18.027661836782418, 43.928825166889006 -17.918544991583033, 44.34577908794289 -17.794795256450037 C44.66763629156928 -17.67634883030015, 44.98949349519567 -17.557902404150262, 45.47375634148826 -17.37968920023791 C45.884357818463265 -17.197928106441132, 46.29495929543827 -17.016167012644352, 46.57282010845421 -16.89316627317036 C46.871520695122214 -16.737334368432517, 47.17022128179022 -16.581502463694676, 47.63845410007383 -16.337225702313553 C47.9242989721606 -16.16394486104363, 48.21014384424737 -15.990664019773707, 48.666279397697785 -15.714151966722014 C49.00919591513052 -15.474948248777725, 49.35211243256325 -15.235744530833436, 49.6520724467103 -15.026505410024187 C49.90694474000798 -14.823251538555855, 50.16181703330566 -14.619997667087524, 50.59178241202103 -14.277111719421272 C50.84113808261676 -14.050653496975741, 51.090493753212485 -13.82419527453021, 51.48154782381537 -13.469050314332392 C51.720199162436835 -13.222623213566436, 51.9588505010583 -12.976196112800478, 52.317712445162165 -12.605641692399693 C52.580497315831586 -12.29695963042865, 52.843282186501014 -11.98827756845761, 53.09684029627556 -11.690433784851255 C53.24138665344948 -11.496754834682243, 53.3859330106234 -11.303075884513229, 53.81572977369292 -10.727187377290685 C54.03327743879234 -10.392975743970363, 54.25082510389176 -10.05876411065004, 54.47142680635024 -9.719860655822346 C54.59989206960295 -9.491757572398656, 54.728357332855666 -9.263654488974964, 55.061236994493754 -8.672592942015662 C55.20738945293732 -8.36910423489595, 55.35354191138088 -8.065615527776236, 55.58273668154648 -7.589687683544889 C55.730184425867655 -7.225488904363383, 55.877632170188825 -6.861290125181877, 56.033782913433 -6.475594770399527 C56.16004414680357 -6.095316052482959, 56.28630538017415 -5.715037334566391, 56.41252224443738 -5.334892249331864 C56.53263237916486 -4.876860249554323, 56.652742513892335 -4.418828249776781, 56.717398353409195 -4.172267511680897 C56.79738864234525 -3.7615342839478076, 56.87737893128131 -3.3508010562147175, 56.94715843902094 -2.9924980318758676 C56.982360182046165 -2.719480264342613, 57.0175619250714 -2.446462496809359, 57.10085836779747 -1.8004317357690365 C57.13128757978386 -1.3264721970632056, 57.161716791770246 -0.8525126583573747, 57.1778665537629 -0.6009670794685343 C57.1778665537629 -0.15529697385511537, 57.1778665537629 0.2903731317583036, 57.1778665537629 0.6009670794685298 C57.152902213274174 0.989806833433354, 57.12793787278545 1.3786465873981781, 57.10085836779747 1.8004317357690236 C57.048876270042356 2.203594620931428, 56.99689417228724 2.6067575060938317, 56.94715843902094 2.9924980318758543 C56.8964451751814 3.2528999234397906, 56.84573191134186 3.513301815003727, 56.717398353409195 4.172267511680893 C56.59699857679999 4.63140404148505, 56.476598800190786 5.090540571289207, 56.41252224443738 5.334892249331851 C56.31266997290346 5.635631381893087, 56.21281770136954 5.936370514454323, 56.03378291343301 6.475594770399514 C55.88469306568855 6.843849576784445, 55.73560321794409 7.212104383169375, 55.582736681546486 7.589687683544883 C55.40692107607928 7.95477255014886, 55.23110547061207 8.319857416752836, 55.061236994493754 8.672592942015656 C54.86615619118784 9.018978662358696, 54.67107538788193 9.365364382701737, 54.47142680635024 9.719860655822343 C54.250799176119195 10.058803942671283, 54.030171545888145 10.397747229520222, 53.81572977369292 10.727187377290674 C53.65471837137347 10.942927987958228, 53.493706969054024 11.158668598625782, 53.09684029627556 11.690433784851251 C52.8461131978527 11.984952101434802, 52.59538609942984 12.279470418018354, 52.31771244516217 12.605641692399683 C51.992412668429104 12.94154041948494, 51.667112891696036 13.277439146570199, 51.481547823815376 13.469050314332389 C51.19555227914729 13.728783900972493, 50.9095567344792 13.988517487612599, 50.59178241202105 14.27711171942126 C50.25515927028868 14.545559717034813, 49.91853612855631 14.814007714648366, 49.65207244671031 15.026505410024184 C49.28868994837297 15.279985310289486, 48.92530745003563 15.533465210554791, 48.66627939769779 15.714151966722007 C48.45834040175625 15.840205808046944, 48.25040140581472 15.966259649371883, 47.63845410007383 16.337225702313553 C47.27827153738042 16.525132714562766, 46.918088974687 16.713039726811974, 46.572820108454216 16.89316627317036 C46.34028446562858 16.99610290432451, 46.10774882280293 17.09903953547866, 45.47375634148827 17.379689200237905 C45.052037978871894 17.53488545600254, 44.63031961625552 17.690081711767178, 44.3457790879429 17.794795256450033 C43.929195357195375 17.918435121043277, 43.51261162644784 18.042074985636518, 43.19352344830328 18.1367786819818 C42.94718188646999 18.193004535941323, 42.7008403246367 18.249230389900852, 42.021724288150736 18.404234193582475 C41.591260288524616 18.473828274743852, 41.160796288898496 18.54342235590523, 40.8351967815845 18.596062759185862 C40.512074428603704 18.627233983966434, 40.18895207562291 18.658405208747006, 39.638816624638366 18.711476114068805 C39.23301839819814 18.72448927335241, 38.827220171757915 18.73750243263602, 38.4375 18.75 C38.4375 18.75, 38.4375 18.75, 38.4375 18.75 C15.550994317171082 18.75, -7.335511365657837 18.75, -38.4375 18.75 C-38.86481425490999 18.736296863561776, -39.29212850981998 18.722593727123552, -39.63881662463836 18.711476114068805 C-39.91936071324362 18.684412363244686, -40.19990480184888 18.657348612420567, -40.83519678158449 18.596062759185862 C-41.07706958860046 18.556958639499154, -41.31894239561643 18.517854519812445, -42.02172428815073 18.404234193582475 C-42.40763215363426 18.316153241570028, -42.793540019117785 18.22807228955758, -43.19352344830326 18.136778681981802 C-43.518448104031144 18.04034274972609, -43.84337275975903 17.943906817470374, -44.34577908794288 17.79479525645004 C-44.702501651919334 17.66351805539947, -45.05922421589579 17.532240854348906, -45.47375634148827 17.37968920023791 C-45.84208331401953 17.216641775529755, -46.2104102865508 17.0535943508216, -46.57282010845421 16.893166273170362 C-46.997253505191 16.671739641955348, -47.42168690192778 16.45031301074033, -47.63845410007383 16.337225702313557 C-47.97389005636307 16.133882454370536, -48.30932601265231 15.930539206427513, -48.66627939769778 15.714151966722019 C-48.873982388597746 15.569267351587762, -49.08168537949772 15.424382736453506, -49.6520724467103 15.026505410024189 C-50.006722802828136 14.743681188662547, -50.36137315894597 14.460856967300906, -50.59178241202103 14.277111719421274 C-50.90997739364515 13.988135456088115, -51.228172375269274 13.699159192754957, -51.48154782381536 13.469050314332401 C-51.75033948815416 13.191500852696535, -52.01913115249296 12.913951391060667, -52.317712445162165 12.60564169239969 C-52.48343622522105 12.410973110392304, -52.64916000527993 12.216304528384919, -53.09684029627556 11.690433784851257 C-53.345973399193284 11.356618123434098, -53.595106502111 11.022802462016939, -53.81572977369292 10.727187377290688 C-54.03678061864444 10.387593918982036, -54.25783146359596 10.048000460673382, -54.47142680635024 9.719860655822355 C-54.69092018056924 9.330127943782253, -54.91041355478825 8.940395231742153, -55.061236994493754 8.672592942015664 C-55.1704728472803 8.445762356431576, -55.27970870006684 8.218931770847488, -55.58273668154648 7.5896876835448905 C-55.69084196686701 7.322665538729659, -55.79894725218755 7.055643393914427, -56.033782913433 6.475594770399529 C-56.14129637718848 6.151781347512183, -56.248809840943956 5.827967924624836, -56.41252224443738 5.334892249331858 C-56.47464139818278 5.098004993489114, -56.53676055192818 4.861117737646369, -56.717398353409195 4.172267511680899 C-56.76370662443777 3.9344843272056913, -56.81001489546635 3.696701142730484, -56.94715843902094 2.9924980318758694 C-56.993249275684995 2.635026604374596, -57.03934011234905 2.2775551768733227, -57.100858367797464 1.8004317357690471 C-57.12456865195722 1.431124921383994, -57.148278936116974 1.0618181069989407, -57.1778665537629 0.6009670794685367 C-57.1778665537629 0.1916153836918369, -57.1778665537629 -0.21773631208486288, -57.1778665537629 -0.6009670794685276 C-57.15500680161158 -0.9570261712852219, -57.13214704946025 -1.3130852631019163, -57.10085836779747 -1.8004317357690214 C-57.06542988766374 -2.075208031541507, -57.03000140753001 -2.349984327313993, -56.94715843902094 -2.9924980318758605 C-56.88719550079991 -3.300395046469364, -56.827232562578885 -3.6082920610628673, -56.717398353409195 -4.17226751168089 C-56.647004336787674 -4.440710406018552, -56.57661032016615 -4.709153300356214, -56.41252224443739 -5.334892249331849 C-56.30481958652191 -5.659275494885136, -56.19711692860642 -5.983658740438422, -56.033782913433015 -6.475594770399505 C-55.88134242821562 -6.852125716122758, -55.72890194299822 -7.228656661846009, -55.582736681546486 -7.589687683544882 C-55.45790556674758 -7.848902164382788, -55.333074451948676 -8.108116645220694, -55.061236994493754 -8.672592942015655 C-54.940906190123115 -8.88625246999094, -54.82057538575248 -9.099911997966224, -54.47142680635024 -9.719860655822348 C-54.31159451403545 -9.96540597779786, -54.15176222172065 -10.210951299773368, -53.81572977369292 -10.727187377290681 C-53.65530811939979 -10.942137779330121, -53.49488646510665 -11.157088181369561, -53.09684029627556 -11.690433784851251 C-52.83820848182979 -11.994237430666397, -52.57957666738402 -12.298041076481542, -52.31771244516217 -12.605641692399683 C-52.09257463537184 -12.838114965166145, -51.8674368255815 -13.070588237932608, -51.481547823815376 -13.469050314332382 C-51.26372987329809 -13.666866813845026, -51.045911922780796 -13.86468331335767, -50.59178241202105 -14.277111719421258 C-50.28450587616895 -14.522156579791274, -49.97722934031685 -14.76720144016129, -49.65207244671031 -15.026505410024182 C-49.393594864698436 -15.206808181921478, -49.135117282686565 -15.387110953818773, -48.6662793976978 -15.714151966722005 C-48.31480748956109 -15.927216302912678, -47.963335581424374 -16.14028063910335, -47.63845410007384 -16.33722570231355 C-47.32652325386196 -16.499959824981044, -47.01459240765008 -16.662693947648542, -46.57282010845422 -16.89316627317036 C-46.20847147276571 -17.054452606171395, -45.84412283707719 -17.215738939172432, -45.473756341488276 -17.379689200237905 C-45.170862517680966 -17.49115692731881, -44.86796869387366 -17.602624654399712, -44.3457790879429 -17.794795256450033 C-44.022125210968845 -17.890854028242064, -43.69847133399479 -17.986912800034094, -43.19352344830328 -18.136778681981795 C-42.79126936982053 -18.228590550442306, -42.389015291337785 -18.320402418902816, -42.021724288150736 -18.40423419358247 C-41.55055289761892 -18.48040953001495, -41.079381507087106 -18.55658486644743, -40.8351967815845 -18.596062759185862 C-40.53759785811439 -18.624771769417954, -40.23999893464427 -18.653480779650046, -39.638816624638366 -18.711476114068805 C-39.20067456594968 -18.72552647709917, -38.76253250726101 -18.739576840129534, -38.43750000000001 -18.75 C-38.43750000000001 -18.75, -38.4375 -18.75, -38.4375 -18.75" stroke="none" stroke-width="0" fill="var(--d1-fill)" style=""/><path d="M-38.4375 -18.75 C-14.85837308312783 -18.75, 8.72075383374434 -18.75, 38.4375 -18.75 M-38.4375 -18.75 C-15.85583653973626 -18.75, 6.725826920527481 -18.75, 38.4375 -18.75 M38.4375 -18.75 C38.4375 -18.75, 38.4375 -18.75, 38.4375 -18.75 M38.4375 -18.75 C38.4375 -18.75, 38.4375 -18.75, 38.4375 -18.75 M38.4375 -18.75 C38.7421585863484 -18.74023019211777, 39.046817172696805 -18.730460384235542, 39.638816624638366 -18.711476114068805 M38.4375 -18.75 C38.75791052316252 -18.739725058163426, 39.07832104632505 -18.729450116326856, 39.638816624638366 -18.711476114068805 M39.638816624638366 -18.711476114068805 C39.95653267656796 -18.680826428648615, 40.27424872849755 -18.650176743228425, 40.835196781584486 -18.596062759185866 M39.638816624638366 -18.711476114068805 C40.01062556951934 -18.675608152321818, 40.382434514400316 -18.63974019057483, 40.835196781584486 -18.596062759185866 M40.835196781584486 -18.596062759185866 C41.14313343484761 -18.546277949170697, 41.45107008811075 -18.496493139155525, 42.02172428815073 -18.40423419358248 M40.835196781584486 -18.596062759185866 C41.169002854785454 -18.542095581975495, 41.50280892798643 -18.48812840476512, 42.02172428815073 -18.40423419358248 M42.02172428815073 -18.40423419358248 C42.480224355322356 -18.299584545243107, 42.93872442249399 -18.194934896903735, 43.19352344830326 -18.136778681981802 M42.02172428815073 -18.40423419358248 C42.337584593787625 -18.332141140001976, 42.65344489942453 -18.260048086421477, 43.19352344830326 -18.136778681981802 M43.19352344830326 -18.136778681981802 C43.56818185979645 -18.02558203207276, 43.94284027128963 -17.914385382163715, 44.34577908794289 -17.794795256450037 M43.19352344830326 -18.136778681981802 C43.43934091574098 -18.063821347968506, 43.685158383178695 -17.990864013955207, 44.34577908794289 -17.794795256450037 M44.34577908794289 -17.794795256450037 C44.59267607078567 -17.703934884473203, 44.839573053628456 -17.613074512496368, 45.47375634148826 -17.37968920023791 M44.34577908794289 -17.794795256450037 C44.73131684431523 -17.65291379823306, 45.116854600687574 -17.51103234001609, 45.47375634148826 -17.37968920023791 M45.47375634148826 -17.37968920023791 C45.85763025986429 -17.20975960378804, 46.24150417824032 -17.039830007338175, 46.57282010845421 -16.89316627317036 M45.47375634148826 -17.37968920023791 C45.910375967732286 -17.18641064356071, 46.34699559397632 -16.99313208688351, 46.57282010845421 -16.89316627317036 M46.57282010845421 -16.89316627317036 C46.891193725377455 -16.727070961149536, 47.209567342300694 -16.560975649128718, 47.63845410007383 -16.337225702313553 M46.57282010845421 -16.89316627317036 C46.821896626204676 -16.763223213401062, 47.07097314395515 -16.633280153631766, 47.63845410007383 -16.337225702313553 M47.63845410007383 -16.337225702313553 C47.92462198068315 -16.16374905137905, 48.21078986129247 -15.990272400444546, 48.666279397697785 -15.714151966722014 M47.63845410007383 -16.337225702313553 C48.02224051766987 -16.104572120587502, 48.406026935265906 -15.87191853886145, 48.666279397697785 -15.714151966722014 M48.666279397697785 -15.714151966722014 C48.87654150873508 -15.567482220162486, 49.08680361977237 -15.420812473602956, 49.6520724467103 -15.026505410024187 M48.666279397697785 -15.714151966722014 C48.94960447785269 -15.516516655751, 49.232929558007584 -15.318881344779983, 49.6520724467103 -15.026505410024187 M49.6520724467103 -15.026505410024187 C49.97158057576478 -14.771706179571632, 50.291088704819266 -14.516906949119077, 50.59178241202103 -14.277111719421272 M49.6520724467103 -15.026505410024187 C49.99442855491766 -14.753485524207473, 50.33678466312502 -14.480465638390758, 50.59178241202103 -14.277111719421272 M50.59178241202103 -14.277111719421272 C50.878757344802075 -14.016488678410171, 51.16573227758312 -13.755865637399069, 51.48154782381537 -13.469050314332392 M50.59178241202103 -14.277111719421272 C50.888433270769525 -14.0077012584575, 51.185084129518025 -13.738290797493729, 51.48154782381537 -13.469050314332392 M51.48154782381537 -13.469050314332392 C51.78742668673027 -13.15320527525107, 52.09330554964518 -12.837360236169747, 52.317712445162165 -12.605641692399693 M51.48154782381537 -13.469050314332392 C51.70144132519972 -13.24199222056084, 51.921334826584065 -13.014934126789289, 52.317712445162165 -12.605641692399693 M52.317712445162165 -12.605641692399693 C52.52593299111488 -12.361053991038931, 52.73415353706759 -12.116466289678169, 53.09684029627556 -11.690433784851255 M52.317712445162165 -12.605641692399693 C52.50186958385703 -12.389320238450663, 52.686026722551894 -12.172998784501633, 53.09684029627556 -11.690433784851255 M53.09684029627556 -11.690433784851255 C53.329381754109804 -11.378849416315992, 53.56192321194405 -11.067265047780731, 53.81572977369292 -10.727187377290685 M53.09684029627556 -11.690433784851255 C53.255912640631976 -11.477291335202347, 53.4149849849884 -11.264148885553439, 53.81572977369292 -10.727187377290685 M53.81572977369292 -10.727187377290685 C53.997978652194924 -10.447204159235396, 54.18022753069692 -10.167220941180107, 54.47142680635024 -9.719860655822346 M53.81572977369292 -10.727187377290685 C54.032207896488295 -10.394618848161702, 54.24868601928367 -10.062050319032718, 54.47142680635024 -9.719860655822346 M54.47142680635024 -9.719860655822346 C54.5944341123751 -9.501448728134813, 54.71744141839995 -9.28303680044728, 55.061236994493754 -8.672592942015662 M54.47142680635024 -9.719860655822346 C54.69849236592932 -9.316682761908519, 54.9255579255084 -8.913504867994693, 55.061236994493754 -8.672592942015662 M55.061236994493754 -8.672592942015662 C55.19650694555691 -8.391701994319714, 55.33177689662007 -8.110811046623768, 55.58273668154648 -7.589687683544889 M55.061236994493754 -8.672592942015662 C55.212576544609334 -8.35833312805302, 55.36391609472492 -8.04407331409038, 55.58273668154648 -7.589687683544889 M55.58273668154648 -7.589687683544889 C55.70777608876228 -7.280837930249388, 55.832815495978075 -6.971988176953887, 56.033782913433 -6.475594770399527 M55.58273668154648 -7.589687683544889 C55.76077516001347 -7.149929199591596, 55.93881363848047 -6.710170715638303, 56.033782913433 -6.475594770399527 M56.033782913433 -6.475594770399527 C56.11684157359232 -6.225435319600013, 56.19990023375163 -5.975275868800499, 56.41252224443738 -5.334892249331864 M56.033782913433 -6.475594770399527 C56.13034145153745 -6.184775838142721, 56.22689998964189 -5.893956905885914, 56.41252224443738 -5.334892249331864 M56.41252224443738 -5.334892249331864 C56.4748436110759 -5.09723386808806, 56.53716497771441 -4.859575486844257, 56.717398353409195 -4.172267511680897 M56.41252224443738 -5.334892249331864 C56.53262689869509 -4.876881148960793, 56.6527315529528 -4.4188700485897225, 56.717398353409195 -4.172267511680897 M56.717398353409195 -4.172267511680897 C56.768646148523594 -3.90912091499377, 56.819893943638 -3.645974318306642, 56.94715843902094 -2.9924980318758676 M56.717398353409195 -4.172267511680897 C56.786940498316994 -3.8151832953168636, 56.856482643224794 -3.45809907895283, 56.94715843902094 -2.9924980318758676 M56.94715843902094 -2.9924980318758676 C57.00317890003459 -2.5580143987452706, 57.05919936104824 -2.123530765614674, 57.10085836779747 -1.8004317357690365 M56.94715843902094 -2.9924980318758676 C56.98922297236326 -2.6662538178544772, 57.031287505705585 -2.3400096038330864, 57.10085836779747 -1.8004317357690365 M57.10085836779747 -1.8004317357690365 C57.127465131353134 -1.3860099167965556, 57.154071894908796 -0.9715880978240746, 57.1778665537629 -0.6009670794685343 M57.10085836779747 -1.8004317357690365 C57.12646481682958 -1.4015906229402737, 57.152071265861686 -1.002749510111511, 57.1778665537629 -0.6009670794685343 M57.1778665537629 -0.6009670794685343 C57.1778665537629 -0.21022071247538832, 57.1778665537629 0.1805256545177577, 57.1778665537629 0.6009670794685298 M57.1778665537629 -0.6009670794685343 C57.1778665537629 -0.30321256580052564, 57.1778665537629 -0.005458052132516933, 57.1778665537629 0.6009670794685298 M57.1778665537629 0.6009670794685298 C57.14970192203004 1.0396539527893118, 57.12153729029719 1.4783408261100939, 57.10085836779747 1.8004317357690236 M57.1778665537629 0.6009670794685298 C57.16110497898653 0.8620421363100947, 57.14434340421016 1.1231171931516597, 57.10085836779747 1.8004317357690236 M57.10085836779747 1.8004317357690236 C57.05145679303271 2.1835805942000994, 57.00205521826796 2.5667294526311752, 56.94715843902094 2.9924980318758543 M57.10085836779747 1.8004317357690236 C57.05732243070939 2.138087866680977, 57.01378649362131 2.4757439975929305, 56.94715843902094 2.9924980318758543 M56.94715843902094 2.9924980318758543 C56.86177339041395 3.4309322103363162, 56.77638834180697 3.869366388796778, 56.717398353409195 4.172267511680893 M56.94715843902094 2.9924980318758543 C56.88624900216759 3.305255116903792, 56.82533956531423 3.6180122019317293, 56.717398353409195 4.172267511680893 M56.717398353409195 4.172267511680893 C56.64517112376203 4.447701241804855, 56.57294389411487 4.723134971928816, 56.41252224443738 5.334892249331851 M56.717398353409195 4.172267511680893 C56.65639100367713 4.40491497696188, 56.59538365394506 4.637562442242866, 56.41252224443738 5.334892249331851 M56.41252224443738 5.334892249331851 C56.27120666985226 5.76051224440311, 56.12989109526714 6.186132239474369, 56.03378291343301 6.475594770399514 M56.41252224443738 5.334892249331851 C56.324846058049324 5.598958953429465, 56.23716987166126 5.863025657527078, 56.03378291343301 6.475594770399514 M56.03378291343301 6.475594770399514 C55.9326610549338 6.725367715950678, 55.831539196434605 6.975140661501842, 55.582736681546486 7.589687683544883 M56.03378291343301 6.475594770399514 C55.936363361076396 6.7162229481992615, 55.83894380871978 6.95685112599901, 55.582736681546486 7.589687683544883 M55.582736681546486 7.589687683544883 C55.40357940312947 7.961711605529479, 55.22442212471246 8.333735527514076, 55.061236994493754 8.672592942015656 M55.582736681546486 7.589687683544883 C55.41483615364967 7.9383367222184145, 55.24693562575285 8.286985760891946, 55.061236994493754 8.672592942015656 M55.061236994493754 8.672592942015656 C54.92243625629941 8.919047707778537, 54.783635518105065 9.165502473541416, 54.47142680635024 9.719860655822343 M55.061236994493754 8.672592942015656 C54.88584772119529 8.98401435684684, 54.71045844789682 9.295435771678026, 54.47142680635024 9.719860655822343 M54.47142680635024 9.719860655822343 C54.283316100185516 10.008849215288704, 54.09520539402079 10.297837774755065, 53.81572977369292 10.727187377290674 M54.47142680635024 9.719860655822343 C54.340124007218975 9.921577015026354, 54.20882120808771 10.123293374230366, 53.81572977369292 10.727187377290674 M53.81572977369292 10.727187377290674 C53.56837719041633 11.058617304597405, 53.32102460713973 11.390047231904136, 53.09684029627556 11.690433784851251 M53.81572977369292 10.727187377290674 C53.64194584198955 10.96004201373132, 53.46816191028618 11.192896650171965, 53.09684029627556 11.690433784851251 M53.09684029627556 11.690433784851251 C52.8227644627465 12.01237885427121, 52.54868862921744 12.33432392369117, 52.31771244516217 12.605641692399683 M53.09684029627556 11.690433784851251 C52.93563843198022 11.879790667298481, 52.77443656768489 12.069147549745713, 52.31771244516217 12.605641692399683 M52.31771244516217 12.605641692399683 C52.018500336885644 12.914602759966147, 51.71928822860912 13.223563827532612, 51.481547823815376 13.469050314332389 M52.31771244516217 12.605641692399683 C52.07760692060784 12.853570359532208, 51.83750139605351 13.101499026664735, 51.481547823815376 13.469050314332389 M51.481547823815376 13.469050314332389 C51.16310202396362 13.758254364143603, 50.84465622411186 14.047458413954818, 50.59178241202105 14.27711171942126 M51.481547823815376 13.469050314332389 C51.214429060622145 13.711640507489301, 50.947310297428906 13.954230700646216, 50.59178241202105 14.27711171942126 M50.59178241202105 14.27711171942126 C50.327838963502955 14.487599595784289, 50.06389551498487 14.69808747214732, 49.65207244671031 15.026505410024184 M50.59178241202105 14.27711171942126 C50.344656353520826 14.474188174774582, 50.097530295020604 14.671264630127906, 49.65207244671031 15.026505410024184 M49.65207244671031 15.026505410024184 C49.382672368437625 15.214427242485778, 49.11327229016494 15.402349074947372, 48.66627939769779 15.714151966722007 M49.65207244671031 15.026505410024184 C49.3285993469322 15.252146241504585, 49.0051262471541 15.477787072984986, 48.66627939769779 15.714151966722007 M48.66627939769779 15.714151966722007 C48.41314742021203 15.867602059042497, 48.16001544272626 16.021052151362987, 47.63845410007383 16.337225702313553 M48.66627939769779 15.714151966722007 C48.45103896138002 15.844631984111043, 48.23579852506226 15.97511200150008, 47.63845410007383 16.337225702313553 M47.63845410007383 16.337225702313553 C47.398655777897034 16.462328333395032, 47.158857455720245 16.587430964476507, 46.572820108454216 16.89316627317036 M47.63845410007383 16.337225702313553 C47.400224017622826 16.461510183734593, 47.16199393517182 16.58579466515563, 46.572820108454216 16.89316627317036 M46.572820108454216 16.89316627317036 C46.193355607541676 17.061143951309862, 45.81389110662913 17.229121629449363, 45.47375634148827 17.379689200237905 M46.572820108454216 16.89316627317036 C46.34934270327655 16.992093091220823, 46.12586529809889 17.091019909271285, 45.47375634148827 17.379689200237905 M45.47375634148827 17.379689200237905 C45.15883830309192 17.495581949438197, 44.843920264695576 17.61147469863849, 44.3457790879429 17.794795256450033 M45.47375634148827 17.379689200237905 C45.042163869537845 17.53851921951274, 44.610571397587414 17.697349238787574, 44.3457790879429 17.794795256450033 M44.3457790879429 17.794795256450033 C44.02572815944225 17.88978469204742, 43.7056772309416 17.98477412764481, 43.19352344830328 18.1367786819818 M44.3457790879429 17.794795256450033 C44.06702742822753 17.877527285856235, 43.78827576851217 17.960259315262434, 43.19352344830328 18.1367786819818 M43.19352344830328 18.1367786819818 C42.880207837071325 18.208290925670052, 42.56689222583937 18.27980316935831, 42.021724288150736 18.404234193582475 M43.19352344830328 18.1367786819818 C42.77110958969861 18.23319188870028, 42.34869573109394 18.329605095418756, 42.021724288150736 18.404234193582475 M42.021724288150736 18.404234193582475 C41.56007402488157 18.478870227996573, 41.0984237616124 18.553506262410668, 40.8351967815845 18.596062759185862 M42.021724288150736 18.404234193582475 C41.621343087059614 18.4689647211723, 41.22096188596849 18.533695248762125, 40.8351967815845 18.596062759185862 M40.8351967815845 18.596062759185862 C40.3942244161359 18.638602832933827, 39.95325205068729 18.681142906681792, 39.638816624638366 18.711476114068805 M40.8351967815845 18.596062759185862 C40.42501950711585 18.635632067543508, 40.0148422326472 18.675201375901153, 39.638816624638366 18.711476114068805 M39.638816624638366 18.711476114068805 C39.335105734308485 18.7212155311843, 39.03139484397861 18.730954948299793, 38.4375 18.75 M39.638816624638366 18.711476114068805 C39.21815523372999 18.72496590610751, 38.7974938428216 18.73845569814622, 38.4375 18.75 M38.4375 18.75 C38.4375 18.75, 38.4375 18.75, 38.4375 18.75 M38.4375 18.75 C38.4375 18.75, 38.4375 18.75, 38.4375 18.75 M38.4375 18.75 C8.30898033940792 18.75, -21.81953932118416 18.75, -38.4375 18.75 M38.4375 18.75 C19.67502745887873 18.75, 0.9125549177574612 18.75, -38.4375 18.75 M-38.4375 18.75 C-38.90682732383834 18.73494958621472, -39.37615464767669 18.719899172429443, -39.63881662463836 18.711476114068805 M-38.4375 18.75 C-38.84863529764768 18.73681569123075, -39.259770595295365 18.723631382461498, -39.63881662463836 18.711476114068805 M-39.63881662463836 18.711476114068805 C-40.05029647342766 18.67178114793302, -40.46177632221696 18.63208618179724, -40.83519678158449 18.596062759185862 M-39.63881662463836 18.711476114068805 C-39.89337707640847 18.686918973440278, -40.14793752817859 18.66236183281175, -40.83519678158449 18.596062759185862 M-40.83519678158449 18.596062759185862 C-41.23180866837923 18.531941625100007, -41.628420555173975 18.467820491014155, -42.02172428815073 18.404234193582475 M-40.83519678158449 18.596062759185862 C-41.178355172674344 18.540583571747526, -41.521513563764195 18.485104384309185, -42.02172428815073 18.404234193582475 M-42.02172428815073 18.404234193582475 C-42.34308685962987 18.330885283729124, -42.66444943110902 18.25753637387577, -43.19352344830326 18.136778681981802 M-42.02172428815073 18.404234193582475 C-42.33607210918615 18.33248635474238, -42.650419930221574 18.26073851590228, -43.19352344830326 18.136778681981802 M-43.19352344830326 18.136778681981802 C-43.6324934294005 18.006494695792593, -44.07146341049773 17.876210709603388, -44.34577908794288 17.79479525645004 M-43.19352344830326 18.136778681981802 C-43.46899106264391 18.05502134000451, -43.74445867698455 17.973263998027225, -44.34577908794288 17.79479525645004 M-44.34577908794288 17.79479525645004 C-44.72100084651441 17.656710180783804, -45.09622260508593 17.51862510511757, -45.47375634148827 17.37968920023791 M-44.34577908794288 17.79479525645004 C-44.74951620439297 17.646216265491418, -45.15325332084305 17.497637274532792, -45.47375634148827 17.37968920023791 M-45.47375634148827 17.37968920023791 C-45.84594388249757 17.214932816384223, -46.21813142350687 17.050176432530538, -46.57282010845421 16.893166273170362 M-45.47375634148827 17.37968920023791 C-45.78714697255161 17.240960464268937, -46.100537603614946 17.102231728299966, -46.57282010845421 16.893166273170362 M-46.57282010845421 16.893166273170362 C-46.92846672056415 16.707625663435135, -47.28411333267409 16.522085053699907, -47.63845410007383 16.337225702313557 M-46.57282010845421 16.893166273170362 C-46.91202994140285 16.716200720595324, -47.25123977435149 16.53923516802029, -47.63845410007383 16.337225702313557 M-47.63845410007383 16.337225702313557 C-47.95848455493493 16.14322135986905, -48.278515009796024 15.949217017424543, -48.66627939769778 15.714151966722019 M-47.63845410007383 16.337225702313557 C-47.87897952235757 16.191417777840876, -48.11950494464131 16.045609853368198, -48.66627939769778 15.714151966722019 M-48.66627939769778 15.714151966722019 C-48.97966816112018 15.495545531739468, -49.29305692454258 15.276939096756918, -49.6520724467103 15.026505410024189 M-48.66627939769778 15.714151966722019 C-49.036226189810066 15.456093099283004, -49.40617298192236 15.19803423184399, -49.6520724467103 15.026505410024189 M-49.6520724467103 15.026505410024189 C-49.86279697346177 14.858458207555053, -50.073521500213246 14.690411005085917, -50.59178241202103 14.277111719421274 M-49.6520724467103 15.026505410024189 C-49.906290448198675 14.823773318862344, -50.16050844968705 14.621041227700498, -50.59178241202103 14.277111719421274 M-50.59178241202103 14.277111719421274 C-50.87853740054397 14.016688425965976, -51.165292389066906 13.756265132510677, -51.48154782381536 13.469050314332401 M-50.59178241202103 14.277111719421274 C-50.78040597596649 14.105808789352029, -50.96902953991194 13.934505859282785, -51.48154782381536 13.469050314332401 M-51.48154782381536 13.469050314332401 C-51.70300381468416 13.240378821885377, -51.924459805552964 13.011707329438353, -52.317712445162165 12.60564169239969 M-51.48154782381536 13.469050314332401 C-51.69238970316349 13.251338763465233, -51.90323158251162 13.033627212598065, -52.317712445162165 12.60564169239969 M-52.317712445162165 12.60564169239969 C-52.4779276443745 12.417443802901786, -52.63814284358684 12.229245913403881, -53.09684029627556 11.690433784851257 M-52.317712445162165 12.60564169239969 C-52.48615562875916 12.407778744257998, -52.65459881235614 12.209915796116308, -53.09684029627556 11.690433784851257 M-53.09684029627556 11.690433784851257 C-53.26337169819678 11.467296877599642, -53.429903100118 11.244159970348027, -53.81572977369292 10.727187377290688 M-53.09684029627556 11.690433784851257 C-53.288002204710246 11.434294242756906, -53.479164113144925 11.178154700662553, -53.81572977369292 10.727187377290688 M-53.81572977369292 10.727187377290688 C-54.07425961092007 10.330016122328077, -54.332789448147224 9.932844867365466, -54.47142680635024 9.719860655822355 M-53.81572977369292 10.727187377290688 C-54.051716421086915 10.364648515605873, -54.28770306848091 10.002109653921059, -54.47142680635024 9.719860655822355 M-54.47142680635024 9.719860655822355 C-54.66501430842233 9.376126443033112, -54.85860181049442 9.032392230243868, -55.061236994493754 8.672592942015664 M-54.47142680635024 9.719860655822355 C-54.61743768803028 9.460603550194419, -54.76344856971032 9.20134644456648, -55.061236994493754 8.672592942015664 M-55.061236994493754 8.672592942015664 C-55.19009923230239 8.405007747995834, -55.31896147011103 8.137422553976005, -55.58273668154648 7.5896876835448905 M-55.061236994493754 8.672592942015664 C-55.16817080258285 8.450542601501692, -55.275104610671946 8.228492260987721, -55.58273668154648 7.5896876835448905 M-55.58273668154648 7.5896876835448905 C-55.693669484005845 7.315681516730419, -55.80460228646522 7.041675349915947, -56.033782913433 6.475594770399529 M-55.58273668154648 7.5896876835448905 C-55.74633669259056 7.185592493274974, -55.90993670363464 6.781497303005059, -56.033782913433 6.475594770399529 M-56.033782913433 6.475594770399529 C-56.13009685128803 6.185512535122202, -56.22641078914307 5.895430299844874, -56.41252224443738 5.334892249331858 M-56.033782913433 6.475594770399529 C-56.17123435255786 6.06161293566822, -56.30868579168271 5.64763110093691, -56.41252224443738 5.334892249331858 M-56.41252224443738 5.334892249331858 C-56.51133738777761 4.958067281021564, -56.610152531117826 4.581242312711269, -56.717398353409195 4.172267511680899 M-56.41252224443738 5.334892249331858 C-56.52767476069068 4.895765797441807, -56.642827276943976 4.456639345551755, -56.717398353409195 4.172267511680899 M-56.717398353409195 4.172267511680899 C-56.77812343669017 3.8604570432839607, -56.83884851997115 3.548646574887022, -56.94715843902094 2.9924980318758694 M-56.717398353409195 4.172267511680899 C-56.79399314960518 3.7789694215304164, -56.87058794580117 3.385671331379933, -56.94715843902094 2.9924980318758694 M-56.94715843902094 2.9924980318758694 C-57.008109975133195 2.5197699540314096, -57.06906151124545 2.0470418761869498, -57.100858367797464 1.8004317357690471 M-56.94715843902094 2.9924980318758694 C-57.0033539324413 2.5566568819628763, -57.05954942586166 2.1208157320498833, -57.100858367797464 1.8004317357690471 M-57.100858367797464 1.8004317357690471 C-57.11914841789583 1.5155494420243558, -57.13743846799419 1.2306671482796645, -57.1778665537629 0.6009670794685367 M-57.100858367797464 1.8004317357690471 C-57.116333792099184 1.5593895107320628, -57.13180921640091 1.3183472856950784, -57.1778665537629 0.6009670794685367 M-57.1778665537629 0.6009670794685367 C-57.1778665537629 0.3461832845573165, -57.1778665537629 0.09139948964609634, -57.1778665537629 -0.6009670794685276 M-57.1778665537629 0.6009670794685367 C-57.1778665537629 0.2411518686348602, -57.1778665537629 -0.11866334219881625, -57.1778665537629 -0.6009670794685276 M-57.1778665537629 -0.6009670794685276 C-57.15061015431854 -1.0255075017839808, -57.123353754874195 -1.4500479240994342, -57.10085836779747 -1.8004317357690214 M-57.1778665537629 -0.6009670794685276 C-57.161267375661794 -0.8595126770086443, -57.14466819756069 -1.118058274548761, -57.10085836779747 -1.8004317357690214 M-57.10085836779747 -1.8004317357690214 C-57.063426691049045 -2.0907444289091863, -57.02599501430062 -2.381057122049351, -56.94715843902094 -2.9924980318758605 M-57.10085836779747 -1.8004317357690214 C-57.053766276584184 -2.1656686958340416, -57.00667418537089 -2.5309056558990624, -56.94715843902094 -2.9924980318758605 M-56.94715843902094 -2.9924980318758605 C-56.87060088183157 -3.3856049075978394, -56.794043324642196 -3.778711783319818, -56.717398353409195 -4.17226751168089 M-56.94715843902094 -2.9924980318758605 C-56.89528575361615 -3.258853308133527, -56.843413068211355 -3.5252085843911933, -56.717398353409195 -4.17226751168089 M-56.717398353409195 -4.17226751168089 C-56.63566359815908 -4.483957557516602, -56.55392884290896 -4.795647603352314, -56.41252224443739 -5.334892249331849 M-56.717398353409195 -4.17226751168089 C-56.599982504922835 -4.620025030310005, -56.48256665643648 -5.067782548939121, -56.41252224443739 -5.334892249331849 M-56.41252224443739 -5.334892249331849 C-56.28094686469014 -5.73117632944074, -56.14937148494288 -6.127460409549631, -56.033782913433015 -6.475594770399505 M-56.41252224443739 -5.334892249331849 C-56.29008687370382 -5.703648078554205, -56.167651502970244 -6.072403907776561, -56.033782913433015 -6.475594770399505 M-56.033782913433015 -6.475594770399505 C-55.935233463947746 -6.719013815952098, -55.836684014462485 -6.962432861504691, -55.582736681546486 -7.589687683544882 M-56.033782913433015 -6.475594770399505 C-55.89293812967409 -6.823484109332696, -55.75209334591516 -7.171373448265888, -55.582736681546486 -7.589687683544882 M-55.582736681546486 -7.589687683544882 C-55.454925260870866 -7.855090833304107, -55.32711384019525 -8.120493983063334, -55.061236994493754 -8.672592942015655 M-55.582736681546486 -7.589687683544882 C-55.42049772769288 -7.9265803425794, -55.25825877383928 -8.263473001613919, -55.061236994493754 -8.672592942015655 M-55.061236994493754 -8.672592942015655 C-54.87882598958208 -8.996482152353517, -54.696414984670405 -9.32037136269138, -54.47142680635024 -9.719860655822348 M-55.061236994493754 -8.672592942015655 C-54.93071020717046 -8.904356470178607, -54.80018341984717 -9.13611999834156, -54.47142680635024 -9.719860655822348 M-54.47142680635024 -9.719860655822348 C-54.22295637805074 -10.101577957342567, -53.97448594975124 -10.483295258862785, -53.81572977369292 -10.727187377290681 M-54.47142680635024 -9.719860655822348 C-54.32002348706158 -9.952456811733539, -54.16862016777292 -10.185052967644728, -53.81572977369292 -10.727187377290681 M-53.81572977369292 -10.727187377290681 C-53.597110541113835 -11.020117232324845, -53.37849130853475 -11.313047087359006, -53.09684029627556 -11.690433784851251 M-53.81572977369292 -10.727187377290681 C-53.661948644131115 -10.933240081154395, -53.5081675145693 -11.139292785018108, -53.09684029627556 -11.690433784851251 M-53.09684029627556 -11.690433784851251 C-52.90842845088712 -11.911753059382223, -52.720016605498685 -12.133072333913194, -52.31771244516217 -12.605641692399683 M-53.09684029627556 -11.690433784851251 C-52.79070742597954 -12.050034873754745, -52.48457455568352 -12.409635962658237, -52.31771244516217 -12.605641692399683 M-52.31771244516217 -12.605641692399683 C-52.11267236934981 -12.817362404779244, -51.90763229353744 -13.029083117158807, -51.481547823815376 -13.469050314332382 M-52.31771244516217 -12.605641692399683 C-52.10806727964845 -12.822117537980787, -51.89842211413473 -13.038593383561892, -51.481547823815376 -13.469050314332382 M-51.481547823815376 -13.469050314332382 C-51.16114900457335 -13.760028044679773, -50.84075018533133 -14.051005775027164, -50.59178241202105 -14.277111719421258 M-51.481547823815376 -13.469050314332382 C-51.18348150823865 -13.73974625573662, -50.885415192661924 -14.010442197140856, -50.59178241202105 -14.277111719421258 M-50.59178241202105 -14.277111719421258 C-50.32467266830457 -14.49012463194635, -50.05756292458809 -14.703137544471439, -49.65207244671031 -15.026505410024182 M-50.59178241202105 -14.277111719421258 C-50.369658049889395 -14.454249987243731, -50.147533687757736 -14.631388255066204, -49.65207244671031 -15.026505410024182 M-49.65207244671031 -15.026505410024182 C-49.41799927182206 -15.189784723961791, -49.183926096933824 -15.3530640378994, -48.6662793976978 -15.714151966722005 M-49.65207244671031 -15.026505410024182 C-49.335855220201246 -15.247084858413793, -49.019637993692186 -15.467664306803405, -48.6662793976978 -15.714151966722005 M-48.6662793976978 -15.714151966722005 C-48.255669422032966 -15.963066146982083, -47.84505944636814 -16.21198032724216, -47.63845410007384 -16.33722570231355 M-48.6662793976978 -15.714151966722005 C-48.29589770097701 -15.9386795278786, -47.92551600425621 -16.163207089035193, -47.63845410007384 -16.33722570231355 M-47.63845410007384 -16.33722570231355 C-47.21591008682529 -16.55766664337296, -46.793366073576735 -16.778107584432377, -46.57282010845422 -16.89316627317036 M-47.63845410007384 -16.33722570231355 C-47.242353631104734 -16.543871063260273, -46.84625316213563 -16.750516424206996, -46.57282010845422 -16.89316627317036 M-46.57282010845422 -16.89316627317036 C-46.17452137804547 -17.069481306010267, -45.776222647636715 -17.245796338850177, -45.473756341488276 -17.379689200237905 M-46.57282010845422 -16.89316627317036 C-46.24501638120536 -17.03827525927135, -45.917212653956504 -17.183384245372345, -45.473756341488276 -17.379689200237905 M-45.473756341488276 -17.379689200237905 C-45.02995821687446 -17.54301101252068, -44.586160092260656 -17.706332824803454, -44.3457790879429 -17.794795256450033 M-45.473756341488276 -17.379689200237905 C-45.18993690921901 -17.484137374911068, -44.90611747694974 -17.58858554958423, -44.3457790879429 -17.794795256450033 M-44.3457790879429 -17.794795256450033 C-44.03432509633422 -17.887233166304124, -43.72287110472555 -17.979671076158215, -43.19352344830328 -18.136778681981795 M-44.3457790879429 -17.794795256450033 C-44.070113366980955 -17.87661139543264, -43.794447646019016 -17.958427534415247, -43.19352344830328 -18.136778681981795 M-43.19352344830328 -18.136778681981795 C-42.764761864925134 -18.234640715457044, -42.336000281546994 -18.332502748932296, -42.021724288150736 -18.40423419358247 M-43.19352344830328 -18.136778681981795 C-42.7507282713389 -18.237843791615347, -42.30793309437452 -18.3389089012489, -42.021724288150736 -18.40423419358247 M-42.021724288150736 -18.40423419358247 C-41.76277442329247 -18.446099199546563, -41.5038245584342 -18.487964205510654, -40.8351967815845 -18.596062759185862 M-42.021724288150736 -18.40423419358247 C-41.77375500126954 -18.444323944854883, -41.52578571438835 -18.484413696127294, -40.8351967815845 -18.596062759185862 M-40.8351967815845 -18.596062759185862 C-40.43571717694631 -18.634600076200794, -40.03623757230812 -18.673137393215722, -39.638816624638366 -18.711476114068805 M-40.8351967815845 -18.596062759185862 C-40.439960364174624 -18.634190741032057, -40.04472394676474 -18.672318722878252, -39.638816624638366 -18.711476114068805 M-39.638816624638366 -18.711476114068805 C-39.39801956667246 -18.71919800703473, -39.157222508706546 -18.72691990000066, -38.43750000000001 -18.75 M-39.638816624638366 -18.711476114068805 C-39.28029374257885 -18.722973245073998, -38.92177086051933 -18.73447037607919, -38.43750000000001 -18.75 M-38.43750000000001 -18.75 C-38.43750000000001 -18.75, -38.4375 -18.75, -38.4375 -18.75 M-38.43750000000001 -18.75 C-38.43750000000001 -18.75, -38.4375 -18.75, -38.4375 -18.75" stroke="var(--d1)" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""/></g><g class="label" style="" transform="translate(-45, -11.25)"><rect/><foreignObject width="90" height="22.5"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel "><p>用户给出任务</p></span></div></foreignObject></g></g><g class="node default  " id="mermaid-svg-flowchart-B-1" data-look="classic" transform="translate(303, 144.25)"><rect class="basic label-container" style="" x="-130" y="-48.75" width="260" height="97.5"/><g class="label" style="" transform="translate(-100, -33.75)"><rect/><foreignObject width="200" height="67.5"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel "><p>harness：组装上下文<br />系统提示 · 工具定义 · 历史 · 文件</p></span></div></foreignObject></g></g><g class="node default  " id="mermaid-svg-flowchart-C-3" data-look="classic" transform="translate(138, 273)"><polygon points="15,0 225,0 240,-30 225,-60 15,-60 0,-30" class="label-container" transform="translate(-120,30)"/><g class="label" style="" transform="translate(-97.5, -22.5)"><rect/><foreignObject width="195" height="45"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel "><p>模型：读上下文，产出下一步<br />全回路唯一的模型环节</p></span></div></foreignObject></g></g><g class="node default  " id="mermaid-svg-flowchart-D-5" data-look="classic" transform="translate(138, 446.75)"><polygon points="93.75,0 187.5,-93.75 93.75,-187.5 0,-93.75" class="label-container" transform="translate(-93.25, 93.75)"/><g class="label" style="" transform="translate(-67.5, -11.25)"><rect/><foreignObject width="135" height="22.5"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel "><p>产出的是工具调用吗</p></span></div></foreignObject></g></g><g class="node default  " id="mermaid-svg-flowchart-E-7" data-look="classic" transform="translate(138, 734.25)"><rect class="basic label-container" style="" x="-130" y="-37.5" width="260" height="75"/><g class="label" style="" transform="translate(-100, -22.5)"><rect/><foreignObject width="200" height="45"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel "><p>harness：校验参数 · 过权限门 · 沙箱里执行</p></span></div></foreignObject></g></g><g class="node default  " id="mermaid-svg-flowchart-F-9" data-look="classic" transform="translate(220.5, 965.5)"><rect class="basic label-container" style="" x="-130" y="-37.5" width="260" height="75"/><g class="label" style="" transform="translate(-100, -22.5)"><rect/><foreignObject width="200" height="45"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel "><p>harness：截断或压缩结果，写回上下文</p></span></div></foreignObject></g></g><g class="node default  " id="mermaid-svg-flowchart-G-13" data-look="classic" transform="translate(461.75, 734.25)"><polygon points="123.75,0 247.5,-123.75 123.75,-247.5 0,-123.75" class="label-container" transform="translate(-123.25, 123.75)"/><g class="label" style="" transform="translate(-97.5, -11.25)"><rect/><foreignObject width="195" height="22.5"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel "><p>harness：检查器判定做完了吗</p></span></div></foreignObject></g></g><g class="node default  " id="mermaid-svg-flowchart-H-15" data-look="classic" transform="translate(541.125, 965.5)"><rect class="basic label-container" style="" x="-130" y="-37.5" width="260" height="75"/><g class="label" style="" transform="translate(-100, -22.5)"><rect/><foreignObject width="200" height="45"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel "><p>harness：把失败信息当作新输入</p></span></div></foreignObject></g></g><g class="node default  " id="mermaid-svg-flowchart-I-19" data-look="classic" transform="translate(748.3028659820557, 965.5)"><g class="basic label-container outer-path"><path d="M-8.4375 -18.75 C-2.785424187025435 -18.75, 2.86665162594913 -18.75, 8.4375 -18.75 C8.4375 -18.75, 8.437499999999998 -18.75, 8.437499999999998 -18.75 C8.851595041650738 -18.736720778001363, 9.265690083301475 -18.723441556002726, 9.638816624638366 -18.711476114068805 C10.028934229893816 -18.673841937874876, 10.419051835149263 -18.63620776168095, 10.835196781584486 -18.596062759185866 C11.177388375999286 -18.54073987593633, 11.519579970414085 -18.485416992686794, 12.021724288150729 -18.40423419358248 C12.285607017575105 -18.3440046825871, 12.549489746999482 -18.283775171591728, 13.19352344830326 -18.136778681981802 C13.448524124754204 -18.061095819737027, 13.703524801205148 -17.98541295749225, 14.345779087942887 -17.794795256450037 C14.642684813517501 -17.685531204872138, 14.939590539092116 -17.57626715329424, 15.473756341488265 -17.37968920023791 C15.822722334420366 -17.22521230687525, 16.171688327352467 -17.070735413512594, 16.572820108454213 -16.89316627317036 C16.843494034623664 -16.75195585926268, 17.114167960793115 -16.610745445355004, 17.63845410007383 -16.337225702313553 C17.84771487812562 -16.21037058890573, 18.056975656177404 -16.0835154754979, 18.666279397697785 -15.714151966722014 C19.030244036250554 -15.460265990642867, 19.394208674803323 -15.20638001456372, 19.6520724467103 -15.026505410024187 C19.873116981732867 -14.850228275585804, 20.094161516755438 -14.673951141147421, 20.59178241202103 -14.277111719421272 C20.903496875790484 -13.994020890938614, 21.215211339559943 -13.710930062455954, 21.48154782381537 -13.469050314332392 C21.809484642855143 -13.130428624560265, 22.137421461894917 -12.791806934788138, 22.317712445162165 -12.605641692399693 C22.585394138804975 -12.291207543526989, 22.853075832447786 -11.976773394654286, 23.09684029627556 -11.690433784851255 C23.327559634780688 -11.381290890218521, 23.558278973285816 -11.072147995585787, 23.81572977369292 -10.727187377290685 C23.990664183472926 -10.458441147402239, 24.165598593252938 -10.189694917513792, 24.471426806350237 -9.719860655822346 C24.61942656269982 -9.457072101823236, 24.76742631904941 -9.194283547824128, 25.06123699449375 -8.672592942015662 C25.25538404898995 -8.26944242927281, 25.449531103486148 -7.866291916529959, 25.582736681546482 -7.589687683544889 C25.688953839394397 -7.327329250091495, 25.795170997242312 -7.064970816638102, 26.033782913433004 -6.475594770399527 C26.14779992215185 -6.132193706281694, 26.261816930870697 -5.788792642163861, 26.412522244437387 -5.334892249331864 C26.477353789668378 -5.0876614691966555, 26.54218533489937 -4.8404306890614475, 26.717398353409195 -4.172267511680897 C26.79699791900308 -3.763540565730446, 26.87659748459696 -3.3548136197799945, 26.94715843902094 -2.9924980318758676 C26.988047904373843 -2.675367413136976, 27.028937369726744 -2.3582367943980835, 27.100858367797468 -1.8004317357690365 C27.12132681663444 -1.481619123298649, 27.141795265471412 -1.1628065108282617, 27.177866553762897 -0.6009670794685343 C27.177866553762897 -0.3357131921546096, 27.177866553762897 -0.07045930484068486, 27.177866553762897 0.6009670794685298 C27.1525042280615 0.996005774368615, 27.127141902360105 1.3910444692687003, 27.100858367797468 1.8004317357690236 C27.058904206336692 2.1258199272725444, 27.01695004487592 2.4512081187760653, 26.947158439020942 2.9924980318758543 C26.87957087777881 3.339545874218071, 26.81198331653668 3.686593716560288, 26.717398353409195 4.172267511680893 C26.649630802021306 4.43069455576547, 26.58186325063342 4.689121599850048, 26.412522244437387 5.334892249331851 C26.300845086635412 5.671246055292682, 26.18916792883344 6.007599861253513, 26.033782913433008 6.475594770399514 C25.89902743858741 6.808443398588013, 25.76427196374181 7.1412920267765125, 25.582736681546486 7.589687683544883 C25.38313399473715 8.004166933517794, 25.183531307927815 8.418646183490704, 25.061236994493754 8.672592942015656 C24.848855679064126 9.049697473501173, 24.6364743636345 9.426802004986689, 24.47142680635024 9.719860655822343 C24.27593710726469 10.020185329952135, 24.080447408179136 10.320510004081925, 23.815729773692926 10.727187377290674 C23.60548939062935 11.008890337302946, 23.39524900756578 11.290593297315215, 23.09684029627556 11.690433784851251 C22.903920502967893 11.917048351517652, 22.71100070966023 12.143662918184052, 22.317712445162172 12.605641692399683 C21.990244703830857 12.943779020925833, 21.662776962499546 13.281916349451983, 21.481547823815376 13.469050314332389 C21.234652501367073 13.693274113687675, 20.98775717891877 13.917497913042961, 20.591782412021047 14.27711171942126 C20.387438194751113 14.440070794866038, 20.183093977481175 14.603029870310817, 19.652072446710307 15.026505410024184 C19.390935021497476 15.208663573395713, 19.129797596284646 15.390821736767242, 18.666279397697796 15.714151966722007 C18.294270282523186 15.939666078509077, 17.922261167348577 16.165180190296148, 17.638454100073833 16.337225702313553 C17.393361625969966 16.465090289064317, 17.148269151866096 16.592954875815085, 16.572820108454216 16.89316627317036 C16.178866915384297 17.06755766553615, 15.784913722314375 17.241949057901945, 15.473756341488272 17.379689200237905 C15.18786494628541 17.484899876423647, 14.901973551082548 17.590110552609385, 14.3457790879429 17.794795256450033 C14.090609202549183 17.87052833902083, 13.835439317155465 17.946261421591622, 13.193523448303281 18.1367786819818 C12.818911656408394 18.222281378911408, 12.444299864513507 18.307784075841017, 12.021724288150736 18.404234193582475 C11.551621733099221 18.480236728983442, 11.081519178047705 18.556239264384406, 10.835196781584498 18.596062759185862 C10.576747621257525 18.620995038852016, 10.31829846093055 18.645927318518165, 9.638816624638366 18.711476114068805 C9.294242909143069 18.72252592245269, 8.949669193647772 18.733575730836574, 8.437500000000004 18.75 C8.437500000000002 18.75, 8.437500000000002 18.75, 8.4375 18.75 C4.991237875570848 18.75, 1.5449757511416946 18.75, -8.437499999999996 18.75 C-8.751395848025288 18.739933971115033, -9.06529169605058 18.729867942230065, -9.638816624638359 18.711476114068805 C-10.053153749110503 18.671505509984275, -10.46749087358265 18.631534905899745, -10.835196781584491 18.596062759185862 C-11.245077303970955 18.529796454997346, -11.654957826357418 18.463530150808825, -12.021724288150729 18.404234193582475 C-12.480704622418868 18.299474927412362, -12.939684956687007 18.19471566124225, -13.193523448303257 18.136778681981802 C-13.448270435720291 18.06117111331065, -13.703017423137325 17.9855635446395, -14.345779087942878 17.79479525645004 C-14.71048558430228 17.660579894479884, -15.075192080661681 17.52636453250973, -15.473756341488265 17.37968920023791 C-15.877373731726534 17.20101975446391, -16.280991121964803 17.022350308689916, -16.57282010845421 16.893166273170362 C-16.86184469619396 16.74238233087562, -17.150869283933705 16.591598388580877, -17.63845410007383 16.337225702313557 C-17.96410342429007 16.13981516824582, -18.289752748506313 15.942404634178084, -18.666279397697778 15.714151966722019 C-18.868043658711667 15.573409952472819, -19.069807919725555 15.432667938223618, -19.6520724467103 15.026505410024189 C-19.92861875113656 14.805967091450471, -20.205165055562826 14.585428772876753, -20.59178241202103 14.277111719421274 C-20.816910546955143 14.072656303838151, -21.04203868188926 13.86820088825503, -21.48154782381536 13.469050314332401 C-21.694749573074684 13.248902004033003, -21.907951322334007 13.028753693733602, -22.317712445162165 12.60564169239969 C-22.564495272641814 12.315756540901411, -22.81127810012146 12.025871389403134, -23.09684029627556 11.690433784851257 C-23.30209209835613 11.41541506888713, -23.507343900436705 11.140396352923004, -23.81572977369292 10.727187377290688 C-24.06300008079691 10.347313784204431, -24.310270387900903 9.967440191118172, -24.471426806350234 9.719860655822355 C-24.616183610727035 9.462830291435422, -24.760940415103835 9.205799927048488, -25.06123699449375 8.672592942015664 C-25.268622839783667 8.241951796924916, -25.47600868507358 7.811310651834168, -25.582736681546482 7.5896876835448905 C-25.714991970164053 7.263014563677436, -25.84724725878162 6.936341443809982, -26.033782913433004 6.475594770399529 C-26.12283686280604 6.207378463707902, -26.211890812179075 5.939162157016273, -26.412522244437387 5.334892249331858 C-26.499845522201145 5.001890745070655, -26.587168799964907 4.668889240809452, -26.71739835340919 4.172267511680899 C-26.782830384041947 3.8362878634462727, -26.848262414674704 3.5003082152116463, -26.94715843902094 2.9924980318758694 C-26.980884058851714 2.7309287843452865, -27.01460967868249 2.4693595368147037, -27.100858367797464 1.8004317357690471 C-27.127767879085212 1.381294376495822, -27.15467739037296 0.9621570172225973, -27.177866553762897 0.6009670794685367 C-27.177866553762897 0.2586234922352954, -27.177866553762897 -0.08372009499794586, -27.177866553762897 -0.6009670794685276 C-27.156880148576818 -0.9278472801630633, -27.135893743390742 -1.254727480857599, -27.100858367797468 -1.8004317357690214 C-27.04228919658814 -2.2546826618775526, -26.98372002537881 -2.7089335879860834, -26.947158439020942 -2.9924980318758605 C-26.879392377634627 -3.3404624347324483, -26.811626316248308 -3.688426837589036, -26.717398353409195 -4.17226751168089 C-26.59683669654667 -4.632021361050308, -26.476275039684147 -5.091775210419725, -26.41252224443739 -5.334892249331849 C-26.265215210151016 -5.778557566413806, -26.117908175864642 -6.222222883495763, -26.03378291343301 -6.475594770399505 C-25.938582168319552 -6.710742451410946, -25.843381423206093 -6.945890132422386, -25.582736681546486 -7.589687683544882 C-25.418789425049567 -7.930127669570061, -25.254842168552653 -8.270567655595242, -25.061236994493754 -8.672592942015655 C-24.916794416282578 -8.929065366026673, -24.7723518380714 -9.185537790037694, -24.471426806350237 -9.719860655822348 C-24.218808080456064 -10.107950856421864, -23.96618935456189 -10.49604105702138, -23.815729773692922 -10.727187377290681 C-23.61895827284564 -10.990843262173536, -23.42218677199836 -11.25449914705639, -23.096840296275563 -11.690433784851251 C-22.835408270003995 -11.997526718813546, -22.573976243732425 -12.304619652775841, -22.317712445162172 -12.605641692399683 C-22.027145197439225 -12.905676231688325, -21.736577949716278 -13.205710770976966, -21.48154782381538 -13.469050314332382 C-21.158367527597907 -13.76255410847503, -20.83518723138043 -14.056057902617676, -20.591782412021047 -14.277111719421258 C-20.374788209300295 -14.450158821632813, -20.15779400657954 -14.623205923844369, -19.652072446710307 -15.026505410024182 C-19.269945449968493 -15.293060660940192, -18.887818453226682 -15.559615911856202, -18.6662793976978 -15.714151966722005 C-18.358029425845128 -15.901014911137, -18.049779453992453 -16.087877855551998, -17.638454100073837 -16.33722570231355 C-17.332779961611337 -16.49669570455581, -17.027105823148833 -16.656165706798063, -16.57282010845422 -16.89316627317036 C-16.181873431695077 -17.066226769950507, -15.790926754935937 -17.239287266730656, -15.473756341488276 -17.379689200237905 C-15.19659064392544 -17.481688739032652, -14.919424946362602 -17.5836882778274, -14.345779087942901 -17.794795256450033 C-13.943584877968206 -17.914164386810032, -13.541390667993511 -18.03353351717003, -13.193523448303281 -18.136778681981795 C-12.868198748997845 -18.2110319216562, -12.542874049692408 -18.285285161330602, -12.021724288150738 -18.40423419358247 C-11.55128864005582 -18.48029058088352, -11.080852991960903 -18.55634696818457, -10.8351967815845 -18.596062759185862 C-10.500266053289371 -18.62837312373136, -10.165335324994244 -18.660683488276856, -9.638816624638368 -18.711476114068805 C-9.356879755028078 -18.720517280720383, -9.074942885417789 -18.729558447371957, -8.437500000000005 -18.75 C-8.437500000000004 -18.75, -8.437500000000004 -18.75, -8.4375 -18.75" stroke="none" stroke-width="0" fill="var(--d1-fill)" style=""/><path d="M-8.4375 -18.75 C-3.1470547092035925 -18.75, 2.143390581592815 -18.75, 8.4375 -18.75 M-8.4375 -18.75 C-5.020832406212598 -18.75, -1.6041648124251973 -18.75, 8.4375 -18.75 M8.4375 -18.75 C8.4375 -18.75, 8.437499999999998 -18.75, 8.437499999999998 -18.75 M8.4375 -18.75 C8.4375 -18.75, 8.437499999999998 -18.75, 8.437499999999998 -18.75 M8.437499999999998 -18.75 C8.857349421799976 -18.736536246230198, 9.277198843599955 -18.723072492460396, 9.638816624638366 -18.711476114068805 M8.437499999999998 -18.75 C8.772400510628406 -18.739260392468445, 9.107301021256815 -18.72852078493689, 9.638816624638366 -18.711476114068805 M9.638816624638366 -18.711476114068805 C10.08334779811543 -18.66859272639043, 10.527878971592493 -18.625709338712053, 10.835196781584486 -18.596062759185866 M9.638816624638366 -18.711476114068805 C9.982725988952762 -18.67829959130492, 10.326635353267157 -18.645123068541036, 10.835196781584486 -18.596062759185866 M10.835196781584486 -18.596062759185866 C11.24085878501505 -18.530478472427035, 11.646520788445613 -18.464894185668204, 12.021724288150729 -18.40423419358248 M10.835196781584486 -18.596062759185866 C11.172135419359268 -18.5415891332286, 11.509074057134049 -18.487115507271337, 12.021724288150729 -18.40423419358248 M12.021724288150729 -18.40423419358248 C12.29367861636972 -18.342162392834336, 12.56563294458871 -18.280090592086193, 13.19352344830326 -18.136778681981802 M12.021724288150729 -18.40423419358248 C12.282520648528603 -18.344709126181527, 12.54331700890648 -18.285184058780573, 13.19352344830326 -18.136778681981802 M13.19352344830326 -18.136778681981802 C13.507338997521234 -18.043639874225338, 13.821154546739209 -17.950501066468878, 14.345779087942887 -17.794795256450037 M13.19352344830326 -18.136778681981802 C13.637656429601646 -18.004962344434034, 14.081789410900033 -17.873146006886262, 14.345779087942887 -17.794795256450037 M14.345779087942887 -17.794795256450037 C14.668851684181195 -17.675901554583998, 14.991924280419504 -17.55700785271796, 15.473756341488265 -17.37968920023791 M14.345779087942887 -17.794795256450037 C14.739958573075029 -17.649733562166194, 15.134138058207169 -17.504671867882347, 15.473756341488265 -17.37968920023791 M15.473756341488265 -17.37968920023791 C15.77182189980412 -17.24774441937212, 16.069887458119975 -17.115799638506324, 16.572820108454213 -16.89316627317036 M15.473756341488265 -17.37968920023791 C15.72481859180765 -17.26855138951856, 15.975880842127038 -17.157413578799215, 16.572820108454213 -16.89316627317036 M16.572820108454213 -16.89316627317036 C16.78601613133571 -16.781942044591652, 16.999212154217208 -16.670717816012942, 17.63845410007383 -16.337225702313553 M16.572820108454213 -16.89316627317036 C16.83536058902047 -16.756199072624145, 17.09790106958673 -16.619231872077933, 17.63845410007383 -16.337225702313553 M17.63845410007383 -16.337225702313553 C17.851442426991905 -16.208110926877474, 18.064430753909978 -16.078996151441398, 18.666279397697785 -15.714151966722014 M17.63845410007383 -16.337225702313553 C17.956796477627794 -16.144244682252875, 18.275138855181755 -15.951263662192199, 18.666279397697785 -15.714151966722014 M18.666279397697785 -15.714151966722014 C18.953448791800906 -15.51383502875839, 19.240618185904026 -15.313518090794764, 19.6520724467103 -15.026505410024187 M18.666279397697785 -15.714151966722014 C18.925504020654394 -15.53332809140055, 19.184728643611002 -15.352504216079087, 19.6520724467103 -15.026505410024187 M19.6520724467103 -15.026505410024187 C19.900476314608568 -14.828409935679858, 20.148880182506836 -14.630314461335528, 20.59178241202103 -14.277111719421272 M19.6520724467103 -15.026505410024187 C19.937710252011566 -14.798716861437654, 20.22334805731283 -14.570928312851121, 20.59178241202103 -14.277111719421272 M20.59178241202103 -14.277111719421272 C20.85882501846601 -14.034590689808127, 21.12586762491099 -13.792069660194981, 21.48154782381537 -13.469050314332392 M20.59178241202103 -14.277111719421272 C20.933629983236997 -13.966654800034025, 21.275477554452966 -13.656197880646776, 21.48154782381537 -13.469050314332392 M21.48154782381537 -13.469050314332392 C21.758301627912335 -13.18327928969239, 22.0350554320093 -12.897508265052387, 22.317712445162165 -12.605641692399693 M21.48154782381537 -13.469050314332392 C21.68997775693798 -13.253829295967538, 21.898407690060594 -13.038608277602684, 22.317712445162165 -12.605641692399693 M22.317712445162165 -12.605641692399693 C22.540117455552913 -12.344392111991125, 22.762522465943658 -12.083142531582556, 23.09684029627556 -11.690433784851255 M22.317712445162165 -12.605641692399693 C22.53688432045847 -12.348189936443656, 22.75605619575477 -12.09073818048762, 23.09684029627556 -11.690433784851255 M23.09684029627556 -11.690433784851255 C23.38233212676694 -11.307900740833615, 23.667823957258317 -10.925367696815975, 23.81572977369292 -10.727187377290685 M23.09684029627556 -11.690433784851255 C23.335939411902256 -11.370062752289018, 23.575038527528953 -11.049691719726782, 23.81572977369292 -10.727187377290685 M23.81572977369292 -10.727187377290685 C23.980854226095097 -10.473511876276985, 24.145978678497276 -10.219836375263288, 24.471426806350237 -9.719860655822346 M23.81572977369292 -10.727187377290685 C24.015411321735034 -10.420422897494557, 24.215092869777152 -10.113658417698428, 24.471426806350237 -9.719860655822346 M24.471426806350237 -9.719860655822346 C24.632831555079438 -9.433270180450558, 24.794236303808642 -9.14667970507877, 25.06123699449375 -8.672592942015662 M24.471426806350237 -9.719860655822346 C24.599872190301454 -9.491792870111457, 24.728317574252674 -9.263725084400567, 25.06123699449375 -8.672592942015662 M25.06123699449375 -8.672592942015662 C25.20193850697677 -8.380423240814585, 25.342640019459786 -8.08825353961351, 25.582736681546482 -7.589687683544889 M25.06123699449375 -8.672592942015662 C25.20838787794423 -8.367030984006218, 25.35553876139471 -8.061469025996777, 25.582736681546482 -7.589687683544889 M25.582736681546482 -7.589687683544889 C25.74715908655121 -7.183561164292265, 25.91158149155594 -6.7774346450396425, 26.033782913433004 -6.475594770399527 M25.582736681546482 -7.589687683544889 C25.732422379755803 -7.219961114991764, 25.882108077965125 -6.85023454643864, 26.033782913433004 -6.475594770399527 M26.033782913433004 -6.475594770399527 C26.17554111342853 -6.048641658114929, 26.31729931342405 -5.62168854583033, 26.412522244437387 -5.334892249331864 M26.033782913433004 -6.475594770399527 C26.179492574576035 -6.036740486718474, 26.325202235719065 -5.5978862030374215, 26.412522244437387 -5.334892249331864 M26.412522244437387 -5.334892249331864 C26.51029200431509 -4.962053781236212, 26.60806176419279 -4.58921531314056, 26.717398353409195 -4.172267511680897 M26.412522244437387 -5.334892249331864 C26.490885898805452 -5.036057672203793, 26.569249553173517 -4.737223095075723, 26.717398353409195 -4.172267511680897 M26.717398353409195 -4.172267511680897 C26.775403786336483 -3.874421873051857, 26.83340921926377 -3.5765762344228165, 26.94715843902094 -2.9924980318758676 M26.717398353409195 -4.172267511680897 C26.772792294330994 -3.8878313325610216, 26.82818623525279 -3.603395153441146, 26.94715843902094 -2.9924980318758676 M26.94715843902094 -2.9924980318758676 C26.978198553514957 -2.751757033424156, 27.00923866800898 -2.5110160349724446, 27.100858367797468 -1.8004317357690365 M26.94715843902094 -2.9924980318758676 C27.00798205036521 -2.520762113270302, 27.06880566170948 -2.049026194664737, 27.100858367797468 -1.8004317357690365 M27.100858367797468 -1.8004317357690365 C27.12268075740855 -1.4605304028605635, 27.144503147019634 -1.1206290699520904, 27.177866553762897 -0.6009670794685343 M27.100858367797468 -1.8004317357690365 C27.118320243956127 -1.5284489196251836, 27.135782120114783 -1.2564661034813307, 27.177866553762897 -0.6009670794685343 M27.177866553762897 -0.6009670794685343 C27.177866553762897 -0.2487630742445342, 27.177866553762897 0.10344093097946594, 27.177866553762897 0.6009670794685298 M27.177866553762897 -0.6009670794685343 C27.177866553762897 -0.3321321936162552, 27.177866553762897 -0.06329730776397602, 27.177866553762897 0.6009670794685298 M27.177866553762897 0.6009670794685298 C27.154296539289284 0.9680890802683302, 27.130726524815667 1.3352110810681306, 27.100858367797468 1.8004317357690236 M27.177866553762897 0.6009670794685298 C27.150328466462113 1.029895017522218, 27.12279037916133 1.458822955575906, 27.100858367797468 1.8004317357690236 M27.100858367797468 1.8004317357690236 C27.056867479098358 2.141616381535785, 27.012876590399248 2.482801027302547, 26.947158439020942 2.9924980318758543 M27.100858367797468 1.8004317357690236 C27.04344513184842 2.2457174562640634, 26.98603189589937 2.6910031767591027, 26.947158439020942 2.9924980318758543 M26.947158439020942 2.9924980318758543 C26.86715364665183 3.4033057316723943, 26.787148854282716 3.8141134314689342, 26.717398353409195 4.172267511680893 M26.947158439020942 2.9924980318758543 C26.866537404907486 3.4064700027868633, 26.785916370794027 3.8204419736978723, 26.717398353409195 4.172267511680893 M26.717398353409195 4.172267511680893 C26.606562120633797 4.594934103980626, 26.495725887858402 5.017600696280359, 26.412522244437387 5.334892249331851 M26.717398353409195 4.172267511680893 C26.598666584366043 4.6250432057166435, 26.47993481532289 5.077818899752395, 26.412522244437387 5.334892249331851 M26.412522244437387 5.334892249331851 C26.31620691669174 5.624978670738255, 26.219891588946098 5.915065092144658, 26.033782913433008 6.475594770399514 M26.412522244437387 5.334892249331851 C26.30473939879038 5.659517007556296, 26.19695655314338 5.98414176578074, 26.033782913433008 6.475594770399514 M26.033782913433008 6.475594770399514 C25.887325898880945 6.837346427896862, 25.74086888432888 7.19909808539421, 25.582736681546486 7.589687683544883 M26.033782913433008 6.475594770399514 C25.89111940323739 6.827976398794019, 25.748455893041776 7.180358027188524, 25.582736681546486 7.589687683544883 M25.582736681546486 7.589687683544883 C25.4061442523043 7.956385641338963, 25.229551823062117 8.323083599133044, 25.061236994493754 8.672592942015656 M25.582736681546486 7.589687683544883 C25.465453129321787 7.833229489205478, 25.34816957709709 8.076771294866074, 25.061236994493754 8.672592942015656 M25.061236994493754 8.672592942015656 C24.830029615173654 9.083125056284391, 24.598822235853554 9.493657170553128, 24.47142680635024 9.719860655822343 M25.061236994493754 8.672592942015656 C24.936360876562983 8.894323134479864, 24.811484758632215 9.116053326944071, 24.47142680635024 9.719860655822343 M24.47142680635024 9.719860655822343 C24.210241679139852 10.121111149244408, 23.94905655192946 10.522361642666473, 23.815729773692926 10.727187377290674 M24.47142680635024 9.719860655822343 C24.302737719031164 9.979012393306899, 24.134048631712087 10.238164130791455, 23.815729773692926 10.727187377290674 M23.815729773692926 10.727187377290674 C23.589426624473433 11.03041298060378, 23.363123475253936 11.333638583916883, 23.09684029627556 11.690433784851251 M23.815729773692926 10.727187377290674 C23.5463187025181 11.08817366881144, 23.276907631343278 11.449159960332207, 23.09684029627556 11.690433784851251 M23.09684029627556 11.690433784851251 C22.85216406242826 11.977844411600403, 22.607487828580958 12.265255038349556, 22.317712445162172 12.605641692399683 M23.09684029627556 11.690433784851251 C22.8530234343212 11.976834944475305, 22.609206572366848 12.263236104099358, 22.317712445162172 12.605641692399683 M22.317712445162172 12.605641692399683 C22.139225934033806 12.78994366915481, 21.960739422905444 12.974245645909939, 21.481547823815376 13.469050314332389 M22.317712445162172 12.605641692399683 C22.116345510007537 12.813569585479684, 21.9149785748529 13.021497478559686, 21.481547823815376 13.469050314332389 M21.481547823815376 13.469050314332389 C21.228710002953562 13.698670933516933, 20.975872182091752 13.928291552701477, 20.591782412021047 14.27711171942126 M21.481547823815376 13.469050314332389 C21.155483136300134 13.765173636334856, 20.829418448784892 14.061296958337325, 20.591782412021047 14.27711171942126 M20.591782412021047 14.27711171942126 C20.385621811893852 14.441519311858725, 20.179461211766657 14.605926904296188, 19.652072446710307 15.026505410024184 M20.591782412021047 14.27711171942126 C20.286496136780293 14.520569399916791, 19.981209861539536 14.764027080412323, 19.652072446710307 15.026505410024184 M19.652072446710307 15.026505410024184 C19.285734141838578 15.282047152973078, 18.91939583696685 15.53758889592197, 18.666279397697796 15.714151966722007 M19.652072446710307 15.026505410024184 C19.32919962190619 15.251727515668216, 19.00632679710208 15.476949621312247, 18.666279397697796 15.714151966722007 M18.666279397697796 15.714151966722007 C18.420477011548897 15.863158817700626, 18.1746746254 16.012165668679245, 17.638454100073833 16.337225702313553 M18.666279397697796 15.714151966722007 C18.395995018045983 15.877999946034256, 18.12571063839417 16.041847925346506, 17.638454100073833 16.337225702313553 M17.638454100073833 16.337225702313553 C17.255577437187302 16.536972212097247, 16.872700774300775 16.736718721880944, 16.572820108454216 16.89316627317036 M17.638454100073833 16.337225702313553 C17.387040765126947 16.46838787811742, 17.135627430180058 16.59955005392128, 16.572820108454216 16.89316627317036 M16.572820108454216 16.89316627317036 C16.285304332695375 17.020440978246338, 15.997788556936538 17.14771568332232, 15.473756341488272 17.379689200237905 M16.572820108454216 16.89316627317036 C16.323760199034513 17.003417706970748, 16.07470028961481 17.113669140771137, 15.473756341488272 17.379689200237905 M15.473756341488272 17.379689200237905 C15.145477653910842 17.500498791841324, 14.817198966333411 17.621308383444738, 14.3457790879429 17.794795256450033 M15.473756341488272 17.379689200237905 C15.193633643709433 17.48277694244635, 14.913510945930593 17.585864684654798, 14.3457790879429 17.794795256450033 M14.3457790879429 17.794795256450033 C13.904143788544438 17.925870295120504, 13.462508489145979 18.056945333790978, 13.193523448303281 18.1367786819818 M14.3457790879429 17.794795256450033 C14.043416135256063 17.88453499367196, 13.741053182569226 17.97427473089389, 13.193523448303281 18.1367786819818 M13.193523448303281 18.1367786819818 C12.930412361947914 18.196832070482113, 12.667301275592544 18.25688545898243, 12.021724288150736 18.404234193582475 M13.193523448303281 18.1367786819818 C12.931881766828674 18.196496688406842, 12.670240085354067 18.25621469483189, 12.021724288150736 18.404234193582475 M12.021724288150736 18.404234193582475 C11.703935725119917 18.455611783966184, 11.386147162089097 18.506989374349892, 10.835196781584498 18.596062759185862 M12.021724288150736 18.404234193582475 C11.643660037085779 18.4653566897626, 11.265595786020821 18.526479185942726, 10.835196781584498 18.596062759185862 M10.835196781584498 18.596062759185862 C10.40326642558845 18.63773056115655, 9.971336069592402 18.67939836312723, 9.638816624638366 18.711476114068805 M10.835196781584498 18.596062759185862 C10.474355420436066 18.630872691320622, 10.113514059287633 18.665682623455382, 9.638816624638366 18.711476114068805 M9.638816624638366 18.711476114068805 C9.394093183172732 18.719323918511325, 9.1493697417071 18.727171722953848, 8.437500000000004 18.75 M9.638816624638366 18.711476114068805 C9.349988011510089 18.72073828552104, 9.061159398381811 18.730000456973272, 8.437500000000004 18.75 M8.437500000000004 18.75 C8.437500000000002 18.75, 8.437500000000002 18.75, 8.4375 18.75 M8.437500000000004 18.75 C8.437500000000002 18.75, 8.437500000000002 18.75, 8.4375 18.75 M8.4375 18.75 C3.1144182653257424 18.75, -2.208663469348515 18.75, -8.437499999999996 18.75 M8.4375 18.75 C1.7849061253899885 18.75, -4.867687749220023 18.75, -8.437499999999996 18.75 M-8.437499999999996 18.75 C-8.760814776712706 18.739631924404858, -9.084129553425418 18.72926384880972, -9.638816624638359 18.711476114068805 M-8.437499999999996 18.75 C-8.724353005627991 18.740801182435014, -9.011206011255986 18.731602364870028, -9.638816624638359 18.711476114068805 M-9.638816624638359 18.711476114068805 C-9.998827281778508 18.676746318950656, -10.358837938918658 18.64201652383251, -10.835196781584491 18.596062759185862 M-9.638816624638359 18.711476114068805 C-9.942043262730875 18.68222420497541, -10.245269900823391 18.65297229588201, -10.835196781584491 18.596062759185862 M-10.835196781584491 18.596062759185862 C-11.206012204928182 18.536112197256212, -11.576827628271873 18.476161635326562, -12.021724288150729 18.404234193582475 M-10.835196781584491 18.596062759185862 C-11.15208788369059 18.54483026332455, -11.468978985796689 18.493597767463235, -12.021724288150729 18.404234193582475 M-12.021724288150729 18.404234193582475 C-12.3436976384071 18.330745877458924, -12.665670988663473 18.257257561335372, -13.193523448303257 18.136778681981802 M-12.021724288150729 18.404234193582475 C-12.442560512980847 18.308181071478014, -12.863396737810968 18.212127949373553, -13.193523448303257 18.136778681981802 M-13.193523448303257 18.136778681981802 C-13.547392206224062 18.031752292125923, -13.901260964144868 17.926725902270043, -14.345779087942878 17.79479525645004 M-13.193523448303257 18.136778681981802 C-13.428132139583774 18.067148053895895, -13.66274083086429 17.99751742580999, -14.345779087942878 17.79479525645004 M-14.345779087942878 17.79479525645004 C-14.792000275390318 17.630581734645943, -15.238221462837757 17.466368212841846, -15.473756341488265 17.37968920023791 M-14.345779087942878 17.79479525645004 C-14.659100307683698 17.679490151275814, -14.972421527424517 17.56418504610159, -15.473756341488265 17.37968920023791 M-15.473756341488265 17.37968920023791 C-15.729091263580063 17.26666000446922, -15.984426185671861 17.153630808700534, -16.57282010845421 16.893166273170362 M-15.473756341488265 17.37968920023791 C-15.892044528319268 17.194525428006028, -16.31033271515027 17.009361655774143, -16.57282010845421 16.893166273170362 M-16.57282010845421 16.893166273170362 C-16.992794490677767 16.674065906970764, -17.41276887290132 16.454965540771166, -17.63845410007383 16.337225702313557 M-16.57282010845421 16.893166273170362 C-16.82381550202053 16.762222137117035, -17.074810895586854 16.63127800106371, -17.63845410007383 16.337225702313557 M-17.63845410007383 16.337225702313557 C-18.036810287088258 16.095739840744606, -18.43516647410269 15.854253979175656, -18.666279397697778 15.714151966722019 M-17.63845410007383 16.337225702313557 C-17.909210821830733 16.17309138644141, -18.179967543587633 16.008957070569267, -18.666279397697778 15.714151966722019 M-18.666279397697778 15.714151966722019 C-18.978578508943265 15.496305625927803, -19.290877620188752 15.278459285133586, -19.6520724467103 15.026505410024189 M-18.666279397697778 15.714151966722019 C-18.896780758715717 15.553364195519002, -19.127282119733657 15.392576424315985, -19.6520724467103 15.026505410024189 M-19.6520724467103 15.026505410024189 C-20.002060180616134 14.74739950579903, -20.352047914521968 14.468293601573873, -20.59178241202103 14.277111719421274 M-19.6520724467103 15.026505410024189 C-19.861895508139565 14.85917710216051, -20.071718569568834 14.691848794296831, -20.59178241202103 14.277111719421274 M-20.59178241202103 14.277111719421274 C-20.799698475844856 14.08828785141407, -21.007614539668683 13.899463983406863, -21.48154782381536 13.469050314332401 M-20.59178241202103 14.277111719421274 C-20.89559241800055 14.001199510362943, -21.19940242398007 13.725287301304611, -21.48154782381536 13.469050314332401 M-21.48154782381536 13.469050314332401 C-21.80111739579319 13.139068494115488, -22.12068696777102 12.809086673898575, -22.317712445162165 12.60564169239969 M-21.48154782381536 13.469050314332401 C-21.738600264813982 13.203622564603432, -21.9956527058126 12.938194814874462, -22.317712445162165 12.60564169239969 M-22.317712445162165 12.60564169239969 C-22.503026826803293 12.387960875036988, -22.688341208444424 12.170280057674287, -23.09684029627556 11.690433784851257 M-22.317712445162165 12.60564169239969 C-22.60129121064929 12.272533938369644, -22.88486997613641 11.939426184339599, -23.09684029627556 11.690433784851257 M-23.09684029627556 11.690433784851257 C-23.27448509650538 11.45240593631753, -23.4521298967352 11.214378087783803, -23.81572977369292 10.727187377290688 M-23.09684029627556 11.690433784851257 C-23.24925229263274 11.486215594751142, -23.401664288989924 11.28199740465103, -23.81572977369292 10.727187377290688 M-23.81572977369292 10.727187377290688 C-24.02186110741724 10.410514294676734, -24.22799244114156 10.093841212062777, -24.471426806350234 9.719860655822355 M-23.81572977369292 10.727187377290688 C-24.01013034590152 10.42853589451541, -24.20453091811012 10.129884411740129, -24.471426806350234 9.719860655822355 M-24.471426806350234 9.719860655822355 C-24.6005579499631 9.490575234391516, -24.729689093575963 9.261289812960676, -25.06123699449375 8.672592942015664 M-24.471426806350234 9.719860655822355 C-24.662979726653948 9.379739048986613, -24.854532646957658 9.03961744215087, -25.06123699449375 8.672592942015664 M-25.06123699449375 8.672592942015664 C-25.248694731191055 8.28333294081069, -25.43615246788836 7.8940729396057145, -25.582736681546482 7.5896876835448905 M-25.06123699449375 8.672592942015664 C-25.230821351209702 8.320447396771037, -25.40040570792565 7.9683018515264115, -25.582736681546482 7.5896876835448905 M-25.582736681546482 7.5896876835448905 C-25.700486294879227 7.298843862079112, -25.818235908211967 7.008000040613333, -26.033782913433004 6.475594770399529 M-25.582736681546482 7.5896876835448905 C-25.733811752128037 7.216529338370661, -25.884886822709593 6.843370993196432, -26.033782913433004 6.475594770399529 M-26.033782913433004 6.475594770399529 C-26.16960253897965 6.066527698171607, -26.305422164526295 5.657460625943685, -26.412522244437387 5.334892249331858 M-26.033782913433004 6.475594770399529 C-26.13324163302173 6.17604095359325, -26.23270035261045 5.876487136786971, -26.412522244437387 5.334892249331858 M-26.412522244437387 5.334892249331858 C-26.499463042575062 5.003349305652636, -26.586403840712737 4.671806361973414, -26.71739835340919 4.172267511680899 M-26.412522244437387 5.334892249331858 C-26.48152978035442 5.0717366068249525, -26.550537316271456 4.808580964318046, -26.71739835340919 4.172267511680899 M-26.71739835340919 4.172267511680899 C-26.78424590577153 3.8290194585354795, -26.85109345813387 3.48577140539006, -26.94715843902094 2.9924980318758694 M-26.71739835340919 4.172267511680899 C-26.789338706736007 3.802869001946762, -26.861279060062824 3.4334704922126256, -26.94715843902094 2.9924980318758694 M-26.94715843902094 2.9924980318758694 C-26.980749088629626 2.73197558673491, -27.014339738238316 2.4714531415939507, -27.100858367797464 1.8004317357690471 M-26.94715843902094 2.9924980318758694 C-26.992629124354778 2.6398363756290415, -27.038099809688617 2.2871747193822136, -27.100858367797464 1.8004317357690471 M-27.100858367797464 1.8004317357690471 C-27.12177606403723 1.4746217323741901, -27.142693760276995 1.1488117289793331, -27.177866553762897 0.6009670794685367 M-27.100858367797464 1.8004317357690471 C-27.11730300948111 1.5442931676704132, -27.133747651164757 1.2881545995717791, -27.177866553762897 0.6009670794685367 M-27.177866553762897 0.6009670794685367 C-27.177866553762897 0.30920199239840673, -27.177866553762897 0.017436905328276797, -27.177866553762897 -0.6009670794685276 M-27.177866553762897 0.6009670794685367 C-27.177866553762897 0.14329878340098334, -27.177866553762897 -0.31436951266657, -27.177866553762897 -0.6009670794685276 M-27.177866553762897 -0.6009670794685276 C-27.154734286858794 -0.9612708085297104, -27.13160201995469 -1.3215745375908932, -27.100858367797468 -1.8004317357690214 M-27.177866553762897 -0.6009670794685276 C-27.16173287194813 -0.8522621966071102, -27.14559919013336 -1.1035573137456929, -27.100858367797468 -1.8004317357690214 M-27.100858367797468 -1.8004317357690214 C-27.047943114828897 -2.210831988494681, -26.995027861860326 -2.6212322412203406, -26.947158439020942 -2.9924980318758605 M-27.100858367797468 -1.8004317357690214 C-27.05061280892228 -2.1901263682971077, -27.000367250047095 -2.579821000825194, -26.947158439020942 -2.9924980318758605 M-26.947158439020942 -2.9924980318758605 C-26.87770887429073 -3.349106868594799, -26.808259309560516 -3.705715705313738, -26.717398353409195 -4.17226751168089 M-26.947158439020942 -2.9924980318758605 C-26.892395782387904 -3.2736926995949234, -26.83763312575487 -3.5548873673139862, -26.717398353409195 -4.17226751168089 M-26.717398353409195 -4.17226751168089 C-26.641721493881242 -4.460856175619361, -26.566044634353293 -4.749444839557833, -26.41252224443739 -5.334892249331849 M-26.717398353409195 -4.17226751168089 C-26.619293594056362 -4.546383477964899, -26.521188834703533 -4.920499444248908, -26.41252224443739 -5.334892249331849 M-26.41252224443739 -5.334892249331849 C-26.33616850583463 -5.564857544687193, -26.259814767231873 -5.794822840042537, -26.03378291343301 -6.475594770399505 M-26.41252224443739 -5.334892249331849 C-26.2765039125793 -5.744557793310293, -26.140485580721208 -6.154223337288737, -26.03378291343301 -6.475594770399505 M-26.03378291343301 -6.475594770399505 C-25.869730066452686 -6.880808474186937, -25.70567721947236 -7.286022177974368, -25.582736681546486 -7.589687683544882 M-26.03378291343301 -6.475594770399505 C-25.856402167084017 -6.913728643304956, -25.67902142073502 -7.3518625162104065, -25.582736681546486 -7.589687683544882 M-25.582736681546486 -7.589687683544882 C-25.38422784708573 -8.001895525711276, -25.185719012624975 -8.41410336787767, -25.061236994493754 -8.672592942015655 M-25.582736681546486 -7.589687683544882 C-25.374544487323753 -8.022003229447726, -25.166352293101024 -8.45431877535057, -25.061236994493754 -8.672592942015655 M-25.061236994493754 -8.672592942015655 C-24.909263049325713 -8.942438070692193, -24.757289104157667 -9.21228319936873, -24.471426806350237 -9.719860655822348 M-25.061236994493754 -8.672592942015655 C-24.92224931790514 -8.919379635827125, -24.78326164131653 -9.166166329638596, -24.471426806350237 -9.719860655822348 M-24.471426806350237 -9.719860655822348 C-24.287583596770414 -10.002293194551017, -24.103740387190587 -10.284725733279686, -23.815729773692922 -10.727187377290681 M-24.471426806350237 -9.719860655822348 C-24.31516557879193 -9.959919863366743, -24.158904351233623 -10.199979070911136, -23.815729773692922 -10.727187377290681 M-23.815729773692922 -10.727187377290681 C-23.612587767072423 -10.99937915954463, -23.409445760451927 -11.271570941798576, -23.096840296275563 -11.690433784851251 M-23.815729773692922 -10.727187377290681 C-23.634563405183872 -10.969933806497105, -23.453397036674826 -11.212680235703527, -23.096840296275563 -11.690433784851251 M-23.096840296275563 -11.690433784851251 C-22.80128678033837 -12.037607762142553, -22.505733264401176 -12.384781739433855, -22.317712445162172 -12.605641692399683 M-23.096840296275563 -11.690433784851251 C-22.854958083826055 -11.974562395082232, -22.613075871376548 -12.258691005313214, -22.317712445162172 -12.605641692399683 M-22.317712445162172 -12.605641692399683 C-22.02122036662039 -12.911794105946427, -21.724728288078612 -13.21794651949317, -21.48154782381538 -13.469050314332382 M-22.317712445162172 -12.605641692399683 C-22.089190128900956 -12.84160974597048, -21.860667812639736 -13.07757779954128, -21.48154782381538 -13.469050314332382 M-21.48154782381538 -13.469050314332382 C-21.25424762452 -13.675478341298732, -21.026947425224623 -13.88190636826508, -20.591782412021047 -14.277111719421258 M-21.48154782381538 -13.469050314332382 C-21.144642236520024 -13.775019054680659, -20.80773664922467 -14.080987795028937, -20.591782412021047 -14.277111719421258 M-20.591782412021047 -14.277111719421258 C-20.289925767265228 -14.517834360871355, -19.988069122509405 -14.758557002321451, -19.652072446710307 -15.026505410024182 M-20.591782412021047 -14.277111719421258 C-20.256814740212015 -14.544239523824857, -19.921847068402982 -14.811367328228455, -19.652072446710307 -15.026505410024182 M-19.652072446710307 -15.026505410024182 C-19.359677222891435 -15.230467660574993, -19.067281999072563 -15.434429911125804, -18.6662793976978 -15.714151966722005 M-19.652072446710307 -15.026505410024182 C-19.258417818876566 -15.301101837366813, -18.86476319104283 -15.575698264709443, -18.6662793976978 -15.714151966722005 M-18.6662793976978 -15.714151966722005 C-18.355968341736368 -15.902264352436005, -18.045657285774936 -16.090376738150006, -17.638454100073837 -16.33722570231355 M-18.6662793976978 -15.714151966722005 C-18.275613821900908 -15.950975734575835, -17.884948246104017 -16.187799502429662, -17.638454100073837 -16.33722570231355 M-17.638454100073837 -16.33722570231355 C-17.409137027430756 -16.456860272226848, -17.17981995478768 -16.57649484214015, -16.57282010845422 -16.89316627317036 M-17.638454100073837 -16.33722570231355 C-17.286454914465423 -16.52086345197922, -16.934455728857007 -16.70450120164489, -16.57282010845422 -16.89316627317036 M-16.57282010845422 -16.89316627317036 C-16.217831005804378 -17.050309418535857, -15.862841903154534 -17.20745256390136, -15.473756341488276 -17.379689200237905 M-16.57282010845422 -16.89316627317036 C-16.1435530720153 -17.083190056447663, -15.714286035576382 -17.273213839724967, -15.473756341488276 -17.379689200237905 M-15.473756341488276 -17.379689200237905 C-15.099321124749574 -17.51748482123895, -14.724885908010872 -17.65528044223999, -14.345779087942901 -17.794795256450033 M-15.473756341488276 -17.379689200237905 C-15.221338385799518 -17.47258134125737, -14.96892043011076 -17.56547348227684, -14.345779087942901 -17.794795256450033 M-14.345779087942901 -17.794795256450033 C-14.01586019964649 -17.892713450716823, -13.685941311350076 -17.990631644983615, -13.193523448303281 -18.136778681981795 M-14.345779087942901 -17.794795256450033 C-14.091809351020444 -17.870172141254265, -13.837839614097987 -17.945549026058497, -13.193523448303281 -18.136778681981795 M-13.193523448303281 -18.136778681981795 C-12.844282759597437 -18.216490590170427, -12.495042070891591 -18.296202498359058, -12.021724288150738 -18.40423419358247 M-13.193523448303281 -18.136778681981795 C-12.750763516540006 -18.23783574712819, -12.308003584776731 -18.338892812274587, -12.021724288150738 -18.40423419358247 M-12.021724288150738 -18.40423419358247 C-11.751952797632432 -18.447848756060317, -11.482181307114129 -18.491463318538162, -10.8351967815845 -18.596062759185862 M-12.021724288150738 -18.40423419358247 C-11.647142911659007 -18.464793605611696, -11.272561535167275 -18.52535301764092, -10.8351967815845 -18.596062759185862 M-10.8351967815845 -18.596062759185862 C-10.498356770420125 -18.628557309953507, -10.16151675925575 -18.66105186072115, -9.638816624638368 -18.711476114068805 M-10.8351967815845 -18.596062759185862 C-10.459014407979366 -18.632352620342054, -10.082832034374231 -18.668642481498246, -9.638816624638368 -18.711476114068805 M-9.638816624638368 -18.711476114068805 C-9.274509534585356 -18.723158733366073, -8.910202444532343 -18.734841352663338, -8.437500000000005 -18.75 M-9.638816624638368 -18.711476114068805 C-9.314661432965165 -18.72187114013596, -8.990506241291964 -18.732266166203114, -8.437500000000005 -18.75 M-8.437500000000005 -18.75 C-8.437500000000004 -18.75, -8.437500000000004 -18.75, -8.4375 -18.75 M-8.437500000000005 -18.75 C-8.437500000000004 -18.75, -8.437500000000002 -18.75, -8.4375 -18.75" stroke="var(--d1)" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""/></g><g class="label" style="" transform="translate(-15, -11.25)"><rect/><foreignObject width="30" height="22.5"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel "><p>交付</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="mermaid-svg-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="var(--fg)"/></filter></defs><defs><filter id="mermaid-svg-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.06" flood-color="var(--fg)"/></filter></defs><linearGradient id="mermaid-svg-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="var(--d1)" stop-opacity="1"/><stop offset="100%" stop-color="hsl(60, 12.380952381%, 0%)" stop-opacity="1"/></linearGradient><style>text,tspan{font-family:inherit}foreignObject div,foreignObject span,foreignObject p{color:var(--fg)!important;font-family:inherit!important}.edgeLabel,.edgeLabel rect,.labelBkg{fill:var(--bg-soft)!important;background-color:transparent!important}</style></svg>
+        <figcaption><b>图 3 · </b>回路里只有一个环节在模型里，剩下每一步都是你写的代码——这就是等式想让你看见的东西。</figcaption>
+      </figure>
+      <p>注意其中一条容易被忽略的边：<b>“模型产出的下一步”和“真的执行了”之间隔着 harness</b>。校验参数、过权限门、在沙箱里跑、把结果截断后写回上下文——模型对这些一无所知。所以当 agent 干了蠢事，问题落在哪一侧，通常是能查清楚的。</p>
+
+      <h3>还有哪些切法</h3>
+      <p>这才是问题的后半段。同一个 agent，换一个层面就换一套等式，而每一套都在回答不同的问题：</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>表述</th><th>切在哪一层</th><th>它替你回答的问题</th><th>用了它，你的下一步动作是</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><b>Agent = Model + Harness</b><br><span class="muted">2026 年工程圈；Böckeler 的 guides/sensors 是它的展开</span></td>
+              <td>工程分工<br><span class="muted">所有权 · 可改动性</span></td>
+              <td>我今天能动哪儿</td>
+              <td>加一条检查、改一句工具描述、收紧一个权限</td>
+            </tr>
+            <tr>
+              <td>Agent = LLM + 记忆 + 规划 + 工具<br><span class="muted">Lilian Weng，2023</span></td>
+              <td>功能组件<br><span class="muted">这套系统该具备哪些能力</span></td>
+              <td>我还缺哪个模块</td>
+              <td>接一个向量库、加一个 planner、做反思循环</td>
+            </tr>
+            <tr>
+              <td>Agent = 在循环里用工具的 LLM；控制流由模型产生，而不是写死在代码里<br><span class="muted">Anthropic《Building Effective Agents》</span></td>
+              <td>运行时行为<br><span class="muted">动态判据</span></td>
+              <td>这到底算不算 agent</td>
+              <td>该退回成固定 workflow 的地方就退回去</td>
+            </tr>
+            <tr>
+              <td>agent = architecture + program<br><span class="muted">Russell &amp; Norvig《人工智能：一种现代方法》第 2 章</span></td>
+              <td>经典实现分层<br><span class="muted">宿主 vs 决策逻辑</span></td>
+              <td>哪部分随硬件走、哪部分是逻辑</td>
+              <td>把决策逻辑和执行基座解耦</td>
+            </tr>
+            <tr>
+              <td>Agent = 感知 → 决策 → 行动 的闭环；用 PEAS 描述（性能度量 / 环境 / 执行器 / 传感器）<br><span class="muted">同上书；源头是控制论</span></td>
+              <td>接口与环境<br><span class="muted">它跟世界怎么接</span></td>
+              <td>边界画在哪、拿什么衡量好坏</td>
+              <td>先把性能度量和环境定义写下来</td>
+            </tr>
+            <tr>
+              <td>Agent = 策略 π：把观察历史映射到动作<br><span class="muted">强化学习</span></td>
+              <td>数学规范<br><span class="muted">要优化的对象</span></td>
+              <td>目标函数是什么</td>
+              <td>收数据、改奖励、做后训练</td>
+            </tr>
+            <tr>
+              <td>Agent = 信念 + 愿望 + 意图（BDI）<br><span class="muted">Rao &amp; Georgeff，1995</span></td>
+              <td>心智状态<br><span class="muted">它为什么坚持做这件事</span></td>
+              <td>它为何不半途改主意</td>
+              <td>显式建模“承诺”与何时允许重选计划</td>
+            </tr>
+            <tr>
+              <td>Agent = 受托方（委托—代理关系）<br><span class="muted">agent 一词在经济学与法学里的本义</span></td>
+              <td>关系与契约<br><span class="muted">授权与后果</span></td>
+              <td>谁承担后果、授权到哪一步为止</td>
+              <td>设权限档位、审批门、可撤销的操作边界</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>把它们按两个维度摆开，能一眼看出这个等式的位置和它的盲区：</p>
+      <figure>
+        <svg viewBox="0 0 720 400" role="img" aria-label="八种 agent 表述按静态构成或动态行为、规范层或工程层分成四格，Model 加 Harness 落在静态构成与工程层这一格">
+          <g stroke-width="1.5">
+            <rect x="118" y="76"  width="286" height="126" rx="8" fill="var(--d4-fill)" stroke="var(--d4)" opacity=".6"/>
+            <rect x="410" y="76"  width="286" height="126" rx="8" fill="var(--d4-fill)" stroke="var(--d4)" opacity=".6"/>
+            <rect x="118" y="212" width="286" height="126" rx="8" fill="var(--d1-fill)" stroke="var(--d1)" stroke-width="2.5"/>
+            <rect x="410" y="212" width="286" height="126" rx="8" fill="var(--d2-fill)" stroke="var(--d2)"/>
+          </g>
+          <g font-size="14" font-weight="600" text-anchor="middle" fill="var(--fg)">
+            <text x="261" y="60">静态构成 · 它由什么拼成</text>
+            <text x="553" y="60">动态行为 · 它怎么动起来</text>
+          </g>
+          <g font-size="13" font-weight="600" text-anchor="middle" fill="var(--fg-soft)">
+            <text x="58" y="132">规范层</text><text x="58" y="150">应该是什么</text>
+            <text x="58" y="268">工程层</text><text x="58" y="286">实际怎么造</text>
+          </g>
+          <g font-size="12.5" fill="var(--fg)">
+            <text x="134" y="106">BDI：信念 · 愿望 · 意图</text>
+            <text x="134" y="132">委托—代理：谁承担后果</text>
+            <text x="426" y="106">策略 π：观察史 → 动作</text>
+            <text x="426" y="132">PEAS：感知—决策—行动闭环</text>
+            <text x="134" y="268">Weng：LLM + 记忆 + 规划 + 工具</text>
+            <text x="134" y="292">AIMA：architecture + program</text>
+            <text x="426" y="244">Anthropic：在循环里用工具的 LLM</text>
+            <text x="426" y="268">控制流由模型产生，不由代码写死</text>
+          </g>
+          <text x="134" y="242" font-size="13.5" font-weight="700" fill="var(--d1)">★ Agent = Model + Harness</text>
+          <text x="360" y="378" font-size="13" text-anchor="middle" fill="var(--fg-dim)">它落在左下角。右边那一列的问题，它结构上就答不了。</text>
+        </svg>
+        <figcaption><b>图 4 · </b>“从什么层面表示”不是修辞问题——每一格只覆盖一类问题，选错格子就等于问错人。</figcaption>
+      </figure>
+      <p>挑表述的判据不是“哪个更对”——它们都对。判据是：<b>我接下来要做的那个动作，哪种切法能直接把它导出来。</b>下一节把这句话落到一件具体的小事上。</p>
+    </section>
+
+    <!-- ⑤ 具体例子 -->
+    <section id="s5">
+      <h2><span class="num">05</span>走一个具体例子</h2>
+      <p class="sec-goal">目标：同一个 bug，七种切法各让你做什么、各花多少钱。</p>
+      <div class="card">
+        <p><b>现象</b>：编码 agent 每次改完 Python 都不跑格式化，diff 里混进一堆无关的空白改动，review 时很烦。你已经在对话里提醒过五次，新开会话照旧。</p>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>用哪一层看它</th><th>你会去做的事</th><th>成本量级</th><th>效果</th></tr></thead>
+          <tbody>
+            <tr><td>工程分工<br><span class="muted">Model + Harness</span></td><td>加一条提交前检查：<code>ruff format --check</code>，不过就返回非零码，把报错回灌给 agent</td><td>20 分钟</td><td>✅ 确定生效，与会话无关，换模型也还在</td></tr>
+            <tr><td>运行时行为<br><span class="muted">Anthropic</span></td><td>意识到“要不要格式化”根本不该由模型决定，把它挪进收尾的确定性代码里</td><td>10 分钟</td><td>✅ 确定生效，还省 token</td></tr>
+            <tr><td>接口与环境<br><span class="muted">PEAS</span></td><td>先把“完成”的性能度量写下来：diff 中不含无关空白改动</td><td>1 小时</td><td>◐ 不直接修问题，但上面两条从此有了验收标准</td></tr>
+            <tr><td>功能组件<br><span class="muted">Weng</span></td><td>给它接一套长期记忆，把“本仓库要跑 formatter”存进去，靠检索召回</td><td>半天 + 长期检索开销</td><td>△ 概率生效，还多出一个会出错的部件</td></tr>
+            <tr><td>心智状态<br><span class="muted">BDI</span></td><td>在系统提示里加一条目标：“保持仓库整洁”</td><td>5 分钟</td><td>△ 概率生效，占上下文，模型可能不照做</td></tr>
+            <tr><td>关系与契约<br><span class="muted">委托—代理</span></td><td>把提交权限收回来，改成人工过一道</td><td>0 分钟</td><td>△ 问题不再发生，但吞掉的是你自己的时间</td></tr>
+            <tr><td>数学规范<br><span class="muted">策略 π</span></td><td>收集偏好数据，做一轮后训练</td><td>数月，且需要模型访问权</td><td>❌ 对绝大多数团队根本不可行</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>七个动作没有一个是错的。但最上面两条和最下面一条之间，成本差了<b>三到四个数量级</b>，而且它们解决的是同一个空白字符问题。</p>
+      <p>更值得注意的是排序结果：赢的两条都指向<b>确定性代码</b>，输的几条都指向<b>让模型多记住点什么</b>。这不是巧合——“从哪个层面表示”决定了你会去哪儿找解法，而不同层面的解法，单价差着好几个零。</p>
+    </section>
+
+    <!-- ⑥ 边界与误解 -->
+    <section id="s6">
+      <h2><span class="num">06</span>边界与常见误解</h2>
+      <p class="sec-goal">目标：这个等式在哪些地方会骗你。</p>
+
+      <div class="callout warn">
+        <span class="lbl">误解 1</span>
+        <p><b>误解：</b>这是 agent 的定义，可以拿它判断“X 算不算 agent”。<br><b>实际：</b>它是<b>分解</b>，不是<b>定义</b>。按它，一个把模型输出直接 print 出来的三十行脚本也满足“模型 + harness”。要判定算不算，得换运行时行为层的判据：控制流是模型产生的，还是代码里写死的。分解回答“由什么组成”，定义回答“什么才算”，两码事。</p>
+      </div>
+
+      <div class="callout warn">
+        <span class="lbl">误解 2</span>
+        <p><b>误解：</b>加号意味着两半正交，可以自由拼装。<br><b>实际：</b>harness 是围着某一个具体模型调出来的——工具描述的措辞、上下文预算、哪些事必须明写、失败后重试几次，全跟这个模型的脾气绑在一起。把一套 harness 原样搬到另一个模型上，性能常常不升反降。这里的 <code>+</code> 更像“复合”，不像“求和”。</p>
+      </div>
+
+      <div class="callout warn">
+        <span class="lbl">误解 3</span>
+        <p><b>误解：</b>harness 在模型外面，所以模型里面没有 harness。<br><b>实际：</b>Böckeler 把它分成 inner harness（模型厂商在产品和后训练里已经嵌好的：工具调用格式、思维链、默认的 agentic 行为）和 outer harness（你自己搭的那层）。等号那条线不是物理边界，是<b>合同边界</b>——它划在“你能改的地方”，而不是代码的分界处。</p>
+      </div>
+
+      <div class="callout warn">
+        <span class="lbl">误解 4</span>
+        <p><b>误解：</b>这个等式说明模型不重要，重要的是 harness。<br><b>实际：</b>它是关于<b>杠杆</b>的陈述，不是关于<b>贡献度</b>的陈述。能力的绝大部分来自模型，只是那部分的导数不在你手里。把“我能改的”读成“更重要的”，是一次标准的可得性偏差。</p>
+      </div>
+
+      <div class="callout warn">
+        <span class="lbl">误解 5</span>
+        <p><b>误解：</b>这条边界是固定的，写一次 harness 能一直用。<br><b>实际：</b>边界一直在往 harness 这侧压。工具调用曾经要自己从模型输出里解析，后来成了 API 原语；思维链曾经要在提示里写一句“一步一步想”，后来成了模型自带的推理模式；多步计划和自我验证也走过同一条路。你今天手写的组件，寿命要按年估，写的时候就该想好它被吃掉时怎么删。</p>
+      </div>
+
+      <figure>
+        <svg viewBox="0 0 720 300" role="img" aria-label="随时间推移，模型自带的部分不断变宽，需要自己写的 harness 不断变窄，分界线持续右移">
+          <g stroke-width="1.5">
+            <rect x="140" y="66"  width="110" height="46" rx="6" fill="var(--d1-fill)" stroke="var(--d1)"/>
+            <rect x="250" y="66"  width="430" height="46" rx="6" fill="var(--d3-fill)" stroke="var(--d3)"/>
+            <rect x="140" y="140" width="240" height="46" rx="6" fill="var(--d1-fill)" stroke="var(--d1)"/>
+            <rect x="380" y="140" width="300" height="46" rx="6" fill="var(--d3-fill)" stroke="var(--d3)"/>
+            <rect x="140" y="214" width="365" height="46" rx="6" fill="var(--d1-fill)" stroke="var(--d1)"/>
+            <rect x="505" y="214" width="175" height="46" rx="6" fill="var(--d3-fill)" stroke="var(--d3)"/>
+            <polyline points="250,89 380,163 505,237" fill="none" stroke="var(--d5)" stroke-dasharray="6 5"/>
+          </g>
+          <g font-size="13.5" fill="var(--fg-soft)" text-anchor="end" dominant-baseline="middle">
+            <text x="128" y="89">早期</text>
+            <text x="128" y="163">后来</text>
+            <text x="128" y="237">现在</text>
+          </g>
+          <g font-size="12.5" fill="var(--fg)" dominant-baseline="middle">
+            <text x="262" y="89">工具调用格式 · 思维链 · 多步计划 · 上下文压缩</text>
+            <text x="392" y="163">多步计划 · 自我验证 · 上下文压缩</text>
+            <text x="517" y="237">项目约定 · 检查器 · 权限</text>
+          </g>
+          <g font-size="12.5" fill="var(--fg-soft)" text-anchor="middle" dominant-baseline="middle">
+            <text x="195" y="89">模型自带</text>
+            <text x="260" y="163">模型自带</text>
+            <text x="322" y="237">模型自带</text>
+          </g>
+          <g font-size="12.5" dominant-baseline="middle">
+            <rect x="140" y="30" width="14" height="14" rx="3" fill="var(--d1-fill)" stroke="var(--d1)" stroke-width="1.5"/>
+            <text x="162" y="37" fill="var(--fg-soft)">模型自带（inner harness）</text>
+            <rect x="360" y="30" width="14" height="14" rx="3" fill="var(--d3-fill)" stroke="var(--d3)" stroke-width="1.5"/>
+            <text x="382" y="37" fill="var(--fg-soft)">你得自己写（outer harness）</text>
+          </g>
+          <text x="360" y="288" font-size="13" text-anchor="middle" fill="var(--fg-dim)">分界线一路右移；橙色那段是你的工作面，它在变窄。</text>
+        </svg>
+        <figcaption><b>图 5 · </b>等号左右的划分是一张随时间失效的快照，不是结构常量。</figcaption>
+      </figure>
+
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>场景</th><th>该用这个等式吗</th><th>原因</th></tr></thead>
+          <tbody>
+            <tr><td>决定下一步往哪儿投入才能提高可靠性</td><td>✅</td><td>它就是为这个造的：直接指向你能改的那一半</td></tr>
+            <tr><td>向非技术方解释“为什么换个模型解决不了问题”</td><td>✅</td><td>权责二分是所有切法里最好懂的</td></tr>
+            <tr><td>判定一个系统算不算 agent</td><td>❌</td><td>分解不是判据，换 Anthropic 的行为层定义</td></tr>
+            <tr><td>设计能力清单：该不该有记忆、该不该有 planner</td><td>❌</td><td>换功能组件层的表述，它才按能力分格</td></tr>
+            <tr><td>讨论自主度与授权：能不能自己合并 PR、自己付款</td><td>❌</td><td>换委托—代理那套，只有它自带“后果由谁承担”</td></tr>
+            <tr><td>你自己训模型 / 自己做后训练</td><td>⚠️</td><td>供给线和可变线不再重合，等式的前提塌了一半</td></tr>
+            <tr><td>比较两家厂商的 agent 产品</td><td>⚠️</td><td>inner harness 归在哪边说不清，两边的“模型”不可比</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ⑦ 相邻概念 -->
+    <section id="s7">
+      <h2><span class="num">07</span>和哪些概念挨着</h2>
+      <p class="sec-goal">目标：把它接进已有的知识网络。</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>概念</th><th>关系</th><th>关键区别</th></tr></thead>
+          <tbody>
+            <tr><td><a href="../harness-engineering/index.html">Harness 工程</a></td><td>这个等式的实践展开</td><td>等式是一句分解，harness 工程是“既然能改，怎么改”的方法论（guides / sensors）</td></tr>
+            <tr><td>Context engineering</td><td>harness 的主要实现手段</td><td>它管“怎么把信息送到模型眼前”；等式管“哪些东西归你”</td></tr>
+            <tr><td>Scaffolding（脚手架）</td><td>最容易混的近义词</td><td>scaffolding 常指为跑通某个评测临时搭的壳，用完即弃；harness 强调长期维护的生产环境</td></tr>
+            <tr><td>Workflow / Agent 之分</td><td>互补的另一层判据</td><td>它按“控制流谁产生”切，能判定算不算 agent；这一点等式做不到</td></tr>
+            <tr><td><a href="../multi-agent-orchestration/index.html">多 Agent 协作与编排</a></td><td>上一层的问题</td><td>等式描述单个 agent 内部的二分；编排讨论多个这样的单元之间怎么分工</td></tr>
+            <tr><td>委托—代理问题（principal–agent）</td><td>agent 一词的本义</td><td>经济学里 agent 是受托方，核心是激励不一致与信息不对称。技术定义把这层意思丢掉了，但一讨论授权它就会回来</td></tr>
+            <tr><td>Test harness</td><td>词源</td><td>测试夹具架起被测代码、喂输入收输出；这里被架起来的换成了模型</td></tr>
+            <tr><td>控制论中的调节器</td><td>更老的同构</td><td>guides 是前馈、sensors 是反馈，这套语言比 LLM 早了半个世纪</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ⑧ 回顾与自测 -->
+    <section id="s8">
+      <h2><span class="num">08</span>回顾与自测</h2>
+      <p class="sec-goal">目标：主动回忆一次，记忆才留得住。</p>
+      <div class="callout ok">
+        <span class="lbl">一页速查</span>
+        <ul style="margin:0">
+          <li><code>Agent = Model + Harness</code> 切的是<b>所有权与可改动性</b>，属工程分工层，是分解不是定义。</li>
+          <li>它成立的前提是三条线重合：外购的、冻结的、归厂商负责的，是同一块。</li>
+          <li>回路里只有一个环节在模型，其余全在 harness——这是它有说服力的来源。</li>
+          <li>另有至少六种切法：功能组件（Weng）、运行时行为（Anthropic）、经典实现（AIMA）、接口与环境（PEAS）、数学规范（RL 策略）、心智状态（BDI）、关系契约（委托—代理）。</li>
+          <li>选切法的判据：<b>我下一个动作，哪种切法能直接导出来。</b></li>
+          <li>那个 <code>+</code> 不是求和：两半耦合，边界还在逐年往 harness 这侧压。</li>
+        </ul>
+      </div>
+      <details class="quiz"><summary>为什么说这个等式判定不了“某个系统算不算 agent”？</summary><div class="ans">
+        <p>因为它是<b>分解</b>而不是<b>定义</b>。分解回答“由什么组成”，任何“调了一次模型的程序”都能被分成模型和模型之外的部分，包括一个只做 print 的脚本。定义要回答“满足什么条件才算”，那需要一条判据。</p>
+        <p>可用的判据在运行时行为层：<b>控制流是模型动态产生的，还是代码里预先写死的</b>。写死的是 workflow，模型自己决定下一步做什么、用哪个工具、什么时候停，才是 agent。这条线切在“行为”上，所以它能判定；等式切在“归谁管”上，所以它不能。</p>
+      </div></details>
+      <details class="quiz"><summary>同样是修“agent 老忘记跑格式化”，为什么用功能组件层的切法看，往往比用工程分工层贵一个数量级？</summary><div class="ans">
+        <p>因为两种切法把问题引向了不同性质的解法。</p>
+        <p>功能组件层问的是“我还缺哪个模块”，于是答案落在“缺长期记忆”——你会去接检索、维护存储、调召回，半天起步，之后每次运行都付检索开销，而且新增的部件本身会出错，生效还是概率性的。</p>
+        <p>工程分工层问的是“我能改哪儿”，于是答案落在“加一条提交前检查”——二十分钟，退出码非零就是非零，与会话无关、与模型无关，不占上下文。</p>
+        <p>根子在于：<b>确定性代码的单价，比让模型多记住一件事低几个数量级</b>。哪种切法先把你带到确定性代码那一侧，哪种就便宜。</p>
+      </div></details>
+      <details class="quiz"><summary>什么情况下这个等式会失效？</summary><div class="ans">
+        <p>它靠三条线重合成立，任何一条错开都会漏。</p>
+        <p><b>供给线错开</b>：你自己训模型或做后训练，模型也变成“你能改的”，等号左边不再是常量，“改 harness”就不再是唯一杠杆。</p>
+        <p><b>可变线错开</b>：模型厂商把原本属于 harness 的东西吸收进去（工具调用格式、思维链、计划与自我验证都走过这条路），你手写的那块变成冗余，还可能和模型自带的行为打架。</p>
+        <p><b>责任线错开</b>：跨厂商比较产品时，inner harness 该算进哪一边说不清，两边的“模型”根本不可比。</p>
+      </div></details>
+      <details class="quiz"><summary>你要跟法务讨论“能不能让 agent 自己合并 PR”，该用哪种表述？为什么？</summary><div class="ans">
+        <p>用<b>委托—代理</b>那套：agent 是受托方，问题是授权范围、后果归属、哪些动作可撤销、越界时谁兜底。</p>
+        <p>不能用 Model + Harness，原因是它把系统切成“买来的”和“自研的”，这条缝里根本没有“后果由谁承担”这个维度——它是一条工程缝，不是一条责任缝（对内它确实划责任，但划的是“谁去修”，不是“谁赔”）。</p>
+        <p>这正是图 4 那张四象限的用处：不同格子覆盖不同类型的问题，拿工程层的语言去谈契约层的事，会发现双方连名词都对不上。</p>
+      </div></details>
+    </section>
+
+    <!-- ⑨ 延伸 -->
+    <section id="s9">
+      <h2><span class="num">09</span>想再深入</h2>
+      <p class="sec-goal">目标：给出下一步的确定路径。</p>
+      <ul>
+        <li><a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic, <i>Building Effective Agents</i></a> — 运行时行为层那条定义的出处，workflow / agent 的分界也在这里。想学会“判定算不算 agent”，只读这一篇就够。</li>
+        <li><a href="https://lilianweng.github.io/posts/2023-06-23-agent/">Lilian Weng, <i>LLM Powered Autonomous Agents</i>（2023-06）</a> — 功能组件层表述的源头，规划 / 记忆 / 工具三件套的经典拆法，后来大量框架的骨架都照它长。</li>
+        <li><a href="https://martinfowler.com/articles/harness-engineering.html">Birgitta Böckeler, <i>Harness engineering for coding agent users</i></a> — 把这个等式往下展开成 guides / sensors 四象限，inner / outer harness 的区分也出自这里。</li>
+        <li><a href="https://www.langchain.com/blog/the-anatomy-of-an-agent-harness">LangChain, <i>The Anatomy of an Agent Harness</i></a> — 从工程实现角度逐个拆 harness 的零件；02 节那个 Terminal Bench 2.0 的数据出自这里。</li>
+        <li><a href="https://en.wikipedia.org/wiki/Agent_harness">Wikipedia, <i>Agent harness</i></a> — 想确认“Agent = Model + Harness 这个说法是怎么冒出来的”，这里有最简短的来龙去脉。</li>
+        <li><a href="https://cdn.aaai.org/ICMAS/1995/ICMAS95-042.pdf">Rao &amp; Georgeff, <i>BDI Agents: From Theory to Practice</i>（1995）</a> — 心智状态层表述的原始论文。读它主要是为了看清一件事：三十年前人们就在解决“agent 为什么该坚持已定的计划”，这个问题现在又回来了。</li>
+        <li><a href="https://aima.cs.berkeley.edu/">Russell &amp; Norvig, <i>Artificial Intelligence: A Modern Approach</i></a> — 第 2 章讲 agent 的结构，<code>agent = architecture + program</code> 和 PEAS 都在那里。今天这场关于“层面”的争论，在这一章里已经预演过一遍。</li>
+      </ul>
+      <p class="muted">说明：本页对各家表述的“层面”归类是笔者的整理，不是任何一方的原话；表格里的出处只对该表述本身负责。上述链接为 2026-08-12 联网检索所得。</p>
+    </section>
+
+  </main>
+
+  <footer>
+    <span>原始提问见同目录 <a href="./input.md">input.md</a>，纯文本版见 <a href="./output.md">output.md</a></span>
+    <span><a href="../index.html">← 领域索引</a> · <a href="../../index.html">总索引</a></span>
+  </footer>
+</div>
+
+<!-- 章节导航：轨道即阅读进度条，可点可拖 -->
+<nav class="rail" id="rail" aria-label="章节导航与阅读进度">
+  <div class="rail-inner">
+    <div class="rail-track" id="railTrack">
+      <div class="rail-fill" id="railFill"></div>
+      <div class="rail-thumb" id="railThumb" tabindex="0" role="slider"
+           aria-label="阅读进度，可拖动定位" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+    </div>
+    <a class="rail-item" href="#s1"><span class="dot"></span><span class="lbl">一句话讲清</span></a>
+    <a class="rail-item" href="#s2"><span class="dot"></span><span class="lbl">为什么会有它</span></a>
+    <a class="rail-item" href="#s3"><span class="dot"></span><span class="lbl">先建立直觉</span></a>
+    <a class="rail-item" href="#s4"><span class="dot"></span><span class="lbl">它到底怎么运作</span></a>
+    <a class="rail-item" href="#s5"><span class="dot"></span><span class="lbl">走一个具体例子</span></a>
+    <a class="rail-item" href="#s6"><span class="dot"></span><span class="lbl">边界与常见误解</span></a>
+    <a class="rail-item" href="#s7"><span class="dot"></span><span class="lbl">和哪些概念挨着</span></a>
+    <a class="rail-item" href="#s8"><span class="dot"></span><span class="lbl">回顾与自测</span></a>
+    <a class="rail-item" href="#s9"><span class="dot"></span><span class="lbl">想再深入</span></a>
+  </div>
+</nav>
+
+<button class="theme-btn" id="themeBtn" title="切换主题" aria-label="切换深浅色主题">◐</button>
+<script>
+/* 主题切换 */
+(function(){
+  var root=document.documentElement, btn=document.getElementById('themeBtn');
+  var saved=null; try{saved=localStorage.getItem('kg-theme')}catch(e){}
+  if(saved){root.setAttribute('data-theme',saved)}
+  btn.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme');
+    if(cur!=='dark'&&cur!=='light'){
+      cur=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+    }
+    var next=cur==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('kg-theme',next)}catch(e){}
+  });
+})();
+
+/* 章节导航轨道：进度显示 + 点击跳转 + 拖动定位 + 键盘操作 */
+(function(){
+  var rail=document.getElementById('rail');
+  if(!rail) return;
+  var track=document.getElementById('railTrack'),
+      fill=document.getElementById('railFill'),
+      thumb=document.getElementById('railThumb'),
+      items=[].slice.call(rail.querySelectorAll('.rail-item')),
+      secs=items.map(function(a){return document.getElementById(a.getAttribute('href').slice(1))});
+
+  function docH(){return Math.max(1,document.documentElement.scrollHeight-window.innerHeight)}
+  function topOf(el){return el.getBoundingClientRect().top+window.scrollY}
+
+  function layout(){
+    var H=docH();
+    items.forEach(function(a,i){
+      if(!secs[i]) return;
+      a.style.top=(Math.min(1,Math.max(0,topOf(secs[i])/H))*100)+'%';
+    });
+    update();
+  }
+
+  var ticking=0;
+  function update(){
+    var H=docH(), p=Math.min(1,Math.max(0,window.scrollY/H));
+    fill.style.height=(p*100)+'%';
+    thumb.style.top=(p*100)+'%';
+    thumb.setAttribute('aria-valuenow',Math.round(p*100));
+    var act=0, edge=window.innerHeight*0.34;
+    for(var i=0;i<secs.length;i++){
+      if(secs[i]&&secs[i].getBoundingClientRect().top<=edge) act=i;
+    }
+    items.forEach(function(a,i){
+      a.classList.toggle('active',i===act);
+      a.classList.toggle('done',i<act);
+      if(i===act){a.setAttribute('aria-current','true')}else{a.removeAttribute('aria-current')}
+    });
+    if(items[act]) thumb.setAttribute('aria-valuetext',items[act].textContent.trim());
+  }
+
+  addEventListener('scroll',function(){
+    if(!ticking) ticking=requestAnimationFrame(function(){ticking=0;update()});
+  },{passive:true});
+  addEventListener('resize',layout);
+  addEventListener('load',layout);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(layout);
+
+  /* 拖动定位 */
+  var dragging=false;
+  function scrubTo(y){
+    var r=track.getBoundingClientRect();
+    window.scrollTo(0,Math.min(1,Math.max(0,(y-r.top)/r.height))*docH());
+  }
+  function down(e){
+    dragging=true; rail.classList.add('dragging');
+    if(e.pointerId!==undefined&&e.currentTarget.setPointerCapture){
+      try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}
+    }
+    scrubTo(e.clientY); e.preventDefault();
+  }
+  track.addEventListener('pointerdown',down);
+  thumb.addEventListener('pointerdown',down);
+  addEventListener('pointermove',function(e){if(dragging){scrubTo(e.clientY);e.preventDefault()}});
+  ['pointerup','pointercancel'].forEach(function(ev){
+    addEventListener(ev,function(){dragging=false;rail.classList.remove('dragging')});
+  });
+
+  /* 键盘：方向键微调，PageUp/Down 跳章节，Home/End 到首尾 */
+  thumb.addEventListener('keydown',function(e){
+    var H=docH(), y=window.scrollY, step=H*0.05, k=e.key, cur=0, i;
+    if(k==='PageDown'||k==='PageUp'){
+      for(i=0;i<secs.length;i++) if(secs[i]&&topOf(secs[i])<=window.scrollY+4) cur=i;
+      var t=secs[Math.min(secs.length-1,Math.max(0,cur+(k==='PageDown'?1:-1)))];
+      if(t){t.scrollIntoView({behavior:'smooth'}); e.preventDefault()}
+      return;
+    }
+    if(k==='ArrowDown'||k==='ArrowRight') y+=step;
+    else if(k==='ArrowUp'||k==='ArrowLeft') y-=step;
+    else if(k==='Home') y=0;
+    else if(k==='End') y=H;
+    else return;
+    window.scrollTo(0,Math.min(H,Math.max(0,y))); e.preventDefault();
+  });
+
+  layout();
+})();
+</script>
+</body>
+</html>
