@@ -71,11 +71,16 @@ footer a{color:var(--fg-soft)}
   <header class="top">
     <h1>知识拾遗</h1>
     <p class="sub">把每一次“这个到底是什么”的提问，沉淀成一张能离线翻看的讲解卡片。开头永远有一句话概括，中间有 SVG 图解，结尾有自测。</p>
-    <p class="stat">共 5 条，分布在 1 个领域。</p>
+    <p class="stat">共 6 条，分布在 1 个领域。</p>
   </header>
-  <h2>计算机科学<span class="cnt">5 条</span></h2>
+  <h2>计算机科学<span class="cnt">6 条</span></h2>
   <p class="dsc">算法、分布式系统、网络、编程语言与工程实践中的概念与原理。</p>
   <ul class="cards">
+    <li><a class="hit" href="computer-science/agent-infrastructure/">
+      <p class="ttl">Agent Infra（智能体基础设施）</p>
+      <p class="one">传统云基建假设请求短且无状态，而智能体长周期、常停顿、爱分叉——整套底座都得重做。</p>
+      <p class="metaline"><span class="tag">AI 智能体</span><span class="tag">系统架构</span><span>2026-12-01</span></p>
+    </a></li>
     <li><a class="hit" href="computer-science/agent-as-model-plus-harness/">
       <p class="ttl">Agent = Harness + Model：这是哪一层的切法</p>
       <p class="one">它不定义 agent 是什么，只按“谁能改”把系统切成两半。</p>
@@ -96,12 +101,8 @@ footer a{color:var(--fg-soft)}
       <p class="one">与其等模型变聪明，不如改造它周围的环境，让同一个错误犯不出来。</p>
       <p class="metaline"><span class="tag">AI 智能体</span><span class="tag">工程实践</span><span>2026-08-02</span></p>
     </a></li>
-    <li><a class="hit" href="computer-science/cap-theorem/">
-      <p class="ttl">CAP 定理</p>
-      <p class="one">网络一旦分区，系统只能在“继续可用”和“保证一致”之间选一个。</p>
-      <p class="metaline"><span class="tag">分布式</span><span class="tag">一致性</span><span>2026-08-02</span></p>
-    </a></li>
   </ul>
+  <p class="more"><a href="computer-science/">查看 计算机科学 全部 6 条 →</a></p>
   <footer><span>索引由 reindex.py 从各条目的 meta.json 推导生成</span><span><a href="https://github.com/VmythV/knowledge-gleanings">GitHub 仓库</a></span></footer>
 </div>
 <button class="theme-btn" id="themeBtn" title="切换主题" aria-label="切换深浅色主题">◐</button>

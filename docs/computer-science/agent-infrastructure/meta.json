@@ -1,0 +1,20 @@
+{
+  "title": "Agent Infra（智能体基础设施）",
+  "oneliner": "传统云基建假设请求短且无状态，而智能体长周期、常停顿、爱分叉——整套底座都得重做。",
+  "tags": ["AI 智能体", "系统架构"],
+  "created": "2026-12-01",
+  "updated": "2026-12-01",
+  "mode": "search",
+  "sources": [
+    "https://arxiv.org/abs/2502.13965",
+    "https://arxiv.org/abs/2511.02230",
+    "https://arxiv.org/abs/2403.16971",
+    "https://github.com/tursodatabase/agentfs",
+    "https://modelcontextprotocol.io",
+    "https://github.com/a2aproject/A2A",
+    "https://temporal.io",
+    "https://e2b.dev",
+    "https://github.com/volcengine/verl",
+    "https://github.com/inclusionAI/AReaL"
+  ]
+}

@@ -2,9 +2,15 @@
 
 算法、分布式系统、网络、编程语言与工程实践中的概念与原理。
 
-[← 返回总索引](../../README.md) · 共 5 条
+[← 返回总索引](../../README.md) · 共 6 条
 
 <!-- 本区块由 reindex.py 自动生成，请勿手工编辑 -->
+
+## [Agent Infra（智能体基础设施）](agent-infrastructure/index.html)
+
+> 传统云基建假设请求短且无状态，而智能体长周期、常停顿、爱分叉——整套底座都得重做。
+
+<sub>建立 2026-12-01 · 标签 AI 智能体、系统架构 · [原始输入](agent-infrastructure/input.md) · [纯文本](agent-infrastructure/output.md)</sub>
 
 ## [Agent = Harness + Model：这是哪一层的切法](agent-as-model-plus-harness/index.html)
 

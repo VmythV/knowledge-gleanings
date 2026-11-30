@@ -1,0 +1,16 @@
+@startuml
+participant "持久化编排器\n(Temporal / DBOS)" as Orch
+participant "有状态推理层\n(KV Cache + TTL)" as LLM
+participant "微虚拟机沙箱\n(MicroVM + 快照)" as Box
+
+Orch -> LLM : 1. 第 8 轮推理（附带会话上下文）
+LLM --> Orch : 返回工具调用：pytest（为 KV 设定 90s TTL）
+Orch -> Box : 2. 执行 pytest（耗时 52s，持久化步骤日志）
+Box --> Orch : 返回单测报错输出
+Orch -> LLM : 3. 第 9 轮推理（TTL 未过期，直接命中显存 KV）
+LLM --> Orch : 返回请求人工审批（interrupt）
+Orch -> Box : 4. 冻结内存与磁盘快照（pause，释放算力）
+... 等待人工审批 6 小时（期间 Worker 重启） ...
+Orch -> Orch : 5. 新 Worker 重放日志，跳过 1-4 步（0 次重算）
+Orch -> Box : 6. 从快照毫秒级唤醒（resume）并执行合并
+@enduml
