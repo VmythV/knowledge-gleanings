@@ -8,54 +8,72 @@
 <style>
 /* ============ 设计令牌 ============ */
 :root{
-  --bg:#fbfaf8; --bg-soft:#ffffff; --bg-sunk:#f2f0ec;
-  --fg:#1c1b19; --fg-soft:#57534e; --fg-dim:#8b857e;
-  --line:#e3e0da; --line-soft:#eeece7;
-  --accent:#2f5fd0; --accent-soft:#e8eefc;
-  --ok:#1c7c54; --ok-soft:#e3f3ec;
-  --warn:#a4661a; --warn-soft:#fbf0dd;
-  --key:#8a3ea8; --key-soft:#f5e9fa;
+  --bg:#fbfaf7; --bg-soft:#ffffff; --bg-elev:#ffffff; --bg-sunk:#f3f1ec;
+  --fg:#1b1a18; --fg-soft:#524e49; --fg-dim:#878179;
+  --line:#e4e0d8; --line-soft:#efece6;
+
+  --accent:#2b5cd9; --accent-soft:#eef3fe; --accent-line:#cddbfb;
+  --ok:#177950;     --ok-soft:#edf8f2;     --ok-line:#bfe5d1;
+  --warn:#9e5f14;   --warn-soft:#fdf5e8;   --warn-line:#f2d9b1;
+  --err:#b83b3b;    --err-soft:#fdf0f0;
+  --key:#7c389c;    --key-soft:#f7effb;    --key-line:#e2c8ef;
+
   /* 图示配色（浅底） */
-  --d1:#2f5fd0; --d1-fill:#dfe8fb;
-  --d2:#1c7c54; --d2-fill:#dcefe6;
-  --d3:#a4661a; --d3-fill:#f8ecd8;
-  --d4:#8a3ea8; --d4-fill:#f1e4f7;
-  --d5:#5b6470; --d5-fill:#e7e9ec;
-  --shadow:0 1px 2px rgba(20,18,15,.05), 0 8px 24px rgba(20,18,15,.05);
+  --d1:#2b5cd9; --d1-fill:#e4ecfc;
+  --d2:#177950; --d2-fill:#dff2e8;
+  --d3:#9e5f14; --d3-fill:#faeedb;
+  --d4:#7c389c; --d4-fill:#f2e5f8;
+  --d5:#5c6572; --d5-fill:#e9ebee;
+
+  --shadow-sm:0 1px 2px rgba(20,18,15,.04);
+  --shadow:0 1px 3px rgba(20,18,15,.05), 0 10px 28px -6px rgba(20,18,15,.06);
+  --shadow-pop:0 12px 36px rgba(20,18,15,.14), 0 2px 6px rgba(20,18,15,.06);
   --radius:14px;
   --maxw:820px;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#14151a; --bg-soft:#1b1d23; --bg-sunk:#101115;
-    --fg:#e9e7e3; --fg-soft:#b3b0aa; --fg-dim:#807d77;
-    --line:#2c2f37; --line-soft:#23262c;
-    --accent:#88aaff; --accent-soft:#1d2436;
-    --ok:#6fcfa0; --ok-soft:#152a22;
-    --warn:#e0a962; --warn-soft:#2d2417;
-    --key:#cd9bea; --key-soft:#26192d;
-    --d1:#88aaff; --d1-fill:#1e2740;
-    --d2:#6fcfa0; --d2-fill:#162a23;
-    --d3:#e0a962; --d3-fill:#2c2418;
-    --d4:#cd9bea; --d4-fill:#271a2e;
-    --d5:#98a0ac; --d5-fill:#222630;
-    --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.30);
+    --bg:#131419; --bg-soft:#1a1c23; --bg-elev:#21242d; --bg-sunk:#0e0f13;
+    --fg:#eceae5; --fg-soft:#b6b2ab; --fg-dim:#807c75;
+    --line:#2b2e38; --line-soft:#21242c;
+
+    --accent:#8ab0ff; --accent-soft:#1a2338; --accent-line:#2c3e66;
+    --ok:#6ad29e;     --ok-soft:#142820;     --ok-line:#23493a;
+    --warn:#e5ae63;   --warn-soft:#292116;   --warn-line:#4d3b22;
+    --err:#f08585;    --err-soft:#2c191b;
+    --key:#d19ef0;    --key-soft:#24192c;    --key-line:#442c54;
+
+    --d1:#8ab0ff; --d1-fill:#1d2740;
+    --d2:#6ad29e; --d2-fill:#162a22;
+    --d3:#e5ae63; --d3-fill:#2c2317;
+    --d4:#d19ef0; --d4-fill:#261a2e;
+    --d5:#969fab; --d5-fill:#222630;
+
+    --shadow-sm:0 1px 2px rgba(0,0,0,.30);
+    --shadow:0 1px 3px rgba(0,0,0,.35), 0 10px 28px -6px rgba(0,0,0,.35);
+    --shadow-pop:0 16px 42px rgba(0,0,0,.55), 0 2px 8px rgba(0,0,0,.35);
   }
 }
 :root[data-theme="dark"]{
-  --bg:#14151a; --bg-soft:#1b1d23; --bg-sunk:#101115;
-  --fg:#e9e7e3; --fg-soft:#b3b0aa; --fg-dim:#807d77;
-  --line:#2c2f37; --line-soft:#23262c;
-  --accent:#88aaff; --accent-soft:#1d2436;
-  --ok:#6fcfa0; --ok-soft:#152a22;
-  --warn:#e0a962; --warn-soft:#2d2417;
-  --key:#cd9bea; --key-soft:#26192d;
-  --d1:#88aaff; --d1-fill:#1e2740;
-  --d2:#6fcfa0; --d2-fill:#162a23;
-  --d3:#e0a962; --d3-fill:#2c2418;
-  --d4:#cd9bea; --d4-fill:#271a2e;
-  --d5:#98a0ac; --d5-fill:#222630;
-  --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.30);
+  --bg:#131419; --bg-soft:#1a1c23; --bg-elev:#21242d; --bg-sunk:#0e0f13;
+  --fg:#eceae5; --fg-soft:#b6b2ab; --fg-dim:#807c75;
+  --line:#2b2e38; --line-soft:#21242c;
+
+  --accent:#8ab0ff; --accent-soft:#1a2338; --accent-line:#2c3e66;
+  --ok:#6ad29e;     --ok-soft:#142820;     --ok-line:#23493a;
+  --warn:#e5ae63;   --warn-soft:#292116;   --warn-line:#4d3b22;
+  --err:#f08585;    --err-soft:#2c191b;
+  --key:#d19ef0;    --key-soft:#24192c;    --key-line:#442c54;
+
+  --d1:#8ab0ff; --d1-fill:#1d2740;
+  --d2:#6ad29e; --d2-fill:#162a22;
+  --d3:#e5ae63; --d3-fill:#2c2317;
+  --d4:#d19ef0; --d4-fill:#261a2e;
+  --d5:#969fab; --d5-fill:#222630;
+
+  --shadow-sm:0 1px 2px rgba(0,0,0,.30);
+  --shadow:0 1px 3px rgba(0,0,0,.35), 0 10px 28px -6px rgba(0,0,0,.35);
+  --shadow-pop:0 16px 42px rgba(0,0,0,.55), 0 2px 8px rgba(0,0,0,.35);
 }
 
 /* ============ 基础排版 ============ */
@@ -67,166 +85,427 @@ body{
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
   font-size:17px; line-height:1.85;
   text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+  text-autospace:normal;
 }
-p{margin:0 0 1em}
-a{color:var(--accent); text-underline-offset:3px}
-code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:.88em}
-:not(pre)>code{background:var(--bg-sunk);border:1px solid var(--line-soft);border-radius:5px;padding:.1em .38em}
-pre{background:var(--bg-sunk);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.6}
-hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+p{margin:0 0 1.05em}
+a{color:var(--accent); text-underline-offset:3px; text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+.muted{color:var(--fg-dim); font-size:.86em}
+code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace; font-size:.86em}
+:not(pre)>code{
+  background:var(--bg-sunk); border:1px solid var(--line);
+  border-radius:5px; padding:.12em .42em; color:var(--fg);
+}
+pre{
+  background:var(--bg-sunk); border:1px solid var(--line); border-radius:11px;
+  padding:14px 16px; overflow-x:auto; line-height:1.62; font-size:14.5px; margin:18px 0;
+}
+hr{border:0; border-top:1px solid var(--line); margin:2.5em 0}
 
-/* ============ 骨架 ============ */
-/* 正文永远在视口正中：两侧都必须是 auto。给固定的 margin-right 配 auto 的
-   margin-left 会让 auto 吃掉全部剩余空间，把正文顶到最右，屏幕越宽偏得越狠。
-   导航栏不占文档流，它靠 left:calc() 贴到正文右侧，见下方 .rail。 */
-.wrap{max-width:var(--maxw); margin:0 auto; padding:0 20px 80px}
-header.top{padding:52px 0 22px; border-bottom:1px solid var(--line)}
+/* ============ 窄屏顶部阅读进度细条 ============ */
+.top-progress{
+  position:fixed; top:0; left:0; right:0; height:2.5px; z-index:40;
+  background:transparent; pointer-events:none;
+}
+.top-progress-bar{height:100%; width:0; background:var(--accent); transition:width .08s linear}
+@media (min-width:1300px){ .top-progress{display:none} }
+
+/* ============ 骨架（正文严格视口居中：左右外边距必须同为 auto） ============ */
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 22px 96px}
+header.top{padding:44px 0 28px; border-bottom:1px solid var(--line)}
 main{min-width:0}
 
-.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--fg-dim);margin-bottom:14px}
-.kicker .tag{background:var(--bg-sunk);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
-h1{font-size:clamp(28px,4.4vw,40px); line-height:1.3; margin:0 0 14px; letter-spacing:-.01em}
-.oneliner{font-size:19px;line-height:1.7;color:var(--fg-soft);margin:0;max-width:64ch}
+.topbar{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  margin-bottom:18px;
+}
+.kicker{display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; color:var(--fg-dim)}
+.kicker .crumb-link{
+  display:inline-flex; align-items:center; gap:4px;
+  background:var(--bg-soft); border:1px solid var(--line); border-radius:999px;
+  padding:2.5px 11px; color:var(--fg-soft); text-decoration:none; font-weight:500;
+  box-shadow:var(--shadow-sm); transition:border-color .15s, color .15s;
+}
+.kicker .crumb-link:hover{border-color:var(--accent); color:var(--accent)}
+.kicker .tag{
+  background:var(--bg-sunk); border:1px solid var(--line-soft);
+  border-radius:999px; padding:2px 10px; color:var(--fg-soft);
+}
+.kicker .sep{opacity:.45}
+.kicker time{font-variant-numeric:tabular-nums}
 
-/* ============ 章节导航 · 可拖动的阅读进度轨道 ============ */
-/* 窄屏：贴视口右缘，只露一条细轨，标签悬停时以气泡浮出 */
-.rail{position:fixed; top:0; right:0; height:100vh; width:34px; z-index:20;
-      display:flex; align-items:center; pointer-events:none}
-.rail-inner{position:relative; width:100%; height:min(74vh,640px)}
-.rail-track{position:absolute; right:0; top:0; width:2px; height:100%;
-            background:var(--line); border-radius:2px; pointer-events:auto; cursor:pointer}
-/* 看不见的加宽热区，手指也点得中 */
-.rail-track::before{content:""; position:absolute; right:-13px; top:-8px; width:28px; height:calc(100% + 16px)}
-.rail-fill{position:absolute; right:0; top:0; width:2px; height:0;
-           background:var(--accent); border-radius:2px}
-.rail-thumb{position:absolute; right:-4px; top:0; width:10px; height:10px; border-radius:50%;
-            background:var(--accent); box-shadow:0 0 0 3px var(--bg); transform:translateY(-50%);
-            cursor:grab; pointer-events:auto; touch-action:none}
-.rail-thumb:active{cursor:grabbing}
-.rail-thumb:focus-visible{outline:2px solid var(--accent); outline-offset:4px}
-.rail.dragging .rail-thumb{transform:translateY(-50%) scale(1.35)}
+.theme-btn{
+  flex:none; display:inline-flex; align-items:center; gap:6px;
+  height:32px; padding:0 11px; border-radius:999px;
+  border:1px solid var(--line); background:var(--bg-soft); color:var(--fg-soft);
+  cursor:pointer; box-shadow:var(--shadow-sm); font-size:12.5px; font-family:inherit;
+  transition:border-color .15s, color .15s;
+}
+.theme-btn:hover{border-color:var(--fg-dim); color:var(--fg)}
+.theme-btn svg{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
 
-.rail-item{position:absolute; right:-3px; transform:translateY(-50%);
-           display:flex; flex-direction:row-reverse; align-items:center; gap:10px;
-           text-decoration:none; pointer-events:auto; white-space:nowrap}
-.rail-item .dot{width:8px; height:8px; border-radius:50%; flex:none;
-                background:var(--bg); box-shadow:inset 0 0 0 2px var(--line);
-                transition:box-shadow .15s, background .15s}
-.rail-item .lbl{font-size:12.5px; line-height:1.5; color:var(--fg-dim);
-                opacity:0; transform:translateX(8px); transition:opacity .18s, transform .18s, color .15s;
-                background:var(--bg-soft); border:1px solid var(--line); border-radius:7px;
-                padding:3px 9px; box-shadow:var(--shadow)}
-.rail-item:hover .dot{box-shadow:inset 0 0 0 2px var(--fg-dim)}
-.rail-item.done .dot{box-shadow:inset 0 0 0 2px var(--accent)}
-.rail-item.active .dot{background:var(--accent); box-shadow:inset 0 0 0 2px var(--accent)}
-.rail-item.active .lbl{color:var(--accent); font-weight:600}
-/* 窄屏：标签平时收起，悬停或拖动时以气泡形式浮出 */
-.rail-item:hover .lbl, .rail-item:focus-visible .lbl,
-.rail.dragging .rail-item.active .lbl{opacity:1; transform:none}
+h1{
+  font-size:clamp(28px,4.4vw,40px); line-height:1.28; margin:0 0 14px;
+  letter-spacing:-.015em; text-wrap:balance;
+}
+.oneliner{font-size:19px; line-height:1.68; color:var(--fg-soft); margin:0; max-width:64ch}
 
-/* 宽屏：整条导航挪到居中正文的右侧，轨道在导航左缘、标签在轨道右侧常驻。
-   断点取 1300px 是算出来的：需要 50%×视口 ≥ 正文半宽 410 + 间距 32 + 导航宽 200，
-   即视口 ≥ 1284px，取 1300 留余量，保证导航不会溢出视口右缘。 */
-@media (min-width:1300px){
-  .rail{right:auto; left:calc(50% + var(--maxw)/2 + 32px); width:200px}
-  .rail-track{right:auto; left:0}
-  .rail-track::before{right:auto; left:-13px}
-  .rail-fill{right:auto; left:0}
-  .rail-thumb{right:auto; left:-4px}
-  .rail-item{right:auto; left:-3px; flex-direction:row}
-  .rail-item .lbl{opacity:1; transform:none; background:none; border:0; box-shadow:none; padding:0}
-  .rail-item:hover .lbl{color:var(--fg)}
+/* ============ 分节与标题层级 ============ */
+section{padding-top:42px; scroll-margin-top:24px}
+section + section{margin-top:42px; border-top:1px solid var(--line-soft)}
+
+.sec-head{
+  display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between;
+  gap:8px 16px; margin-bottom:8px;
+}
+section > h2, .sec-head > h2{
+  font-size:24px; line-height:1.38; margin:0 0 8px; letter-spacing:-.01em;
+  display:flex; align-items:center; gap:11px; text-wrap:balance;
+}
+.sec-head > h2{margin-bottom:0}
+section h2 .num{
+  flex:none; font-size:12.5px; font-variant-numeric:tabular-nums; color:var(--accent);
+  background:var(--accent-soft); border:1px solid var(--accent-line);
+  border-radius:7px; padding:1.5px 8px; font-weight:700; letter-spacing:.02em;
+}
+.sec-lead{margin:0 0 20px; color:var(--fg-dim); font-size:14.5px; line-height:1.65}
+
+h3{
+  font-size:19px; line-height:1.45; margin:1.9em 0 .65em; font-weight:650;
+  display:flex; align-items:center; gap:9px; color:var(--fg);
+}
+h3::before{
+  content:""; flex:none; width:3.5px; height:16px; border-radius:2px;
+  background:var(--accent); opacity:.85;
 }
 
-/* ============ 分节 ============ */
-section{padding-top:44px; scroll-margin-top:24px}
-section > h2{
-  font-size:24px; line-height:1.4; margin:0 0 6px; letter-spacing:-.005em;
-  display:flex; align-items:baseline; gap:12px;
-}
-section > h2 .num{
-  flex:none; font-size:13px; font-variant-numeric:tabular-nums; color:var(--accent);
-  background:var(--accent-soft); border-radius:8px; padding:2px 9px; font-weight:600;
-}
-.sec-goal{margin:0 0 18px; color:var(--fg-dim); font-size:14.5px}
-h3{font-size:18px;margin:1.8em 0 .5em}
-ul,ol{padding-left:1.35em;margin:0 0 1em}
-li{margin:.3em 0}
+ul,ol{padding-left:1.35em; margin:0 0 1.1em}
+li{margin:.42em 0}
 li::marker{color:var(--fg-dim)}
 
-/* ============ 卡片 / 提示块 ============ */
-.card{background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
-      padding:20px 22px;box-shadow:var(--shadow);margin:18px 0}
+/* 高密度编号拆解列表（长条目使用） */
+ol.step-list{
+  list-style:none; padding:0; margin:16px 0 22px;
+  display:grid; gap:12px; counter-reset:step;
+}
+ol.step-list > li{
+  counter-increment:step; margin:0;
+  background:var(--bg-soft); border:1px solid var(--line); border-radius:12px;
+  padding:15px 18px 15px 52px; position:relative; box-shadow:var(--shadow-sm);
+  font-size:16px; line-height:1.8;
+}
+ol.step-list > li::before{
+  content:counter(step, decimal-leading-zero);
+  position:absolute; left:16px; top:16px;
+  width:25px; height:25px; border-radius:7px;
+  background:var(--accent-soft); border:1px solid var(--accent-line);
+  color:var(--accent); font-size:12px; font-weight:700;
+  font-variant-numeric:tabular-nums; display:grid; place-items:center;
+}
+
+/* ============ 卡片 / 提示块 / 误区对照卡 ============ */
+.card{
+  background:var(--bg-soft); border:1px solid var(--line); border-radius:var(--radius);
+  padding:20px 24px; box-shadow:var(--shadow); margin:20px 0;
+}
 .card > :last-child{margin-bottom:0}
-.callout{border-radius:var(--radius);padding:16px 20px;margin:18px 0;border:1px solid;font-size:16px}
+
+.callout{
+  position:relative; border-radius:12px; padding:16px 20px 16px 22px; margin:20px 0;
+  border:1px solid var(--line); border-left-width:4px; font-size:16px; line-height:1.8;
+}
 .callout > :last-child{margin-bottom:0}
-.callout .lbl{display:block;font-size:12px;letter-spacing:.1em;font-weight:700;margin-bottom:6px;opacity:.95}
-.callout.tldr{background:var(--accent-soft);border-color:transparent;color:var(--fg)}
+.callout .lbl{
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:12px; letter-spacing:.08em; font-weight:700; margin-bottom:7px;
+  text-transform:uppercase;
+}
+.callout .lbl svg{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.callout.tldr{background:var(--accent-soft); border-color:var(--accent-line); border-left-color:var(--accent)}
 .callout.tldr .lbl{color:var(--accent)}
-.callout.key {background:var(--key-soft); border-color:transparent}
+.callout.key {background:var(--key-soft);    border-color:var(--key-line);    border-left-color:var(--key)}
 .callout.key .lbl{color:var(--key)}
-.callout.warn{background:var(--warn-soft);border-color:transparent}
+.callout.warn{background:var(--warn-soft);   border-color:var(--warn-line);   border-left-color:var(--warn)}
 .callout.warn .lbl{color:var(--warn)}
-.callout.ok  {background:var(--ok-soft);  border-color:transparent}
+.callout.ok  {background:var(--ok-soft);     border-color:var(--ok-line);     border-left-color:var(--ok)}
 .callout.ok .lbl{color:var(--ok)}
 
-/* ============ 图示 ============ */
-figure{margin:24px 0;padding:0}
-figure svg{display:block;width:100%;height:auto;
-  background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius)}
-figure svg text{font-family:inherit}
-figcaption{margin-top:10px;font-size:14px;color:var(--fg-dim);line-height:1.65;text-align:center}
-figcaption b{color:var(--fg-soft)}
-/* 图内小标题：把一张大图切成几块时用 */
-figure .fig-note{margin-top:6px;font-size:13px;color:var(--fg-dim);text-align:center}
-/* 天生窄高的图（多见于工具渲染的树/时序）铺满正文宽会被放大到字号失真，用它限宽 */
-figure.narrow svg{max-width:min(100%,380px);margin-inline:auto}
+.callout .limit-split{
+  margin-top:12px; padding-top:12px; border-top:1px dashed var(--key-line);
+  font-size:15.5px; color:var(--fg-soft);
+}
+.callout .limit-split b.tag-limit{
+  display:inline-block; font-size:12px; padding:1px 7px; border-radius:5px;
+  background:var(--warn-soft); border:1px solid var(--warn-line); color:var(--warn);
+  margin-right:6px; vertical-align:1px;
+}
 
-/* ============ 表格 ============ */
-.table-scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:var(--radius)}
-table{border-collapse:collapse;width:100%;font-size:15.5px;min-width:460px}
-th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line-soft);vertical-align:top}
-thead th{background:var(--bg-sunk);font-size:13.5px;letter-spacing:.02em;color:var(--fg-soft);white-space:nowrap}
+/* “误区 vs 实际”轻量对照卡片组 */
+.myth-list{display:grid; gap:12px; margin:18px 0 24px}
+.myth-card{
+  background:var(--bg-soft); border:1px solid var(--line); border-radius:12px;
+  padding:15px 18px; box-shadow:var(--shadow-sm);
+}
+.myth-row{display:flex; align-items:flex-start; gap:10px; font-size:15.5px; line-height:1.75}
+.myth-row + .myth-row{margin-top:10px; padding-top:10px; border-top:1px dashed var(--line)}
+.myth-badge{
+  flex:none; font-size:11.5px; font-weight:700; border-radius:5px;
+  padding:1.5px 7px; margin-top:3px; letter-spacing:.03em;
+}
+.myth-badge.bad{background:var(--err-soft); color:var(--err); border:1px solid rgba(184,59,59,.22)}
+.myth-badge.good{background:var(--ok-soft); color:var(--ok); border:1px solid var(--ok-line)}
+.myth-row.is-myth .myth-txt{color:var(--fg); font-weight:600}
+.myth-row.is-fact .myth-txt{color:var(--fg-soft)}
+
+/* ============ 图示 ============ */
+figure{margin:26px 0; padding:0}
+figure svg{
+  display:block; width:100%; height:auto;
+  background:var(--bg-soft); border:1px solid var(--line); border-radius:var(--radius);
+  padding:16px 18px; box-shadow:var(--shadow-sm);
+}
+figure svg text{font-family:inherit}
+figure.narrow svg{max-width:min(100%,400px); margin-inline:auto}
+figcaption{
+  margin-top:10px; font-size:13.5px; color:var(--fg-dim); line-height:1.65; text-align:center;
+}
+figcaption b{color:var(--fg-soft)}
+figcaption .fig-num{
+  display:inline-block; font-size:12px; font-weight:600; color:var(--fg-soft);
+  background:var(--bg-sunk); border:1px solid var(--line); border-radius:999px;
+  padding:0 8px; margin-right:6px;
+}
+figure .fig-note{margin-top:6px; font-size:13px; color:var(--fg-dim); text-align:center}
+
+/* ============ 代码块 + 一键复制顶栏 ============ */
+.code-box{
+  margin:18px 0; border:1px solid var(--line); border-radius:11px;
+  overflow:hidden; background:var(--bg-sunk);
+}
+.code-bar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:6px 12px 6px 15px; background:var(--bg-soft); border-bottom:1px solid var(--line-soft);
+  font-size:12px; color:var(--fg-dim);
+}
+.code-lang{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:600}
+.copy-btn{
+  appearance:none; border:1px solid var(--line); background:var(--bg-sunk);
+  color:var(--fg-soft); border-radius:6px; padding:2px 9px; font-size:12px;
+  font-family:inherit; cursor:pointer; transition:border-color .15s, color .15s;
+}
+.copy-btn:hover{border-color:var(--accent); color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok); color:var(--ok); background:var(--ok-soft)}
+.code-box pre{margin:0; border:0; border-radius:0; padding:14px 16px}
+
+/* ============ 表格（含窄屏横向滚动边缘阴影提示） ============ */
+.table-scroll{
+  overflow-x:auto; margin:20px 0; border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);
+  background:
+    linear-gradient(to right, var(--bg-soft) 24%, rgba(255,255,255,0)),
+    linear-gradient(to left,  var(--bg-soft) 24%, rgba(255,255,255,0)) 100% 0,
+    radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.10), rgba(0,0,0,0)),
+    radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.10), rgba(0,0,0,0)) 100% 0;
+  background-repeat:no-repeat;
+  background-color:var(--bg-soft);
+  background-size:36px 100%, 36px 100%, 12px 100%, 12px 100%;
+  background-attachment:local, local, scroll, scroll;
+}
+table{border-collapse:collapse; width:100%; font-size:15.5px; min-width:480px}
+th,td{padding:12px 15px; text-align:left; border-bottom:1px solid var(--line-soft); vertical-align:top}
+thead th{
+  background:var(--bg-sunk); font-size:13px; font-weight:650; letter-spacing:.02em;
+  color:var(--fg-soft); white-space:nowrap; border-bottom:1px solid var(--line);
+}
 tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:rgba(127,127,127,.035)}
 
 /* ============ 自测 ============ */
-.quiz{border:1px solid var(--line);border-radius:12px;background:var(--bg-soft);margin:12px 0;overflow:hidden}
-.quiz summary{cursor:pointer;padding:13px 18px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:flex-start}
+.quiz-toggle-all{
+  appearance:none; border:1px solid var(--line); background:var(--bg-soft);
+  color:var(--fg-soft); border-radius:999px; padding:3px 11px; font-size:12.5px;
+  font-family:inherit; cursor:pointer; transition:border-color .15s, color .15s;
+}
+.quiz-toggle-all:hover{border-color:var(--accent); color:var(--accent)}
+
+.quiz{
+  border:1px solid var(--line); border-radius:12px; background:var(--bg-soft);
+  margin:12px 0; overflow:hidden; box-shadow:var(--shadow-sm);
+  transition:border-color .15s;
+}
+.quiz:hover{border-color:var(--fg-dim)}
+.quiz[open]{border-color:var(--accent-line)}
+.quiz summary{
+  cursor:pointer; padding:14px 18px; font-weight:600; list-style:none;
+  display:flex; gap:11px; align-items:flex-start; line-height:1.65;
+}
 .quiz summary::-webkit-details-marker{display:none}
-.quiz summary::before{content:"?";flex:none;width:22px;height:22px;border-radius:6px;background:var(--accent-soft);
-  color:var(--accent);font-size:13px;display:grid;place-items:center;margin-top:3px}
+.quiz summary::before{
+  content:"?"; flex:none; width:23px; height:23px; border-radius:7px;
+  background:var(--accent-soft); border:1px solid var(--accent-line);
+  color:var(--accent); font-size:13px; font-weight:700;
+  display:grid; place-items:center; margin-top:2px;
+}
+.quiz summary::after{
+  content:""; flex:none; width:8px; height:8px; margin-left:auto; margin-top:9px;
+  border-right:1.8px solid var(--fg-dim); border-bottom:1.8px solid var(--fg-dim);
+  transform:rotate(45deg); transition:transform .2s ease, border-color .15s;
+}
 .quiz[open] summary{border-bottom:1px solid var(--line-soft)}
-.quiz .ans{padding:14px 18px 4px;color:var(--fg-soft)}
+.quiz[open] summary::after{transform:rotate(-135deg); margin-top:12px; border-color:var(--accent)}
+.quiz .ans{padding:15px 20px 5px 52px; color:var(--fg-soft); background:var(--bg); font-size:16px}
+@media (max-width:600px){ .quiz .ans{padding-left:18px} }
 .quiz .ans > :last-child{margin-bottom:1em}
 
 /* ============ 页脚 ============ */
-footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--line);
-  font-size:14px;color:var(--fg-dim);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
-footer a{color:var(--fg-soft)}
+footer{
+  margin-top:68px; padding-top:24px; border-top:1px solid var(--line);
+  font-size:13.5px; color:var(--fg-dim);
+  display:flex; flex-wrap:wrap; gap:8px 18px; justify-content:space-between; align-items:center;
+}
+footer a{color:var(--fg-soft); text-decoration:none}
+footer a:hover{color:var(--accent); text-decoration:underline}
+.footer-nav{display:flex; gap:14px; font-weight:500}
 
-.theme-btn{position:fixed;left:16px;bottom:16px;z-index:21;width:40px;height:40px;border-radius:50%;
-  border:1px solid var(--line);background:var(--bg-soft);color:var(--fg-soft);cursor:pointer;
-  box-shadow:var(--shadow);font-size:16px;line-height:1}
-.theme-btn:hover{color:var(--fg)}
+/* ============ 宽屏章节进度轨（≥1300px 常驻，自动编号 + 防重叠） ============ */
+.rail{display:none}
+@media (min-width:1300px){
+  .rail{
+    position:fixed; top:0; left:calc(50% + var(--maxw)/2 + 36px); width:208px; height:100vh;
+    z-index:20; display:flex; align-items:center; pointer-events:none;
+  }
+  .rail-inner{position:relative; width:100%; height:min(74vh, 620px); counter-reset:rail}
+  .rail-track{
+    position:absolute; left:0; top:0; width:2px; height:100%;
+    background:var(--line); border-radius:2px; pointer-events:auto; cursor:pointer;
+  }
+  .rail-track::before{
+    content:""; position:absolute; left:-10px; top:-8px; width:22px; height:calc(100% + 16px);
+  }
+  .rail-fill{
+    position:absolute; left:0; top:0; width:2px; height:0;
+    background:var(--accent); border-radius:2px;
+  }
+  .rail-thumb{
+    position:absolute; left:-4px; top:0; width:10px; height:10px; border-radius:50%;
+    background:var(--accent); box-shadow:0 0 0 3px var(--bg); transform:translateY(-50%);
+    cursor:grab; pointer-events:auto; touch-action:none; z-index:2;
+    transition:transform .12s ease;
+  }
+  .rail-thumb:active{cursor:grabbing}
+  .rail-thumb:focus-visible{outline:2px solid var(--accent); outline-offset:4px}
+  .rail.dragging .rail-thumb{transform:translateY(-50%) scale(1.35)}
+
+  .rail-item{
+    position:absolute; left:-3px; transform:translateY(-50%);
+    display:flex; align-items:center; gap:11px;
+    text-decoration:none; pointer-events:auto; white-space:nowrap; padding:2px 0;
+  }
+  .rail-item .dot{
+    width:8px; height:8px; border-radius:50%; flex:none;
+    background:var(--bg); box-shadow:inset 0 0 0 2px var(--line);
+    transition:box-shadow .15s, background .15s;
+  }
+  .rail-item .lbl{
+    font-size:12.5px; line-height:1.4; color:var(--fg-dim);
+    transition:color .15s, transform .15s;
+  }
+  .rail-item .lbl::before{
+    counter-increment:rail; content:counter(rail, decimal-leading-zero);
+    font-variant-numeric:tabular-nums; font-size:11px; opacity:.65; margin-right:5px;
+  }
+  .rail-item:hover .dot{box-shadow:inset 0 0 0 2px var(--fg-soft)}
+  .rail-item:hover .lbl{color:var(--fg); transform:translateX(2px)}
+  .rail-item.done .dot{box-shadow:inset 0 0 0 2px var(--accent)}
+  .rail-item.active .dot{background:var(--accent); box-shadow:inset 0 0 0 2px var(--accent)}
+  .rail-item.active .lbl{color:var(--accent); font-weight:600}
+}
+
+/* ============ 窄屏/移动端：右下角章节胶囊 + 底部目录抽屉 ============ */
+.toc-fab{
+  position:fixed; right:16px; bottom:18px; z-index:30;
+  display:inline-flex; align-items:center; gap:8px;
+  height:40px; padding:0 15px; border-radius:999px;
+  border:1px solid var(--line); background:var(--bg-elev); color:var(--fg);
+  box-shadow:var(--shadow-pop); cursor:pointer; font-family:inherit; font-size:13px; font-weight:500;
+  max-width:calc(100vw - 32px);
+}
+.toc-fab .fab-pct{
+  font-variant-numeric:tabular-nums; font-size:11.5px; font-weight:700;
+  color:var(--accent); background:var(--accent-soft); padding:1px 7px; border-radius:999px;
+}
+.toc-fab .fab-cur{
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:165px; color:var(--fg-soft);
+}
+.toc-sheet-mask{
+  position:fixed; inset:0; z-index:45; background:rgba(0,0,0,.38);
+  opacity:0; pointer-events:none; transition:opacity .2s ease;
+}
+.toc-sheet{
+  position:fixed; left:0; right:0; bottom:0; z-index:46;
+  max-width:520px; margin:0 auto;
+  background:var(--bg-elev); border-top:1px solid var(--line);
+  border-radius:18px 18px 0 0; box-shadow:var(--shadow-pop);
+  padding:14px 18px 24px;
+  transform:translateY(104%); transition:transform .24s cubic-bezier(.22,1,.36,1);
+  max-height:76vh; overflow-y:auto;
+}
+body.sheet-open .toc-sheet-mask{opacity:1; pointer-events:auto}
+body.sheet-open .toc-sheet{transform:translateY(0)}
+.toc-sheet-head{
+  display:flex; align-items:center; justify-content:space-between;
+  padding-bottom:10px; margin-bottom:8px; border-bottom:1px solid var(--line-soft);
+  font-size:13.5px; font-weight:600; color:var(--fg-soft);
+}
+.toc-sheet-close{
+  border:0; background:var(--bg-sunk); color:var(--fg-soft);
+  width:28px; height:28px; border-radius:50%; cursor:pointer; font-size:15px;
+}
+.toc-sheet-list{list-style:none; margin:0; padding:0; display:grid; gap:4px}
+.toc-sheet-list a{
+  display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:9px;
+  text-decoration:none; color:var(--fg-soft); font-size:14.5px;
+}
+.toc-sheet-list a:hover{background:var(--bg-sunk); color:var(--fg)}
+.toc-sheet-list a.active{background:var(--accent-soft); color:var(--accent); font-weight:600}
+.toc-sheet-list .snum{font-variant-numeric:tabular-nums; font-size:12px; color:var(--fg-dim); width:22px}
+.toc-sheet-list a.active .snum{color:var(--accent)}
+.toc-sheet-list .scheck{margin-left:auto; font-size:12px; color:var(--ok); opacity:0}
+.toc-sheet-list a.done .scheck{opacity:1}
+
+@media (min-width:1300px){
+  .toc-fab, .toc-sheet-mask, .toc-sheet{display:none}
+}
 
 @media print{
-  .theme-btn,.rail{display:none}
-  .wrap{margin:0 auto;max-width:none}
-  body{background:#fff;font-size:12pt}
-  .quiz[open] .ans,.quiz .ans{display:block}
+  .theme-btn,.rail,.top-progress,.toc-fab,.toc-sheet-mask,.toc-sheet,.copy-btn,.quiz-toggle-all{display:none!important}
+  .wrap{margin:0 auto; max-width:none}
+  body{background:#fff; font-size:11.5pt}
+  .quiz .ans{display:block!important}
   section{page-break-inside:avoid}
 }
 </style>
 </head>
 <body>
+
+<div class="top-progress" aria-hidden="true"><div class="top-progress-bar" id="topBar"></div></div>
+
 <div class="wrap">
 
   <header class="top">
-    <div class="kicker">
-      <span class="tag">计算机科学</span>
-      <span class="tag">AI 智能体</span>
-      <span class="tag">工程实践</span>
-      <span>2026-08-02</span>
+    <div class="topbar">
+      <div class="kicker">
+        <a class="crumb-link" href="../index.html">← 计算机科学</a>
+        <span class="tag">AI 智能体</span>
+        <span class="tag">工程实践</span>
+        <span class="sep">·</span>
+        <time datetime="2026-08-02">2026-08-02</time>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button" title="切换浅色 / 深色主题" aria-label="切换深浅色主题">
+        <span id="themeIcon" style="display:inline-flex"></span>
+        <span id="themeText">主题</span>
+      </button>
     </div>
     <h1>Harness 工程</h1>
     <p class="oneliner">与其等模型变聪明，不如改造模型周围的环境，让同一个错误结构性地犯不出来。</p>
@@ -236,9 +515,9 @@ footer a{color:var(--fg-soft)}
 
     <section id="s1">
       <h2><span class="num">01</span>一句话讲清</h2>
-      <p class="sec-goal">目标：30 秒建立最粗的正确认知。</p>
+      <p class="sec-lead">30 秒建立核心认知：模型权重归厂商管，但智能体在生产环境里的失败率归你管。</p>
       <div class="callout tldr">
-        <span class="lbl">TL;DR</span>
+        <span class="lbl"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z"/></svg>TL;DR</span>
         <p>一个 AI 智能体 = 模型 + 包在模型外面的那一整套东西（提示、工具、文件系统、沙箱、检查器、权限、日志）。后面这一整套就叫 <b>harness</b>。Harness 工程就是把工夫花在这一套上：智能体每犯一次错，你就改一次它所处的环境，让这个错下次<b>结构性地犯不出来</b>，而不是每次都靠嘴上提醒。</p>
       </div>
       <ul>
@@ -251,7 +530,7 @@ footer a{color:var(--fg-soft)}
 
     <section id="s2">
       <h2><span class="num">02</span>为什么会有它</h2>
-      <p class="sec-goal">目标：先感受到问题，概念才有落点。</p>
+      <p class="sec-lead">同一个忘跑格式化器的毛病提醒二十遍也没用——该改的不是对话，而是环境。</p>
       <p>你让智能体改 Python 代码。它改完了，但没跑格式化工具，diff 里混进一堆无关的空白改动。你在对话里说：“记得跑一下 formatter。”它照办了。</p>
       <p>第二天，新开一个会话，同样的事又发生了。你又说了一遍。第三天，第四天……到第二十次的时候，你意识到一件事：<b>这句话不该说给模型听，它该被写进环境里。</b></p>
       <figure>
@@ -292,7 +571,7 @@ footer a{color:var(--fg-soft)}
             <text x="360" y="282">Harness 工程就是有意识地、反复地把问题往右边推</text>
           </g>
         </svg>
-        <figcaption><b>图 1 · </b>同一个毛病有三种修法，只有最右边那种是一次投入、永久生效。</figcaption>
+        <figcaption><span class="fig-num">图 1</span>同一个毛病有三种修法，只有最右边那种是一次投入、永久生效。</figcaption>
       </figure>
       <p>2026 年 2 月，Mitchell Hashimoto 把这个习惯写了出来：每当发现智能体犯错，就花时间做一个工程改动，让它<b>再也犯不了这个错</b>。他管这叫 engineering the harness。几周之内 OpenAI 和 Anthropic 都发文展开，这个词就立住了。</p>
       <p>它之所以能立住，是因为它回答了一个很实际的困惑：<b>模型不归你管，但失败率归你管。</b></p>
@@ -300,9 +579,9 @@ footer a{color:var(--fg-soft)}
 
     <section id="s3">
       <h2><span class="num">03</span>先建立直觉</h2>
-      <p class="sec-goal">目标：用一个熟悉的事物做锚点。</p>
+      <p class="sec-lead">把模型看作每天都像第一天入职的新人，harness 就是你给它配齐的规范、CI 与受限工牌。</p>
       <div class="callout key">
-        <span class="lbl">打个比方</span>
+        <span class="lbl"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>打个比方</span>
         <p>新人入职第一天，你不会指望靠每天口头叮嘱把他带出来。你会做三件事：给他一份<b>上手清单和代码规范</b>（动手前就知道该怎么做）；把他接进 <b>CI 和 code review</b>（做完了立刻知道对不对）；给他一个<b>删不掉生产库的账号</b>（错也错不到要命的地方）。</p>
         <p>Harness 就是你给模型配的这套“工位”。</p>
       </div>
@@ -347,17 +626,17 @@ footer a{color:var(--fg-soft)}
             <text x="466" y="196">自我纠正</text>
           </g>
         </svg>
-        <figcaption><b>图 2 · </b>中间那块你改不了，能改的全在外圈——而外圈决定了产出。</figcaption>
+        <figcaption><span class="fig-num">图 2</span>中间那块你改不了，能改的全在外圈——而外圈决定了产出。</figcaption>
       </figure>
       <div class="callout warn">
-        <span class="lbl">这个比方在哪里会失效</span>
+        <span class="lbl"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>这个比方在哪里会失效</span>
         <p>新人会<b>记住</b>，模型不会。人被叮嘱三次就内化了，模型每开一个新会话都是第一天上班。这个差别让 harness 的地位比对人高得多：它不是“辅助手段”，它是这套系统里<b>唯一的长期记忆载体</b>。你没写进 harness 的东西，等于没有发生过。</p>
       </div>
     </section>
 
     <section id="s4">
       <h2><span class="num">04</span>它到底怎么运作</h2>
-      <p class="sec-goal">目标：从直觉过渡到准确表述，逐层拆开。</p>
+      <p class="sec-lead">用 Guides/Sensors × 计算型/推理型 四象限拆开控制回路，看为什么重心必须左移。</p>
 
       <h3>骨架：一个控制回路</h3>
       <p>Birgitta Böckeler 在 martinfowler.com 上给了目前流传最广的拆法。把智能体看成一个<b>被控系统</b>，harness 就是围着它的控制器，由两类元件组成：</p>
@@ -412,7 +691,7 @@ footer a{color:var(--fg-soft)}
             <text x="360" y="380">优先把东西往左边搬：能用退出码表达的，就别写成一段说明文字</text>
           </g>
         </svg>
-        <figcaption><b>图 3 · </b>左列便宜可靠、右列覆盖面广；成熟的 harness 两列都有，但重心在左。</figcaption>
+        <figcaption><span class="fig-num">图 3</span>左列便宜可靠、右列覆盖面广；成熟的 harness 两列都有，但重心在左。</figcaption>
       </figure>
 
       <h3>具体由什么零件构成</h3>
@@ -441,14 +720,14 @@ footer a{color:var(--fg-soft)}
       </div>
 
       <div class="callout key">
-        <span class="lbl">一条被低估的原则：可驾驭性（harnessability）</span>
+        <span class="lbl"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>一条被低估的原则：可驾驭性（harnessability）</span>
         <p>不是所有代码库都同样好驾驭。强类型、清晰的模块边界、成熟框架、统一的拓扑结构，都会让 harness 更容易做——因为它们<b>缩小了模型可以生成的东西的空间</b>。Böckeler 引了控制论里的 Ashby 必要多样性定律：调节器的多样性必须不低于被调节的系统。你没法给一个怎么写都行的代码库做出有效的 harness；<b>先减少系统的多样性，再谈调节它。</b></p>
       </div>
     </section>
 
     <section id="s5">
       <h2><span class="num">05</span>走一个具体例子</h2>
-      <p class="sec-goal">目标：把抽象规则套到真实文件上看一遍。</p>
+      <p class="sec-lead">就地解剖本仓库生成这张卡片的 knowledge-card 技能目录，逐件对号入座。</p>
       <p>不用找远的——<b>你现在读的这张卡片，就是一个 harness 生产出来的</b>。这个项目里的 <code>.claude/skills/knowledge-card/</code> 正好是个小而完整的例子，把它拆开对照上面的四象限：</p>
       <figure>
         <svg viewBox="0 0 720 330" role="img" aria-label="knowledge-card 技能的 harness 拆解：左侧三项事前指引，中间是写卡片的智能体，右侧三项事后检查">
@@ -504,7 +783,7 @@ footer a{color:var(--fg-soft)}
             <text x="360" y="318">虚线框 = 推理型元件：覆盖面最广，也最不可靠</text>
           </g>
         </svg>
-        <figcaption><b>图 4 · </b>把技能目录按四象限摊开，缺口一眼就看得见。</figcaption>
+        <figcaption><span class="fig-num">图 4</span>把技能目录按四象限摊开，缺口一眼就看得见。</figcaption>
       </figure>
       <div class="card">
         <p><b>逐个对号入座</b></p>
@@ -516,7 +795,7 @@ footer a{color:var(--fg-soft)}
         </ul>
       </div>
       <div class="callout ok">
-        <span class="lbl">这个 harness 的一次真实演进</span>
+        <span class="lbl"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>这个 harness 的一次真实演进</span>
         <p>这张卡片刚写完的时候，图里那个“结构检查脚本”还<b>不存在</b>——占位符残留、标签配对、外部资源那几项检查，只是每次写完卡片临时敲的一段代码。也就是说它停在图 1 的“一次性”那一列：换个人、换个会话就未必会跑。</p>
         <p>后来它被固化成了 <code>scripts/check_entry.py</code>，又挂进 GitHub Actions，每次 push 自动执行。同一件事于是走完了整条路径：<b>一次性 → 结构性 → 左移到提交时</b>。</p>
         <p>这就是 harness 工程日常的样子：<b>不是一次搭好，而是每发现一次漏网，就把对应的检查往左移、往自动化推一格。</b>留着这段记录，是因为过程本身比结论更能说明问题。</p>
@@ -525,33 +804,60 @@ footer a{color:var(--fg-soft)}
 
     <section id="s6">
       <h2><span class="num">06</span>边界与常见误解</h2>
-      <p class="sec-goal">目标：划出适用范围，拆掉容易踩的坑。</p>
-      <div class="callout warn">
-        <span class="lbl">误解 1 · 最常见</span>
-        <p><b>误解：</b>“harness 工程就是把提示词写长写细。”<br>
-        <b>实际：</b>提示词只是四个格子里<b>右上角</b>那一个。真正撑起可靠性的是左边那一列——linter、测试、退出码。它们确定、快、不消耗上下文，而且换了模型照样有效。只往提示词里堆规则，通常是把 harness 做反了。</p>
+      <p class="sec-lead">拆掉“harness 就是写长提示词”“越厚越安全”等五个误区，看清行为维度的盲区。</p>
+      <div class="myth-list">
+        <div class="myth-card">
+          <div class="myth-row is-myth">
+            <span class="myth-badge bad">误区 1 · 最常见</span>
+            <div class="myth-txt">harness 工程就是把提示词写长写细。</div>
+          </div>
+          <div class="myth-row is-fact">
+            <span class="myth-badge good">实际</span>
+            <div class="myth-txt">提示词只是四个格子里<b>右上角</b>那一个。真正撑起可靠性的是左边那一列——linter、测试、退出码。它们确定、快、不消耗上下文，而且换了模型照样有效。只往提示词里堆规则，通常是把 harness 做反了。</div>
+          </div>
+        </div>
+        <div class="myth-card">
+          <div class="myth-row is-myth">
+            <span class="myth-badge bad">误区 2</span>
+            <div class="myth-txt">harness 工程取代了 context engineering。</div>
+          </div>
+          <div class="myth-row is-fact">
+            <span class="myth-badge good">实际</span>
+            <div class="myth-txt">是<b>包含</b>不是取代。Böckeler 的原话是：context engineering 提供了把 guides 和 sensors 送到智能体面前的手段，构建 harness 是 context engineering 的一种具体形式。前者是运货的方式，后者是决定运什么、为什么运。</div>
+          </div>
+        </div>
+        <div class="myth-card">
+          <div class="myth-row is-myth">
+            <span class="myth-badge bad">误区 3</span>
+            <div class="myth-txt">harness 越厚越好，规则越多越安全。</div>
+          </div>
+          <div class="myth-row is-fact">
+            <span class="myth-badge good">实际</span>
+            <div class="myth-txt">每条规则都要人维护，会和模型升级冲突（新模型本来就会做对的事，你的旧 guide 反而在拖后腿），也会挤占上下文预算。更麻烦的是：目前<b>还没有类似代码覆盖率、变异测试那样的 harness 质量度量方法</b>，你很难说清自己的 harness 到底有多少是有效的。这是 Böckeler 自己列出的开放问题之一。</div>
+          </div>
+        </div>
+        <div class="myth-card">
+          <div class="myth-row is-myth">
+            <span class="myth-badge bad">误区 4</span>
+            <div class="myth-txt">harness 做好了就不需要人看了。</div>
+          </div>
+          <div class="myth-row is-fact">
+            <span class="myth-badge good">实际</span>
+            <div class="myth-txt">人自带一份隐性 harness——经验、对组织的理解、审美判断、承担后果的意愿，这些复制不了。好 harness 的目标不是消除人的输入，而是<b>把人的注意力引导到最要紧的地方</b>。</div>
+          </div>
+        </div>
+        <div class="myth-card">
+          <div class="myth-row is-myth">
+            <span class="myth-badge bad">误区 5 · 最需要记住的边界</span>
+            <div class="myth-txt">有了 harness，智能体的错误就都能兜住。</div>
+          </div>
+          <div class="myth-row is-fact">
+            <span class="myth-badge good">实际</span>
+            <div class="myth-txt">兜不住。可维护性维度最成熟（重复代码、圈复杂度、风格违规都抓得到）；架构适应度维度靠适应度函数勉强能做；<b>行为 / 功能维度是目前最弱的一环</b>，它高度依赖 AI 生成的测试本身的质量。而误诊问题、过度设计、把需求理解偏了这类<b>影响最大</b>的错误，计算型传感器基本抓不到——它们只知道代码合不合规，不知道你是不是在解决错误的问题。</div>
+          </div>
+        </div>
       </div>
-      <div class="callout warn">
-        <span class="lbl">误解 2</span>
-        <p><b>误解：</b>“harness 工程取代了 context engineering。”<br>
-        <b>实际：</b>是<b>包含</b>不是取代。Böckeler 的原话是：context engineering 提供了把 guides 和 sensors 送到智能体面前的手段，构建 harness 是 context engineering 的一种具体形式。前者是运货的方式，后者是决定运什么、为什么运。</p>
-      </div>
-      <div class="callout warn">
-        <span class="lbl">误解 3</span>
-        <p><b>误解：</b>“harness 越厚越好，规则越多越安全。”<br>
-        <b>实际：</b>每条规则都要人维护，会和模型升级冲突（新模型本来就会做对的事，你的旧 guide 反而在拖后腿），也会挤占上下文预算。更麻烦的是：目前<b>还没有类似代码覆盖率、变异测试那样的 harness 质量度量方法</b>，你很难说清自己的 harness 到底有多少是有效的。这是 Böckeler 自己列出的开放问题之一。</p>
-      </div>
-      <div class="callout warn">
-        <span class="lbl">误解 4</span>
-        <p><b>误解：</b>“harness 做好了就不需要人看了。”<br>
-        <b>实际：</b>人自带一份隐性 harness——经验、对组织的理解、审美判断、承担后果的意愿，这些复制不了。好 harness 的目标不是消除人的输入，而是<b>把人的注意力引导到最要紧的地方</b>。</p>
-      </div>
-      <div class="callout warn">
-        <span class="lbl">误解 5 · 最需要记住的边界</span>
-        <p><b>误解：</b>“有了 harness，智能体的错误就都能兜住。”<br>
-        <b>实际：</b>兜不住。可维护性维度最成熟（重复代码、圈复杂度、风格违规都抓得到）；架构适应度维度靠适应度函数勉强能做；<b>行为 / 功能维度是目前最弱的一环</b>，它高度依赖 AI 生成的测试本身的质量。而误诊问题、过度设计、把需求理解偏了这类<b>影响最大</b>的错误，计算型传感器基本抓不到——它们只知道代码合不合规，不知道你是不是在解决错误的问题。</p>
-      </div>
-      <div class="table-scroll">
+<div class="table-scroll">
         <table>
           <thead><tr><th>场景</th><th>值得投入 harness 吗</th><th>原因</th></tr></thead>
           <tbody>
@@ -567,7 +873,7 @@ footer a{color:var(--fg-soft)}
 
     <section id="s7">
       <h2><span class="num">07</span>和哪些概念挨着</h2>
-      <p class="sec-goal">目标：接进已有知识网络，避免孤立记忆。</p>
+      <p class="sec-lead">理清它与 Prompt/Context Engineering、Evals、适应度函数及同名概念的边界。</p>
       <div class="table-scroll">
         <table>
           <thead><tr><th>概念</th><th>关系</th><th>关键区别</th></tr></thead>
@@ -575,7 +881,7 @@ footer a{color:var(--fg-soft)}
             <tr><td><b>Prompt engineering</b></td><td>被包含的更小范畴</td><td>单轮、事务性地雕一段话；harness 关心跨会话、环境级的东西</td></tr>
             <tr><td><b>Context engineering</b></td><td>harness 的实现手段</td><td>解决“怎么把信息送到模型眼前”；harness 解决“该送什么、以及事后怎么查”</td></tr>
             <tr><td><b>Evals / 可观测性</b></td><td>sensors 的一种</td><td>evals 多为离线批量评估；harness 里的 sensor 更强调在回路中当场生效</td></tr>
-            <tr><td><b>适应度函数</b><br><span style="color:var(--fg-dim);font-size:13.5px">fitness function</span></td><td>直接被借用</td><td>演进式架构的老概念，架构适应度 harness 就是把它接到智能体回路上</td></tr>
+            <tr><td><b>适应度函数</b><br><span class="muted">fitness function</span></td><td>直接被借用</td><td>演进式架构的老概念，架构适应度 harness 就是把它接到智能体回路上</td></tr>
             <tr><td><b>CI / DevOps</b></td><td>基础设施大量复用</td><td>受众从人换成了智能体：反馈要更快、输出要机器可读、失败信息要能自解释</td></tr>
             <tr><td><b>Ashby 必要多样性定律</b></td><td>理论依据</td><td>解释了为什么“先约束代码库形态”比“再加一条规则”更有效</td></tr>
             <tr><td><b>Test harness</b></td><td>词源</td><td>测试夹具架起被测代码；这里架起的是模型</td></tr>
@@ -583,16 +889,19 @@ footer a{color:var(--fg-soft)}
         </table>
       </div>
       <div class="callout key">
-        <span class="lbl">同名撞车，别搞混</span>
+        <span class="lbl"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>同名撞车，别搞混</span>
         <p>搜 “Harness” 会撞上另外两个完全无关的东西：<b>Harness.io</b>——一家做 CI/CD 与软件交付平台的公司；<b>wiring harness</b>——汽车、航空里的线束（一捆包好的电线）。本页说的 harness 工程和这两者没有关系。</p>
       </div>
     </section>
 
     <section id="s8">
-      <h2><span class="num">08</span>回顾与自测</h2>
-      <p class="sec-goal">目标：主动回忆一次，记忆才留得住。</p>
+      <div class="sec-head">
+        <h2><span class="num">08</span>回顾与自测</h2>
+        <button class="quiz-toggle-all" id="quizToggleAll" type="button">展开全部解析</button>
+      </div>
+      <p class="sec-lead">合上解析思考三道边界问题，检验何时该用计算型传感器、何时加规则反而有害。</p>
       <div class="callout ok">
-        <span class="lbl">一页速查</span>
+        <span class="lbl"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>一页速查</span>
         <ul style="margin:0">
           <li><code>Agent = Model + Harness</code>。模型你改不动，harness 你改得动。</li>
           <li>两类元件：<b>Guides</b>（事前前馈）+ <b>Sensors</b>（事后反馈）。</li>
@@ -625,7 +934,7 @@ footer a{color:var(--fg-soft)}
 
     <section id="s9">
       <h2><span class="num">09</span>想再深入</h2>
-      <p class="sec-goal">目标：给出下一步的确定路径。</p>
+      <p class="sec-lead">从 Böckeler 的系统框架、Hashimoto 的实践记录与 LangChain 的拆解继续延伸。</p>
       <ul>
         <li><a href="https://martinfowler.com/articles/harness-engineering.html">Birgitta Böckeler, <i>Harness engineering for coding agent users</i>（martinfowler.com）</a> — 目前最系统的一篇，guides / sensors 四象限、三个规制维度、可驾驭性都出自这里。只读一篇就读它。</li>
         <li><a href="https://mitchellh.com/writing/my-ai-adoption-journey">Mitchell Hashimoto, <i>My AI Adoption Journey</i>（2026-02）</a> — “engineering the harness” 这个说法的出处，实践者视角，读起来最快。</li>
@@ -639,14 +948,16 @@ footer a{color:var(--fg-soft)}
   </main>
 
   <footer>
-    <span>原始提问见同目录 <a href="./input.md">input.md</a>，纯文本版见 <a href="./output.md">output.md</a></span>
-    <span><a href="../index.html">← 领域索引</a> · <a href="../../index.html">总索引</a></span>
+    <span>归档源文件：<a href="./input.md">input.md</a> · <a href="./output.md">output.md</a></span>
+    <span class="footer-nav">
+      <a href="../index.html">← 领域索引</a>
+      <a href="../../index.html">总索引</a>
+    </span>
   </footer>
 </div>
 
-<!-- 章节导航：轨道即阅读进度条，可点可拖 -->
 <nav class="rail" id="rail" aria-label="章节导航与阅读进度">
-  <div class="rail-inner">
+  <div class="rail-inner" id="railInner">
     <div class="rail-track" id="railTrack">
       <div class="rail-fill" id="railFill"></div>
       <div class="rail-thumb" id="railThumb" tabindex="0" role="slider"
@@ -664,106 +975,275 @@ footer a{color:var(--fg-soft)}
   </div>
 </nav>
 
-<button class="theme-btn" id="themeBtn" title="切换主题" aria-label="切换深浅色主题">◐</button>
+<button class="toc-fab" id="tocFab" type="button" aria-label="打开章节目录">
+  <span class="fab-pct" id="fabPct">0%</span>
+  <span class="fab-cur" id="fabCur">01 · 一句话讲清</span>
+</button>
+<div class="toc-sheet-mask" id="tocMask"></div>
+<div class="toc-sheet" id="tocSheet" role="dialog" aria-label="章节目录">
+  <div class="toc-sheet-head">
+    <span>章节目录</span>
+    <button class="toc-sheet-close" id="tocClose" type="button" aria-label="关闭">✕</button>
+  </div>
+  <ul class="toc-sheet-list" id="tocSheetList"></ul>
+</div>
+
 <script>
-/* 主题切换 */
+/* 1. 主题切换（全站统一右上角按钮，实时同步太阳/月亮图标与文本） */
 (function(){
-  var root=document.documentElement, btn=document.getElementById('themeBtn');
-  var saved=null; try{saved=localStorage.getItem('kg-theme')}catch(e){}
-  if(saved){root.setAttribute('data-theme',saved)}
-  btn.addEventListener('click',function(){
-    var cur=root.getAttribute('data-theme');
-    if(cur!=='dark'&&cur!=='light'){
-      cur=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
-    }
-    var next=cur==='dark'?'light':'dark';
-    root.setAttribute('data-theme',next);
-    try{localStorage.setItem('kg-theme',next)}catch(e){}
+  var root = document.documentElement,
+      btn  = document.getElementById('themeBtn'),
+      icon = document.getElementById('themeIcon'),
+      txt  = document.getElementById('themeText');
+  if (!btn) return;
+  var sunSvg  = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+  var moonSvg = '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  function effectiveTheme(){
+    var cur = root.getAttribute('data-theme');
+    if (cur === 'dark' || cur === 'light') return cur;
+    return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function syncBtn(){
+    var t = effectiveTheme();
+    if (icon) icon.innerHTML = t === 'dark' ? moonSvg : sunSvg;
+    if (txt)  txt.textContent = t === 'dark' ? '深色' : '浅色';
+  }
+  try {
+    var saved = localStorage.getItem('kg-theme');
+    if (saved) root.setAttribute('data-theme', saved);
+  } catch(e){}
+  syncBtn();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncBtn);
+  btn.addEventListener('click', function(){
+    var next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('kg-theme', next); } catch(e){}
+    syncBtn();
   });
 })();
 
-/* 章节导航轨道：进度显示 + 点击跳转 + 拖动定位 + 键盘操作 */
+/* 2. 代码块一键复制 */
 (function(){
-  var rail=document.getElementById('rail');
-  if(!rail) return;
-  var track=document.getElementById('railTrack'),
-      fill=document.getElementById('railFill'),
-      thumb=document.getElementById('railThumb'),
-      items=[].slice.call(rail.querySelectorAll('.rail-item')),
-      secs=items.map(function(a){return document.getElementById(a.getAttribute('href').slice(1))});
+  document.querySelectorAll('[data-copy]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var box = btn.closest('.code-box');
+      var pre = box && box.querySelector('pre');
+      if (!pre || !navigator.clipboard) return;
+      navigator.clipboard.writeText(pre.textContent).then(function(){
+        var old = btn.textContent;
+        btn.textContent = '已复制 ✓';
+        btn.classList.add('copied');
+        setTimeout(function(){ btn.textContent = old; btn.classList.remove('copied'); }, 1600);
+      });
+    });
+  });
+})();
 
-  function docH(){return Math.max(1,document.documentElement.scrollHeight-window.innerHeight)}
-  function topOf(el){return el.getBoundingClientRect().top+window.scrollY}
+/* 3. 自测题全部展开 / 收起 */
+(function(){
+  var toggleBtn = document.getElementById('quizToggleAll');
+  var quizzes = [].slice.call(document.querySelectorAll('details.quiz'));
+  if (!toggleBtn || !quizzes.length) return;
+  function syncQuizBtn(){
+    var allOpen = quizzes.every(function(q){ return q.open; });
+    toggleBtn.textContent = allOpen ? '收起全部解析' : '展开全部解析';
+  }
+  toggleBtn.addEventListener('click', function(){
+    var allOpen = quizzes.every(function(q){ return q.open; });
+    quizzes.forEach(function(q){ q.open = !allOpen; });
+    syncQuizBtn();
+  });
+  quizzes.forEach(function(q){ q.addEventListener('toggle', syncQuizBtn); });
+})();
+
+/* 4. 章节导航：双向防碰撞松弛 + 分段插值同步 + ResizeObserver + 窄屏底部抽屉 + 键盘支持 */
+(function(){
+  var rail   = document.getElementById('rail');
+  if (!rail) return;
+  var inner  = document.getElementById('railInner'),
+      track  = document.getElementById('railTrack'),
+      fill   = document.getElementById('railFill'),
+      thumb  = document.getElementById('railThumb'),
+      topBar = document.getElementById('topBar'),
+      fab    = document.getElementById('tocFab'),
+      fabPct = document.getElementById('fabPct'),
+      fabCur = document.getElementById('fabCur'),
+      mask   = document.getElementById('tocMask'),
+      closeB = document.getElementById('tocClose'),
+      sList  = document.getElementById('tocSheetList');
+
+  var items = [].slice.call(rail.querySelectorAll('.rail-item'));
+  var secs  = items.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); });
+  var pos   = [];
+  var trig  = [];
+
+  var sheetLinks = items.map(function(a, i){
+    var num = String(i + 1).padStart(2, '0');
+    var title = a.querySelector('.lbl').textContent.trim();
+    var li = document.createElement('li');
+    var link = document.createElement('a');
+    link.href = a.getAttribute('href');
+    link.innerHTML = '<span class="snum">' + num + '</span><span>' + title + '</span><span class="scheck">✓</span>';
+    link.addEventListener('click', function(){ document.body.classList.remove('sheet-open'); });
+    if (sList) { li.appendChild(link); sList.appendChild(li); }
+    return { link: link, label: num + ' · ' + title };
+  });
+
+  function closeSheet(){ document.body.classList.remove('sheet-open'); }
+  if (fab)    fab.addEventListener('click', function(){ document.body.classList.toggle('sheet-open'); });
+  if (mask)   mask.addEventListener('click', closeSheet);
+  if (closeB) closeB.addEventListener('click', closeSheet);
+  addEventListener('keydown', function(e){ if (e.key === 'Escape') closeSheet(); });
+
+  function docH(){ return Math.max(1, document.documentElement.scrollHeight - window.innerHeight); }
+  function topOf(el){ return el.getBoundingClientRect().top + window.scrollY; }
 
   function layout(){
-    var H=docH();
-    items.forEach(function(a,i){
-      if(!secs[i]) return;
-      a.style.top=(Math.min(1,Math.max(0,topOf(secs[i])/H))*100)+'%';
+    var H = docH();
+    var totalH = Math.max(1, document.documentElement.scrollHeight);
+    var firstTop = secs[0] ? topOf(secs[0]) : 0;
+    var span = Math.max(1, totalH - firstTop - 100);
+    var trackPx = (inner && inner.getBoundingClientRect().height) || 560;
+    var minGap = Math.min(0.10, 28 / trackPx);
+
+    pos = secs.map(function(s){
+      if (!s) return 0;
+      return Math.min(0.96, Math.max(0.02, (topOf(s) - firstTop) / span));
     });
+    for (var i = 1; i < pos.length; i++) {
+      if (pos[i] - pos[i - 1] < minGap) pos[i] = pos[i - 1] + minGap;
+    }
+    if (pos.length && pos[pos.length - 1] > 0.96) {
+      pos[pos.length - 1] = 0.96;
+      for (var j = pos.length - 2; j >= 0; j--) {
+        if (pos[j + 1] - pos[j] < minGap) pos[j] = Math.max(0.02, pos[j + 1] - minGap);
+      }
+    }
+    items.forEach(function(a, idx){ a.style.top = (pos[idx] * 100) + '%'; });
+
+    trig = secs.map(function(s, idx){
+      if (!s || idx === 0) return 0;
+      return Math.max(0, topOf(s) - window.innerHeight * 0.28);
+    });
+    if (trig.length > 1 && trig[trig.length - 1] > H - 8) {
+      trig[trig.length - 1] = H - 8;
+      for (var k = trig.length - 2; k >= 1; k--) {
+        if (trig[k] >= trig[k + 1] - 24) trig[k] = Math.max(0, trig[k + 1] - 40);
+      }
+    }
     update();
   }
 
-  var ticking=0;
-  function update(){
-    var H=docH(), p=Math.min(1,Math.max(0,window.scrollY/H));
-    fill.style.height=(p*100)+'%';
-    thumb.style.top=(p*100)+'%';
-    thumb.setAttribute('aria-valuenow',Math.round(p*100));
-    var act=0, edge=window.innerHeight*0.34;
-    for(var i=0;i<secs.length;i++){
-      if(secs[i]&&secs[i].getBoundingClientRect().top<=edge) act=i;
+  function scrollToRailPct(y){
+    var H = docH();
+    if (y <= 0) return 0;
+    if (y >= H) return 1;
+    var ptsY = [0].concat(trig.slice(1), [H]);
+    var ptsP = [pos[0] || 0.02].concat(pos.slice(1), [1]);
+    for (var i = 0; i < ptsY.length - 1; i++) {
+      if (y <= ptsY[i + 1]) {
+        var spanY = Math.max(1, ptsY[i + 1] - ptsY[i]);
+        var t = (y - ptsY[i]) / spanY;
+        return ptsP[i] + t * (ptsP[i + 1] - ptsP[i]);
+      }
     }
-    items.forEach(function(a,i){
-      a.classList.toggle('active',i===act);
-      a.classList.toggle('done',i<act);
-      if(i===act){a.setAttribute('aria-current','true')}else{a.removeAttribute('aria-current')}
-    });
-    if(items[act]) thumb.setAttribute('aria-valuetext',items[act].textContent.trim());
+    return 1;
   }
 
-  addEventListener('scroll',function(){
-    if(!ticking) ticking=requestAnimationFrame(function(){ticking=0;update()});
-  },{passive:true});
-  addEventListener('resize',layout);
-  addEventListener('load',layout);
-  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(layout);
+  function railPctToScroll(p){
+    var H = docH();
+    if (p <= (pos[0] || 0.02)) return 0;
+    if (p >= 1) return H;
+    var ptsY = [0].concat(trig.slice(1), [H]);
+    var ptsP = [pos[0] || 0.02].concat(pos.slice(1), [1]);
+    for (var i = 0; i < ptsP.length - 1; i++) {
+      if (p <= ptsP[i + 1]) {
+        var spanP = Math.max(0.0001, ptsP[i + 1] - ptsP[i]);
+        var t = (p - ptsP[i]) / spanP;
+        return ptsY[i] + t * (ptsY[i + 1] - ptsY[i]);
+      }
+    }
+    return H;
+  }
 
-  /* 拖动定位 */
-  var dragging=false;
-  function scrubTo(y){
-    var r=track.getBoundingClientRect();
-    window.scrollTo(0,Math.min(1,Math.max(0,(y-r.top)/r.height))*docH());
+  var ticking = 0;
+  function update(){
+    var H = docH(), y = window.scrollY;
+    var rawPct = Math.min(1, Math.max(0, y / H));
+    var railP  = scrollToRailPct(y);
+
+    fill.style.height = (railP * 100) + '%';
+    thumb.style.top   = (railP * 100) + '%';
+    if (topBar) topBar.style.width = (rawPct * 100) + '%';
+
+    var pctInt = Math.round(rawPct * 100);
+    thumb.setAttribute('aria-valuenow', pctInt);
+    if (fabPct) fabPct.textContent = pctInt + '%';
+
+    var act = 0;
+    for (var i = 0; i < trig.length; i++) {
+      if (y >= trig[i] - 2) act = i;
+    }
+    items.forEach(function(a, i){
+      a.classList.toggle('active', i === act);
+      a.classList.toggle('done', i < act);
+      if (i === act) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    sheetLinks.forEach(function(s, i){
+      s.link.classList.toggle('active', i === act);
+      s.link.classList.toggle('done', i < act);
+    });
+    if (sheetLinks[act]) {
+      if (fabCur) fabCur.textContent = sheetLinks[act].label;
+      thumb.setAttribute('aria-valuetext', sheetLinks[act].label);
+    }
+  }
+
+  addEventListener('scroll', function(){
+    if (!ticking) ticking = requestAnimationFrame(function(){ ticking = 0; update(); });
+  }, { passive: true });
+  addEventListener('resize', layout);
+  addEventListener('load', layout);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+  if (window.ResizeObserver) {
+    new ResizeObserver(function(){ layout(); }).observe(document.body);
+  }
+
+  var dragging = false;
+  function scrubTo(clientY){
+    var r = track.getBoundingClientRect();
+    var p = Math.min(1, Math.max(0, (clientY - r.top) / r.height));
+    window.scrollTo(0, railPctToScroll(p));
   }
   function down(e){
-    dragging=true; rail.classList.add('dragging');
-    if(e.pointerId!==undefined&&e.currentTarget.setPointerCapture){
-      try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}
+    dragging = true; rail.classList.add('dragging');
+    if (e.pointerId !== undefined && e.currentTarget.setPointerCapture) {
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch(_){}
     }
     scrubTo(e.clientY); e.preventDefault();
   }
-  track.addEventListener('pointerdown',down);
-  thumb.addEventListener('pointerdown',down);
-  addEventListener('pointermove',function(e){if(dragging){scrubTo(e.clientY);e.preventDefault()}});
-  ['pointerup','pointercancel'].forEach(function(ev){
-    addEventListener(ev,function(){dragging=false;rail.classList.remove('dragging')});
+  track.addEventListener('pointerdown', down);
+  thumb.addEventListener('pointerdown', down);
+  addEventListener('pointermove', function(e){ if (dragging) { scrubTo(e.clientY); e.preventDefault(); } });
+  ['pointerup', 'pointercancel'].forEach(function(ev){
+    addEventListener(ev, function(){ dragging = false; rail.classList.remove('dragging'); });
   });
 
-  /* 键盘：方向键微调，PageUp/Down 跳章节，Home/End 到首尾 */
-  thumb.addEventListener('keydown',function(e){
-    var H=docH(), y=window.scrollY, step=H*0.05, k=e.key, cur=0, i;
-    if(k==='PageDown'||k==='PageUp'){
-      for(i=0;i<secs.length;i++) if(secs[i]&&topOf(secs[i])<=window.scrollY+4) cur=i;
-      var t=secs[Math.min(secs.length-1,Math.max(0,cur+(k==='PageDown'?1:-1)))];
-      if(t){t.scrollIntoView({behavior:'smooth'}); e.preventDefault()}
+  /* 键盘支持：方向键微调，PageUp/PageDown 跳章节，Home/End 到首尾 */
+  thumb.addEventListener('keydown', function(e){
+    var H = docH(), y = window.scrollY, step = H * 0.05, k = e.key, cur = 0, i;
+    if (k === 'PageDown' || k === 'PageUp') {
+      for (i = 0; i < trig.length; i++) if (y >= trig[i] - 4) cur = i;
+      var t = secs[Math.min(secs.length - 1, Math.max(0, cur + (k === 'PageDown' ? 1 : -1)))];
+      if (t) { t.scrollIntoView({ behavior: 'smooth' }); e.preventDefault(); }
       return;
     }
-    if(k==='ArrowDown'||k==='ArrowRight') y+=step;
-    else if(k==='ArrowUp'||k==='ArrowLeft') y-=step;
-    else if(k==='Home') y=0;
-    else if(k==='End') y=H;
+    if (k === 'ArrowDown' || k === 'ArrowRight') y += step;
+    else if (k === 'ArrowUp' || k === 'ArrowLeft') y -= step;
+    else if (k === 'Home') y = 0;
+    else if (k === 'End') y = H;
     else return;
-    window.scrollTo(0,Math.min(H,Math.max(0,y))); e.preventDefault();
+    window.scrollTo(0, Math.min(H, Math.max(0, y))); e.preventDefault();
   });
 
   layout();
