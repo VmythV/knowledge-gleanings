@@ -18,7 +18,7 @@
    **绝不写死 `#333`、`white`、`black`**——深色模式下会瞎。`check_entry.py` 会拦。
 4. **文字不转曲，直接用 `<text>`**，字体继承页面。字号 ≥ 12，正文标签 14–16，标题 17–18。
 5. **无障碍**：根元素 `role="img"` + `aria-label="用一句话描述这张图在讲什么"`。
-6. 每张图配 `<figcaption>`，格式 `<b>图 N · </b>说明`。图注写**结论**（"写入必须等两个副本确认"），不要写标题（"写入流程图"）。
+6. 每张图配 `<figcaption>`，格式 `<span class="fig-num">图 N</span>说明`。图注写**结论**（"写入必须等两个副本确认"），不要写标题（"写入流程图"）。
 
 ## 颜色的语义要贯穿全页
 
@@ -99,7 +99,7 @@
       <text x="605" y="90">数据库</text>
     </g>
   </svg>
-  <figcaption><b>图 1 · </b>每层只做一件事，失败也只在本层暴露。</figcaption>
+  <figcaption><span class="fig-num">图 1</span>每层只做一件事，失败也只在本层暴露。</figcaption>
 </figure>
 ```
 > **`<marker>` 的 id 在同一个 HTML 文件里必须唯一**——多张图就用 `arrow1`、`arrow2`。

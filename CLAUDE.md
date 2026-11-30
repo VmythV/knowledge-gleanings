@@ -35,6 +35,7 @@
 ## 硬性版式与图示红线（`check_entry.py` 会拦截）
 
 - **版式居中不变量**：`.wrap` 的左右外边距必须同时保持 `margin:0 auto`，绝不能改成单侧固定边距。
+- **统一视觉与交互组件**：保留 `template.html` 的页眉 `.crumb-link` 面包屑与右上角 `#themeBtn`、窄屏 `#topBar` / `#tocFab` / `#tocSheet` 目录抽屉；小节导读用 `.sec-lead`（不写“目标：”前缀）；`03` 类比失效边界用 `.limit-split`；长步骤用 `ol.step-list`；`06` 常见误解用 `.myth-list > .myth-card` 对照卡；图注用 `<figcaption><span class="fig-num">图 N</span>结论</figcaption>`。
 - **HTML 属性引号**：`<title>` 与 `<meta name="description">` 内如需引号一律用中文引号 `“”`，避免直引号截断属性；不留任何 `{{` 模板占位符。
 - **响应式表格**：每一个 `<table>` 都必须包裹在 `<div class="table-scroll">...</div>` 内。
 - **SVG 与代码画图**：

@@ -37,10 +37,10 @@ docs/<领域>/<slug>/diagrams/
 
 ```bash
 # 渲染整个条目的 diagrams/ 目录
-python3 .claude/skills/knowledge-card/scripts/render_diagrams.py docs/<领域>/<slug>
+python3 .agents/skills/knowledge-card/scripts/render_diagrams.py docs/<领域>/<slug>
 
 # 渲染单个文件（--label 必填，它会变成 SVG 的 aria-label）
-python3 .claude/skills/knowledge-card/scripts/render_diagrams.py \
+python3 .agents/skills/knowledge-card/scripts/render_diagrams.py \
     docs/<领域>/<slug>/diagrams/seq.puml --label "时序图：主 agent 下发任务书，子 agent 回传结论"
 ```
 
@@ -50,7 +50,7 @@ python3 .claude/skills/knowledge-card/scripts/render_diagrams.py \
 <figure>
   <!-- 粘贴 diagrams/seq.svg 的全部内容 -->
   <svg viewBox="0 0 ..." role="img" aria-label="...">…</svg>
-  <figcaption><b>图 3 · </b>写结论的那句话</figcaption>
+  <figcaption><span class="fig-num">图 3</span>写结论的那句话</figcaption>
 </figure>
 ```
 

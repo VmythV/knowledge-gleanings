@@ -50,7 +50,7 @@ python3 .agents/skills/knowledge-card/scripts/render_diagrams.py \
 <figure>
   <!-- 粘贴 diagrams/seq.svg 的全部内容 -->
   <svg viewBox="0 0 ..." role="img" aria-label="...">…</svg>
-  <figcaption><b>图 3 · </b>写结论的那句话</figcaption>
+  <figcaption><span class="fig-num">图 3</span>写结论的那句话</figcaption>
 </figure>
 ```
 

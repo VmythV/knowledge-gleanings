@@ -45,7 +45,11 @@ MERMAID_INIT = (
 
 PLANTUML_SKIN = """skinparam backgroundColor transparent
 skinparam shadowing false
+skinparam RoundCorner 12
 skinparam defaultFontName sans-serif
+skinparam ArrowThickness 1.3
+skinparam SequenceLifeLineBorderThickness 1.1
+skinparam ParticipantBorderThickness 1.4
 skinparam ArrowColor #101004
 skinparam ActorBorderColor #101002
 skinparam ActorBackgroundColor #101001
@@ -136,6 +140,7 @@ def render(kind, source):
 def theme(svg, label):
     """把渲染产物改造成本项目的规范：viewBox 自适应 + CSS 变量配色 + 无障碍属性。"""
     svg = svg[svg.index("<svg"):]                       # 丢掉 XML 声明和 DOCTYPE
+    svg = re.sub(r"<\?.*?\?>", "", svg)                 # 丢掉 <?plantuml ...?> 等处理指令
     svg = re.sub(r"<!--.*?-->", "", svg, flags=re.S)
 
     # 外部资源必须先砍掉：Mermaid 会往产物里塞一句 @import 拉 font-awesome 图标字体，
@@ -157,6 +162,10 @@ def theme(svg, label):
     # 内层 style/width/height 一并清掉，交给外层 CSS 控制
     svg = re.sub(r'\s(?:width|height)="[^"]*"', "", svg, count=2)
     svg = re.sub(r'(<svg[^>]*?)\sstyle="[^"]*"', r"\1", svg)
+    # 清掉 PlantUML 硬塞的 textLength/lengthAdjust（会硬拉拽中文字距），并抬高 0.5px 发虚细线
+    svg = re.sub(r'\s(?:textLength|lengthAdjust)="[^"]*"', "", svg)
+    svg = re.sub(r'stroke-width:\s*0\.5\b', "stroke-width:1.2", svg)
+    svg = re.sub(r'stroke-width="0\.5"', 'stroke-width="1.2"', svg)
 
     # 只在**颜色上下文**里判定未映射色。渲染器生成的元素 id（elem20027 之类）
     # 长得也像十六进制，全文扫描会大量误报——会误报的传感器比没有更糟。

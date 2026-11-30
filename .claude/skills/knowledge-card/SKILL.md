@@ -99,12 +99,21 @@ mkdir -p docs/<领域>/<slug>
 cp .claude/skills/knowledge-card/assets/template.html docs/<领域>/<slug>/index.html
 ```
 
-模板已含：明暗主题 + 手动切换、响应式、**可拖动的章节进度导航**、提示块、表格、折叠自测、打印样式。**不要引入任何外部资源**（CDN、字体、图片），页面必须离线可用。
+模板已含：明暗主题（页眉右上角统一按钮，与索引页共享状态）、**宽屏防重叠章节进度轨 + 窄屏顶部细进度条与底部目录抽屉**、语义提示块、编号步骤卡（`ol.step-list`）、误区对照卡（`.myth-list`）、带复制按钮的代码块（`.code-box`）、横向滚动阴影表格、带一键全展开的折叠自测、打印样式。**不要引入任何外部资源**（CDN、字体、图片），页面必须离线可用。
 
 - 占位符 `{{...}}` 和示例文字全部换掉，**不能留任何 `{{`**。
 - `<title>` 和 `<meta name="description">` 里的引号要用中文引号 `“”`，直引号会截断属性。
-- **章节导航**：`<nav class="rail">` 里每个 `.rail-item` 的 `href` 和标签，必须和小节的 `id`、`<h2>` 文字一一对应、顺序一致。删掉某节时同步删导航项，并把 `01…09` 编号和 `id="sN"` 重排连续。轨道位置、进度、拖动都由脚本按小节实际位置算，不用手填。
-- **版式不变量：正文永远在视口正中**。`.wrap` 必须 `margin:0 auto`，**两侧都得是 auto**。给固定的 `margin-right` 配 `margin-left:auto` 不是居中——auto 会吃掉全部剩余空间把正文顶到最右，而且窄屏上看不出来、屏幕越宽越离谱。导航栏不占文档流，靠 `left:calc(50% + var(--maxw)/2 + 32px)` 贴到正文右侧，所以改布局时别动 `.wrap` 的外边距。`check_entry.py` 会拦这条。
+- **统一组件约定（保持全站视觉一致）**：
+  - **页眉顶栏**：保留 `.topbar` 左侧可点击的 `<a class="crumb-link" href="../index.html">← {{DOMAIN_CN}}</a>` 面包屑与右侧 `#themeBtn`，不要把主题按钮挪回页面底部。
+  - **小节导读**：`<h2>` 下用 `<p class="sec-lead">……</p>` 写一句针对本卡的具体切入语，**不要加机械的“目标：”前缀**（不用旧版 `.sec-goal`）。
+  - **03 类比与失效边界**：放在同一个 `.callout.key` 内，下半部分用 `<div class="limit-split"><b class="tag-limit">类比失效处</b>……</div>` 标出边界，不必再额外跟一个黄色警告框。
+  - **长条目步骤拆解**：单条超过两行的高密度有序列表（如 02 的多处痛点、04 的多层机制）优先使用 `<ol class="step-list">`，短句列表用普通 `<ol>` / `<ul>`。
+  - **06 常见误解**：统一使用白底对照卡片组 `.myth-list > .myth-card`（上半 `.myth-badge.bad` 标 `误区 N`，下半 `.myth-badge.good` 标 `实际`），**不要连排多个黄色 `.callout.warn` 或把五条误解塞进同一个大黄框**。
+  - **代码与命令**：需要展示代码或终端命令时，使用 `.code-box`（含 `.code-bar` 语言名与 `data-copy` 复制按钮）；没有代码时把模板注释块删干净。
+  - **图注格式**：统一写成 `<figcaption><span class="fig-num">图 N</span>结论句</figcaption>`。
+  - **08 自测顶栏**：保留 `.sec-head` 里的 `#quizToggleAll`（「展开全部解析」按钮）。
+- **章节导航**：`<nav class="rail">` 里每个 `.rail-item` 写成 `<a class="rail-item" href="#s1"><span class="dot"></span><span class="lbl">小节名</span></a>`（序号由 CSS 自动生成），必须和小节的 `id`、`<h2>` 文字一一对应、顺序一致；窄屏底部抽屉会自动从 `.rail-item` 同步生成。删掉某节时同步删导航项，并把 `01…09` 编号和 `id="sN"` 重排连续。
+- **版式不变量：正文永远在视口正中**。`.wrap` 必须 `margin:0 auto`，**两侧都得是 auto**。给固定的 `margin-right` 配 `margin-left:auto` 不是居中——auto 会吃掉全部剩余空间把正文顶到最右，而且窄屏上看不出来、屏幕越宽越离谱。导航栏不占文档流，靠 `left:calc(50% + var(--maxw)/2 + 36px)` 贴到正文右侧，所以改布局时别动 `.wrap` 的外边距。`check_entry.py` 会拦这条。
 - 手写 SVG 严格按 `references/svg-guide.md`：`viewBox` + CSS 变量配色 + `role`/`aria-label` + 图注写结论。
 - 用工具画的图：源文件放 `diagrams/`，跑 `render_diagrams.py` 渲染，再把产物 `.svg` **整段粘进 `<figure>`**，不要用 `<img src>`。
 

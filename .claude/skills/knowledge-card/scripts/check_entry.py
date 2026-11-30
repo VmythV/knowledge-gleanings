@@ -3,8 +3,8 @@
 """条目结构检查：把写卡片时的人工自查固化成确定性的计算型传感器。
 
 用法（在项目根目录执行）：
-    python3 .claude/skills/knowledge-card/scripts/check_entry.py              # 检查全部条目
-    python3 .claude/skills/knowledge-card/scripts/check_entry.py docs/x/y     # 只检查指定条目
+    python3 .agents/skills/knowledge-card/scripts/check_entry.py              # 检查全部条目
+    python3 .agents/skills/knowledge-card/scripts/check_entry.py docs/x/y     # 只检查指定条目
 
 有任何一条不通过就以退出码 1 结束，便于挂进 CI。
 """
@@ -120,9 +120,10 @@ def check_html(path, add):
     if not re.search(r'<meta name="description" content="[^"]+"', s):
         add("缺少非空 <meta name=\"description\">（注意别在里面用直引号）")
 
-    svgs = re.findall(r"<svg([^>]*)>", s)
+    svgs = [a for a in re.findall(r"<svg([^>]*)>", s)
+            if not ('viewBox="0 0 24 24"' in a and "role=" not in a)]
     if not svgs:
-        add("一张 SVG 图都没有")
+        add("一张正文 SVG 图解都没有")
     for i, attrs in enumerate(svgs, 1):
         for key in ("viewBox", "role=", "aria-label="):
             if key not in attrs:
@@ -159,6 +160,23 @@ def check_html(path, add):
     if s.count("<table") != s.count('class="table-scroll"'):
         add(f"有表格没放进 .table-scroll，窄屏会横向溢出"
             f"（表格 {s.count('<table')} 个，容器 {s.count('class=\"table-scroll\"')} 个）")
+
+    hdr = re.search(r'<header class="top">.*?</header>', s, re.S)
+    if not hdr:
+        add("缺少页眉 <header class=\"top\">")
+    else:
+        h = hdr.group(0)
+        if 'class="crumb-link"' not in h:
+            add("页眉缺少返回领域索引的面包屑链接 .crumb-link")
+        if 'id="themeBtn"' not in h:
+            add("页眉缺少统一的主题切换按钮 #themeBtn（请使用最新 template.html）")
+
+    for mobile_id in ('id="topBar"', 'id="tocFab"', 'id="tocSheet"'):
+        if mobile_id not in s:
+            add(f"缺少移动端导航组件 {mobile_id}（请使用最新 template.html）")
+
+    if 'class="sec-goal"' in s:
+        add("仍在使用旧版 .sec-goal（请改用不带“目标：”前缀的 .sec-lead）")
 
     for anchor in re.findall(r'<a href="(\.[^"#]+)"', s):
         if not (path.parent / anchor).exists():
