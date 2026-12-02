@@ -1,0 +1,22 @@
+@startuml
+skinparam defaultFontName "PingFang SC"
+autonumber
+
+participant "控制面\n(模型 + Harness)" as H
+participant "沙箱预热池\n(Warm Pool)" as P
+participant "隔离沙箱\n(仅挂载工作区)" as S
+participant "出网代理网关\n(白名单 + 密钥代签)" as G
+
+H -> P : 申请沙箱（毫秒级唤醒快照）
+P --> H : 返回已隔离实例句柄
+H -> S : 下发生成命令（仅代码，不含真实密钥）
+activate S
+S -> G : 请求外网接口（携带占位符 Token）
+activate G
+G -> G : 校验域名白名单\n注入真实 API 密钥
+G --> S : 返回过滤后的外部响应
+deactivate G
+S --> H : 回传 stdout / stderr 与退出码
+deactivate S
+H -> P : 冻结内存快照（Pause）或销毁
+@enduml

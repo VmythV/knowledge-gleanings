@@ -1,0 +1,17 @@
+{
+  "title": "Agent 沙箱（智能体沙箱）",
+  "oneliner": "给智能体的“执行手脚”单独圈出强隔离、网受控的运行牢笼，多租户下普通容器并不够用。",
+  "tags": ["AI 智能体", "系统安全"],
+  "created": "2026-12-03",
+  "updated": "2026-12-03",
+  "mode": "search",
+  "sources": [
+    "https://www.anthropic.com/engineering/claude-code-sandboxing",
+    "https://github.com/anthropic-experimental/sandbox-runtime",
+    "https://github.com/kubernetes-sigs/agent-sandbox",
+    "https://gvisor.dev/docs/",
+    "https://firecracker-microvm.github.io/",
+    "https://katacontainers.io/",
+    "https://e2b.dev/docs"
+  ]
+}

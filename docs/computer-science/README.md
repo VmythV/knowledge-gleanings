@@ -2,9 +2,15 @@
 
 算法、分布式系统、网络、编程语言与工程实践中的概念与原理。
 
-[← 返回总索引](../../README.md) · 共 6 条
+[← 返回总索引](../../README.md) · 共 7 条
 
 <!-- 本区块由 reindex.py 自动生成，请勿手工编辑 -->
+
+## [Agent 沙箱（智能体沙箱）](agent-sandbox/index.html)
+
+> 给智能体的“执行手脚”单独圈出强隔离、网受控的运行牢笼，多租户下普通容器并不够用。
+
+<sub>建立 2026-12-03 · 标签 AI 智能体、系统安全 · [原始输入](agent-sandbox/input.md) · [纯文本](agent-sandbox/output.md)</sub>
 
 ## [Agent Infra（智能体基础设施）](agent-infrastructure/index.html)
 

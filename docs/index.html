@@ -145,7 +145,7 @@ footer a:hover{color:var(--accent); text-decoration:underline}
 <div class="wrap">
   <header class="top">
     <div class="topbar">
-      <span class="brand-badge">共 6 张卡片 · 1 个领域</span>
+      <span class="brand-badge">共 7 张卡片 · 1 个领域</span>
       <button class="theme-btn" id="themeBtn" type="button" title="切换浅色 / 深色主题" aria-label="切换深浅色主题">
         <span id="themeIcon" style="display:inline-flex"></span>
         <span id="themeText">主题</span>
@@ -160,7 +160,7 @@ footer a:hover{color:var(--accent); text-decoration:underline}
         <span class="search-kbd">/</span>
       </div>
       <div class="tag-bar">
-        <button class="tag-pill active" type="button" data-tag="">全部 (6)</button>
+        <button class="tag-pill active" type="button" data-tag="">全部 (7)</button>
         <button class="tag-pill" type="button" data-tag="AI 智能体">AI 智能体</button>
         <button class="tag-pill" type="button" data-tag="一致性">一致性</button>
         <button class="tag-pill" type="button" data-tag="分布式">分布式</button>
@@ -168,15 +168,21 @@ footer a:hover{color:var(--accent); text-decoration:underline}
         <button class="tag-pill" type="button" data-tag="工程实践">工程实践</button>
         <button class="tag-pill" type="button" data-tag="数据结构">数据结构</button>
         <button class="tag-pill" type="button" data-tag="概念辨析">概念辨析</button>
+        <button class="tag-pill" type="button" data-tag="系统安全">系统安全</button>
         <button class="tag-pill" type="button" data-tag="系统架构">系统架构</button>
         <button class="tag-pill" type="button" data-tag="系统设计">系统设计</button>
       </div>
     </div>
   </header>
   <section class="domain-sec">
-    <h2>计算机科学<span class="cnt">6 条</span></h2>
+    <h2>计算机科学<span class="cnt">7 条</span></h2>
     <p class="dsc">算法、分布式系统、网络、编程语言与工程实践中的概念与原理。</p>
     <ul class="cards">
+    <li data-tags="AI 智能体,系统安全" data-text="Agent 沙箱（智能体沙箱） 给智能体的“执行手脚”单独圈出强隔离、网受控的运行牢笼，多租户下普通容器并不够用。 AI 智能体 系统安全"><a class="hit" href="computer-science/agent-sandbox/">
+      <div class="card-top"><p class="ttl">Agent 沙箱（智能体沙箱）</p><span class="arrow-hint">→</span></div>
+      <p class="one">给智能体的“执行手脚”单独圈出强隔离、网受控的运行牢笼，多租户下普通容器并不够用。</p>
+      <p class="metaline"><span class="tag">AI 智能体</span><span class="tag">系统安全</span><time datetime="2026-12-03">2026-12-03</time></p>
+    </a></li>
     <li data-tags="AI 智能体,系统架构" data-text="Agent Infra（智能体基础设施） 传统云基建假设请求短且无状态，而智能体长周期、常停顿、爱分叉——整套底座都得重做。 AI 智能体 系统架构"><a class="hit" href="computer-science/agent-infrastructure/">
       <div class="card-top"><p class="ttl">Agent Infra（智能体基础设施）</p><span class="arrow-hint">→</span></div>
       <p class="one">传统云基建假设请求短且无状态，而智能体长周期、常停顿、爱分叉——整套底座都得重做。</p>
@@ -197,7 +203,7 @@ footer a:hover{color:var(--accent); text-decoration:underline}
       <p class="one">本质是拿上下文一致性换并行度，只在子结果“可加”时才划算。</p>
       <p class="metaline"><span class="tag">AI 智能体</span><span class="tag">系统设计</span><time datetime="2026-08-02">2026-08-02</time></p>
     </a></li>
-    <li data-tags="AI 智能体,工程实践" data-text="Harness 工程 与其等模型变聪明，不如改造它周围的环境，让同一个错误犯不出来。 AI 智能体 工程实践"><a class="hit" href="computer-science/harness-engineering/">
+    <li data-tags="AI 智能体,工程实践" data-text="Harness 工程 与其等模型变聪明，不如改造它周围的环境，让同一个错误犯不出来。 AI 智能体 工程实践" data-fold="1" hidden><a class="hit" href="computer-science/harness-engineering/">
       <div class="card-top"><p class="ttl">Harness 工程</p><span class="arrow-hint">→</span></div>
       <p class="one">与其等模型变聪明，不如改造它周围的环境，让同一个错误犯不出来。</p>
       <p class="metaline"><span class="tag">AI 智能体</span><span class="tag">工程实践</span><time datetime="2026-08-02">2026-08-02</time></p>
@@ -208,7 +214,7 @@ footer a:hover{color:var(--accent); text-decoration:underline}
       <p class="metaline"><span class="tag">分布式</span><span class="tag">一致性</span><time datetime="2026-08-02">2026-08-02</time></p>
     </a></li>
     </ul>
-    <p class="more"><a href="computer-science/">查看 计算机科学 全部 6 条 →</a></p>
+    <p class="more"><a href="computer-science/">查看 计算机科学 全部 7 条 →</a></p>
   </section>
   <div class="empty-state" id="emptyState">没有匹配的卡片，换个关键词或点“全部”试试。</div>
   <footer><span>索引由 reindex.py 从各条目的 meta.json 推导生成</span><span><a href="https://github.com/VmythV/knowledge-gleanings">GitHub 仓库</a></span></footer>
